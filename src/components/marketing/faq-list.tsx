@@ -21,8 +21,10 @@ export function FaqList({ faqs }: { faqs: FaqItem[] }) {
           <RevealStaggerItem key={faq.id} preset="card">
             <motion.article
               className={cn(
-                "group overflow-hidden rounded-[28px] border shadow-[0_22px_60px_rgba(16,20,24,0.05)] backdrop-blur-xl transition duration-300",
-                open ? "border-black/10 bg-white/84" : "border-black/7 bg-white/66 hover:-translate-y-0.5 hover:bg-white/78"
+                "group overflow-hidden rounded-[28px] border shadow-[0_26px_110px_rgba(3,8,15,0.28)] backdrop-blur-2xl transition duration-300",
+                open
+                  ? "border-[#6fc8da]/16 bg-[linear-gradient(180deg,rgba(12,26,41,0.96),rgba(8,18,29,0.9))]"
+                  : "border-white/8 bg-[linear-gradient(180deg,rgba(11,22,35,0.86),rgba(8,16,26,0.8))] hover:-translate-y-0.5 hover:bg-[linear-gradient(180deg,rgba(12,24,38,0.9),rgba(9,19,30,0.84))]"
               )}
               whileHover={{ y: open ? 0 : -2 }}
             >
@@ -34,12 +36,12 @@ export function FaqList({ faqs }: { faqs: FaqItem[] }) {
               >
                 <div className="min-w-0">
                   <div className="flex flex-wrap items-center gap-3">
-                    <span className="rounded-full border border-black/8 bg-white/54 px-3 py-1 text-[10px] uppercase tracking-[0.24em] text-black/46">
+                    <span className="rounded-full border border-white/10 bg-white/8 px-3 py-1 text-[10px] uppercase tracking-[0.24em] text-white/52">
                       {faq.topic}
                     </span>
-                    <span className="text-[10px] uppercase tracking-[0.24em] text-black/32">{`0${index + 1}`}</span>
+                    <span className="text-[10px] uppercase tracking-[0.24em] text-white/32">{`0${index + 1}`}</span>
                   </div>
-                  <h3 className="mt-4 text-safe font-display text-[clamp(1.65rem,4vw,2.2rem)] leading-[0.96] tracking-[-0.045em] text-ink">
+                  <h3 className="mt-4 text-safe font-display text-[clamp(1.65rem,4vw,2.2rem)] leading-[0.96] tracking-[-0.045em] text-white">
                     {faq.question}
                   </h3>
                 </div>
@@ -49,8 +51,8 @@ export function FaqList({ faqs }: { faqs: FaqItem[] }) {
                   className={cn(
                     "mt-0.5 flex h-11 w-11 shrink-0 items-center justify-center rounded-full border transition duration-300",
                     open
-                      ? "border-black/10 bg-ink text-ivory"
-                      : "border-black/8 bg-white/56 text-black/58 group-hover:bg-white/84 group-hover:text-ink"
+                      ? "border-[#6fc8da]/18 bg-[#16a3bf]/16 text-[#dff7fb]"
+                      : "border-white/10 bg-white/8 text-white/58 group-hover:bg-white/14 group-hover:text-white"
                   )}
                   transition={{ duration: 0.32, ease: [0.22, 1, 0.36, 1] }}
                 >
@@ -67,11 +69,11 @@ export function FaqList({ faqs }: { faqs: FaqItem[] }) {
                     initial={{ height: 0, opacity: 0 }}
                     transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                   >
-                    <div className="grid gap-4 border-t border-black/8 px-5 py-5 sm:grid-cols-[1fr_auto] sm:px-6 sm:py-6">
-                      <p className="max-w-[54ch] text-sm leading-7 text-black/66">{faq.answer}</p>
-                      <div className="rounded-[20px] border border-black/8 bg-[linear-gradient(180deg,rgba(214,191,154,0.16),rgba(255,255,255,0.62))] px-4 py-4 sm:max-w-[13rem]">
-                        <p className="text-[10px] uppercase tracking-[0.24em] text-black/38">Velnori-Web</p>
-                        <p className="mt-3 text-sm leading-6 text-black/60">
+                    <div className="grid gap-4 border-t border-white/10 px-5 py-5 sm:grid-cols-[1fr_auto] sm:px-6 sm:py-6">
+                      <p className="max-w-[54ch] text-sm leading-7 text-white/72">{faq.answer}</p>
+                      <div className="rounded-[20px] border border-white/10 bg-[#16a3bf]/10 px-4 py-4 sm:max-w-[13rem]">
+                        <p className="text-[10px] uppercase tracking-[0.24em] text-white/38">Velnori-Web</p>
+                        <p className="mt-3 text-sm leading-6 text-white/62">
                           Respuesta clara para ayudarte a decidir sin pasar por una llamada previa.
                         </p>
                       </div>

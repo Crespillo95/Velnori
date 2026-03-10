@@ -1,4 +1,3 @@
-import Image from "next/image";
 import Link from "next/link";
 import { ArrowUpRight, Sparkles } from "lucide-react";
 
@@ -36,17 +35,13 @@ export function SiteFooter() {
           <div className="grid items-start gap-6 xl:grid-cols-12 xl:gap-6 2xl:gap-8">
             <Reveal className="xl:col-span-4 2xl:col-span-4">
               <div>
-                <div className="relative h-11 w-[164px] sm:h-12 sm:w-[182px] lg:h-14 lg:w-[212px]">
-                  <Image
-                    alt="VELNORI logo"
-                    className="object-contain object-left"
-                    fill
-                    sizes="(min-width: 1024px) 212px, (min-width: 640px) 182px, 164px"
-                    src="/logo.png"
-                  />
-                </div>
-                <p className="mt-3 text-[10px] uppercase tracking-[0.34em] text-white/42">VELNORI-WEB</p>
-                <p className="mt-1 text-sm text-white/64">Marca digital para webs profesionales y demos por sector</p>
+                <p className="font-display text-[0.92rem] font-semibold uppercase tracking-[0.34em] text-white sm:text-[1rem] lg:text-[1.04rem]">
+                  VELNORI-WEB
+                </p>
+                <p className="mt-1 text-[10px] font-medium uppercase tracking-[0.24em] text-white/42 sm:text-[10.5px]">
+                  Diseño y desarrollo web premium
+                </p>
+                <p className="mt-4 text-sm text-white/64">Marca digital para webs profesionales, catálogo por sectores y demos inmersivas.</p>
               </div>
               <RevealText as="h3" className="mt-5 max-w-[9ch] text-safe font-display text-[clamp(2.55rem,4vw,4.1rem)] leading-[0.92] tracking-[-0.05em] text-white">
                 Webs profesionales para negocios reales.

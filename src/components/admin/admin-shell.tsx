@@ -38,7 +38,7 @@ export function AdminShell({
         <aside className="glass-panel h-fit p-6">
           <div className="border-b border-black/10 pb-6">
             <p className="text-xs uppercase tracking-[0.28em] text-black/45">Backoffice</p>
-            <h1 className="mt-2 font-display text-4xl">Monograma</h1>
+            <h1 className="mt-2 font-display text-4xl">VELNORI-WEB</h1>
             <p className="mt-3 text-sm leading-6 text-black/60">{siteConfig.email}</p>
           </div>
           <nav className="mt-6 grid gap-1">

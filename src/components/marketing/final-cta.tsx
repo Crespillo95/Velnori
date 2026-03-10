@@ -19,7 +19,7 @@ export function FinalCta() {
                 className="mt-5 max-w-[15ch] font-display text-[clamp(3rem,6vw,5.2rem)] leading-[0.9] tracking-[-0.055em] text-white xl:max-w-[13ch]"
                 delay={0.05}
               >
-                Si necesitas una página web profesional, rápida y bien hecha, aquí tienes una solución real.
+                Si necesitas una web, automatización o un sistema digital a medida, aquí tienes un partner que lo resuelve con criterio.
               </RevealText>
             </div>
 
@@ -27,12 +27,12 @@ export function FinalCta() {
               <Reveal className="rounded-[28px] border border-white/10 bg-white/6 p-5 backdrop-blur-xl sm:p-6" delay={0.08} preset="card">
                 <p className="text-[11px] uppercase tracking-[0.28em] text-white/44">Siguiente paso</p>
                 <p className="mt-4 text-base leading-8 text-white/74">
-                  Reserva una llamada o pide presupuesto. Podemos hacer una web corporativa, una landing de captación, un catálogo sectorial o un rediseño completo según tu negocio.
+                  Reserva una llamada o pide una propuesta. Podemos plantear desde la capa visible hasta chat con IA, integraciones, facturación, base de datos o una app interna según tu negocio.
                 </p>
                 <RevealCta className="mt-7 flex flex-wrap gap-3" delay={0.12}>
                   <Button href="/book">Reservar llamada</Button>
                   <Button href="/quote" variant="inverted">
-                    Pedir presupuesto
+                    Pedir solución personalizada
                   </Button>
                 </RevealCta>
               </Reveal>
@@ -41,9 +41,9 @@ export function FinalCta() {
                 <p className="text-[11px] uppercase tracking-[0.28em] text-white/44">Qué puedes pedir</p>
                 <div className="mt-4 grid gap-3">
                   {[
-                    "Web corporativa, landing o solución por sector",
-                    "Diseño profesional con desarrollo rápido y sólido",
-                    "Catálogo visual con demos para decidir mejor"
+                    "Web corporativa, e-commerce o capa comercial por sector",
+                    "IA, automatización, facturación y flujos conectados",
+                    "Bases de datos, paneles o apps a medida cuando hace falta"
                   ].map((item) => (
                     <div className="rounded-[18px] border border-white/10 bg-white/6 px-4 py-3 text-sm leading-7 text-white/74" key={item}>
                       {item}
@@ -52,7 +52,7 @@ export function FinalCta() {
                 </div>
                 <Reveal className="mt-5 inline-flex items-center gap-2 text-sm text-[#9fe4ee]" delay={0.16} preset="metric">
                   <ArrowUpRight className="h-4 w-4" />
-                  Te orientamos hacia la solución más útil para tu negocio
+                  Definimos la combinación útil para tu negocio, no un paquete genérico
                 </Reveal>
               </Reveal>
             </div>

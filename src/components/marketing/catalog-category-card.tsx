@@ -59,11 +59,23 @@ const accentMap: Record<
     ctaTone: "bg-[#73bfd0]/18 text-[#f4fdff]",
     imageTone: "brightness-[0.6] contrast-[1.12] saturate-[0.86]"
   },
+  peluqueria: {
+    glow: "from-[#86c6d6]/24 via-transparent to-[#111a23]/44",
+    dotTone: "bg-[#e2f7fb]",
+    ctaTone: "bg-[#86c6d6]/18 text-[#f4fdff]",
+    imageTone: "brightness-[0.68] contrast-[1.08] saturate-[0.9]"
+  },
   interiorismo: {
     glow: "from-[#4d7fb9]/24 via-transparent to-[#14202a]/44",
     dotTone: "bg-[#dce8f8]",
     ctaTone: "bg-[#4d7fb9]/18 text-[#f2f8ff]",
     imageTone: "brightness-[0.76] contrast-[1.06] saturate-[0.9]"
+  },
+  "producto-ecommerce": {
+    glow: "from-[#3de2ff]/28 via-transparent to-[#130f22]/46",
+    dotTone: "bg-[#dbf8ff]",
+    ctaTone: "bg-[#3de2ff]/18 text-[#f2feff]",
+    imageTone: "brightness-[0.92] contrast-[1.04] saturate-[1.02]"
   },
   inmobiliaria: {
     glow: "from-[#4f7ea8]/24 via-transparent to-[#131922]/44",
@@ -84,7 +96,7 @@ const titleMap = {
   featured: "text-[clamp(2.5rem,6vw,3.65rem)] max-w-[10ch]",
   wide: "text-[clamp(2.2rem,5vw,3rem)] max-w-[11ch]",
   standard: "text-[clamp(2.25rem,6vw,3.15rem)] max-w-[9ch]",
-  compact: "text-[clamp(1.95rem,4.2vw,2.55rem)] max-w-[7ch]"
+  compact: "text-[clamp(1.75rem,3.3vw,2.2rem)] max-w-[6ch]"
 } as const;
 
 const panelMap = {
@@ -153,6 +165,8 @@ export function CatalogCategoryCard({
   const overlays = overlayMap[variant];
   const isFeatured = variant === "featured";
   const isWide = variant === "wide";
+  const isCompact = variant === "compact";
+  const cardDescription = isCompact ? conciseDescription : description;
 
   return (
     <motion.a
@@ -277,25 +291,47 @@ export function CatalogCategoryCard({
                     className={cn(
                       "mt-2.5 max-w-[30rem] break-words text-[13.5px] leading-[1.58] [text-shadow:0_8px_20px_rgba(0,0,0,0.18)] sm:mt-3 sm:text-[14px] sm:leading-[1.74] sm:text-[15px]",
                       toneMap.description,
-                      isWide ? "max-w-[34rem]" : ""
+                      isWide ? "max-w-[34rem]" : "",
+                      isCompact ? "max-w-[18rem] text-[13px] leading-[1.62] sm:text-[13.5px]" : ""
                     )}
                   >
                     <span className="sm:hidden">{conciseDescription}</span>
-                    <span className="hidden sm:inline">{description}</span>
+                    <span className={cn(isCompact ? "hidden" : "hidden sm:inline")}>{cardDescription}</span>
+                    {isCompact ? <span className="hidden sm:inline">{cardDescription}</span> : null}
                   </p>
                 </div>
 
-                <div className="mt-4 flex flex-wrap items-start justify-between gap-3 border-t border-white/12 pt-3 sm:mt-5 sm:gap-4 sm:pt-4">
-                  <div className="min-w-0 flex-1 basis-full space-y-1 text-white sm:basis-auto">
+                <div
+                  className={cn(
+                    "mt-4 flex flex-wrap items-start justify-between gap-3 border-t border-white/12 pt-3 sm:mt-5 sm:gap-4 sm:pt-4",
+                    isCompact ? "gap-4 pt-4" : ""
+                  )}
+                >
+                  <div className={cn("min-w-0 flex-1 basis-full space-y-1 text-white", isCompact ? "" : "sm:basis-auto")}>
                     <div className={cn("text-[10px] uppercase tracking-[0.18em] sm:text-[11px] sm:tracking-[0.24em]", toneMap.meta)}>
-                      Tipo de negocio
+                      {isCompact ? "Sector premium" : "Tipo de negocio"}
                     </div>
                     <div className={cn("max-w-full break-words text-[12px] leading-5 sm:text-xs sm:leading-6", toneMap.minor)}>
-                      <span className="sm:hidden">Modelos y demos para elegir mejor antes de pedir propuesta.</span>
-                      <span className="hidden sm:inline">Modelos visuales pensados para elegir dirección antes de pedir propuesta.</span>
+                      {isCompact ? (
+                        <>
+                          <span className="sm:hidden">Autoridad visual y demo aislada.</span>
+                          <span className="hidden sm:inline">Showroom más sobrio, mejor jerarquizado y con CTA directo a modelos.</span>
+                        </>
+                      ) : (
+                        <>
+                          <span className="sm:hidden">Modelos y demos para elegir mejor antes de pedir propuesta.</span>
+                          <span className="hidden sm:inline">Modelos visuales pensados para elegir dirección antes de pedir propuesta.</span>
+                        </>
+                      )}
                     </div>
                   </div>
-                  <div className={cn("w-full justify-center sm:w-auto", ctaBaseClassName, accent.ctaTone)}>
+                  <div
+                    className={cn(
+                      isCompact ? "w-full justify-between sm:w-full" : "w-full justify-center sm:w-auto",
+                      ctaBaseClassName,
+                      accent.ctaTone
+                    )}
+                  >
                     <span className="translate-y-[0.01em]">Ver modelos</span>
                     <span className={ctaIconWrapClassName}>
                       <ArrowUpRight className="h-3.5 w-3.5" />

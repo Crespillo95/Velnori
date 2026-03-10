@@ -11,6 +11,13 @@ import {
   demoServices,
   demoTestimonials
 } from "@/lib/data/demo-content";
+import {
+  getSpecialCatalogCategoryBySlug,
+  getSpecialCatalogModelsForCategory,
+  mergeSpecialAdminCatalogData,
+  mergeSpecialCatalogCategoryCounts,
+  mergeSpecialCatalogModels
+} from "@/lib/demo/catalog-special-demos";
 import { prisma } from "@/lib/prisma";
 
 export const getServices = cache(async () =>
@@ -89,30 +96,40 @@ export const getFeaturedFaqs = cache(async () => {
 export const getHomePageData = cache(async () => demoPages.home);
 
 export const getCatalogCategories = cache(async () =>
-  withDatabaseFallback(
-    () =>
-      prisma.catalogCategory.findMany({
-        where: { status: "PUBLISHED", deletedAt: null },
-        include: {
-          _count: {
-            select: {
-              models: true
+  mergeSpecialCatalogCategoryCounts(
+    await withDatabaseFallback(
+      () =>
+        prisma.catalogCategory.findMany({
+          where: { status: "PUBLISHED", deletedAt: null },
+          include: {
+            _count: {
+              select: {
+                models: true
+              }
+            },
+            models: {
+              select: {
+                slug: true
+              }
             }
-          }
+          },
+          orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }]
+        }),
+      demoCatalogCategories.map((category) => ({
+        ...category,
+        _count: {
+          models: demoCatalogModels.filter((model) => model.categoryId === category.id).length
         },
-        orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }]
-      }),
-    demoCatalogCategories.map((category) => ({
-      ...category,
-      _count: {
-        models: demoCatalogModels.filter((model) => model.categoryId === category.id).length
-      }
-    })) as never
+        models: demoCatalogModels
+          .filter((model) => model.categoryId === category.id)
+          .map((model) => ({ slug: model.slug }))
+      })) as never
+    )
   )
 );
 
-export const getCatalogCategoryBySlug = cache(async (slug: string) =>
-  withDatabaseFallback(
+export const getCatalogCategoryBySlug = cache(async (slug: string) => {
+  const category = await withDatabaseFallback(
     () =>
       prisma.catalogCategory.findUnique({
         where: { slug },
@@ -125,14 +142,14 @@ export const getCatalogCategoryBySlug = cache(async (slug: string) =>
         }
       }),
     (() => {
-      const category = demoCatalogCategories.find((item) => item.slug === slug);
+      const fallbackCategory = demoCatalogCategories.find((item) => item.slug === slug);
 
-      if (!category) {
-        return null as never;
+      if (!fallbackCategory) {
+        return null;
       }
 
       return {
-        ...category,
+        ...fallbackCategory,
         models: demoCatalogModels
           .filter((model) => model.category.slug === slug)
           .map((model) => ({
@@ -141,8 +158,23 @@ export const getCatalogCategoryBySlug = cache(async (slug: string) =>
           }))
       } as never;
     })()
-  )
-);
+  );
+
+  if (!category) {
+    const specialCategory = getSpecialCatalogCategoryBySlug(slug);
+
+    if (!specialCategory) {
+      return null;
+    }
+
+    return {
+      ...specialCategory,
+      models: getSpecialCatalogModelsForCategory(slug)
+    };
+  }
+
+  return mergeSpecialCatalogModels(category);
+});
 
 export const getDemoPageBySlug = cache(async (slug: string) =>
   withDatabaseFallback(
@@ -230,8 +262,9 @@ export const getAdminDashboardData = cache(async () =>
 );
 
 export const getAdminCollections = cache(async () =>
-  withDatabaseFallback(
-    async () => {
+  mergeSpecialAdminCatalogData(
+    await withDatabaseFallback(
+      async () => {
       const [
         categories,
         services,
@@ -268,7 +301,14 @@ export const getAdminCollections = cache(async () =>
         prisma.sEOEntry.findMany({ orderBy: { updatedAt: "desc" } }),
         prisma.catalogCategory.findMany({
           orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
-          include: { _count: { select: { models: true } } }
+          include: {
+            _count: { select: { models: true } },
+            models: {
+              select: {
+                slug: true
+              }
+            }
+          }
         }),
         prisma.catalogModel.findMany({
           include: { category: true, demoPage: true },
@@ -308,8 +348,8 @@ export const getAdminCollections = cache(async () =>
         auditLogs,
         pages
       };
-    },
-    {
+      },
+      {
       categories: [
         { id: "cat-1", name: "Brand & Commerce", slug: "brand-commerce", description: "", status: "PUBLISHED" }
       ],
@@ -327,7 +367,10 @@ export const getAdminCollections = cache(async () =>
       seoEntries: [],
       catalogCategories: demoCatalogCategories.map((category) => ({
         ...category,
-        _count: { models: demoCatalogModels.filter((model) => model.categoryId === category.id).length }
+        _count: { models: demoCatalogModels.filter((model) => model.categoryId === category.id).length },
+        models: demoCatalogModels
+          .filter((model) => model.categoryId === category.id)
+          .map((model) => ({ slug: model.slug }))
       })),
       catalogModels: demoCatalogModels.map((model) => ({
         ...model,
@@ -350,6 +393,7 @@ export const getAdminCollections = cache(async () =>
       admins: [],
       auditLogs: [],
       pages: []
-    } as never
+      } as never
+    )
   )
 );

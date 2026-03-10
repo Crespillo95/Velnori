@@ -24,7 +24,13 @@ export function BookingForm({
   const hasSlots = slots.length > 0;
 
   return (
-    <form action={formAction} className="glass-panel space-y-5 p-6 sm:p-8">
+    <form action={formAction} className="dark-form-panel space-y-5">
+      <div className="border-b border-white/10 pb-5">
+        <p className="subtle-kicker">Agenda del estudio</p>
+        <p className="mt-3 max-w-[34rem] text-sm leading-7 text-white/72">
+          Selecciona un slot real y añade contexto para preparar mejor la reunión desde el principio.
+        </p>
+      </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <Input name="name" placeholder="Nombre" required />
         <Input name="email" placeholder="Email" required type="email" />
@@ -34,7 +40,7 @@ export function BookingForm({
         <Input defaultValue="Europe/Madrid" name="timezone" placeholder="Europe/Madrid" required />
       </div>
       <div>
-        <label className="mb-2 block text-sm text-black/65" htmlFor="startsAt">
+        <label className="field-label" htmlFor="startsAt">
           Slot disponible
         </label>
         <select className="input-base" disabled={!hasSlots} id="startsAt" name="startsAt" required>
@@ -55,9 +61,9 @@ export function BookingForm({
       </div>
       <Textarea name="notes" placeholder="Cuéntame el contexto para preparar la reunión." />
       <input autoComplete="off" className="hidden" name="website" tabIndex={-1} type="text" />
-      {!hasSlots ? <p className="text-sm text-black/55">Configura disponibilidad desde el panel admin para habilitar reservas.</p> : null}
+      {!hasSlots ? <p className="text-sm text-white/52">Configura disponibilidad desde el panel admin para habilitar reservas.</p> : null}
       {state.message ? (
-        <p className={state.status === "success" ? "text-sm text-pine" : "text-sm text-red-600"}>
+        <p className={state.status === "success" ? "text-sm text-[#9fe4ee]" : "text-sm text-[#ff8d8d]"}>
           {state.message}
         </p>
       ) : null}

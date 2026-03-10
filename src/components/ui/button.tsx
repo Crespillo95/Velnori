@@ -10,16 +10,16 @@ type ButtonProps = ComponentPropsWithoutRef<"button"> & {
 
 const variants: Record<NonNullable<ButtonProps["variant"]>, string> = {
   primary:
-    "border border-transparent bg-[linear-gradient(135deg,#0f6ea4,#15a9bf)] text-white shadow-[0_20px_40px_rgba(7,19,31,0.24)] hover:-translate-y-0.5 hover:brightness-[1.06]",
+    "border border-transparent bg-[linear-gradient(135deg,#0f5f8e,#16a3bf)] text-white shadow-[0_20px_40px_rgba(2,8,17,0.34)] hover:-translate-y-0.5 hover:brightness-[1.08]",
   secondary:
-    "border border-[#0f2a45]/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.88),rgba(239,247,252,0.7))] text-ink backdrop-blur-xl hover:-translate-y-0.5 hover:border-[#15a9bf]/18 hover:bg-white/92",
-  ghost: "bg-transparent text-ink hover:text-[#159db0]",
+    "border border-white/12 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.04))] text-white backdrop-blur-xl hover:-translate-y-0.5 hover:border-[#6fc8da]/28 hover:bg-white/12",
+  ghost: "bg-transparent text-white/74 hover:bg-white/8 hover:text-white",
   inverted:
-    "border border-white/12 bg-[linear-gradient(180deg,rgba(255,255,255,0.1),rgba(255,255,255,0.06))] text-ivory backdrop-blur-xl hover:-translate-y-0.5 hover:border-[#7bc9df]/28 hover:bg-white/14"
+    "border border-[#6fc8da]/22 bg-[linear-gradient(180deg,rgba(22,163,191,0.18),rgba(22,163,191,0.1))] text-[#e4fbff] backdrop-blur-xl hover:-translate-y-0.5 hover:border-[#6fc8da]/34 hover:bg-[#16a3bf]/22"
 };
 
 const base =
-  "inline-flex min-h-12 items-center justify-center rounded-full px-6 text-sm font-medium tracking-[0.02em] transition duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#159db0]/28";
+  "inline-flex min-h-12 items-center justify-center rounded-full px-6 text-sm font-medium tracking-[0.02em] transition duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a3bf]/28";
 
 export function Button({
   className,

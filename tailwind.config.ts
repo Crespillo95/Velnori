@@ -12,7 +12,11 @@ const config: Config = {
         sand: "#D7C8B2",
         bronze: "#9A7452",
         fog: "#D9DCE3",
-        pine: "#193027"
+        pine: "#193027",
+        night: "#07121d",
+        slate: "#0f2334",
+        cyan: "#16a3bf",
+        mist: "#e8f3fb"
       },
       fontFamily: {
         sans: [
@@ -22,11 +26,11 @@ const config: Config = {
           "sans-serif"
         ],
         display: [
-          "\"Iowan Old Style\"",
-          "\"Cormorant Garamond\"",
-          "\"Baskerville\"",
-          "\"Times New Roman\"",
-          "serif"
+          "\"Avenir Next Condensed\"",
+          "\"Avenir Next\"",
+          "\"Plus Jakarta Sans\"",
+          "\"Segoe UI\"",
+          "sans-serif"
         ]
       },
       boxShadow: {

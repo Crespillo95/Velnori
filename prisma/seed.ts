@@ -380,6 +380,14 @@ async function main() {
         "https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=1200&q=80"
     },
     {
+      name: "Peluquería",
+      slug: "peluqueria",
+      description: "Salones que necesitan imagen cuidada, servicios claros y reserva de cita sin perder estilo.",
+      shortDescription: "Imagen, cuidado y reservas.",
+      coverImage:
+        "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1200&q=80"
+    },
+    {
       name: "Interiorismo",
       slug: "interiorismo",
       description: "Portfolio editorial, proyectos, servicios y proceso para estudios visuales.",
@@ -416,6 +424,21 @@ async function main() {
   );
 
   const catalogModels = [
+    {
+      categoryId: categoryMap.restaurante,
+      name: "Ember Stack",
+      slug: "ember-stack",
+      subtitle: "Modelo burger premium con energía orbital, carta visual y foco en conversión.",
+      description:
+        "Pensado para marcas burger urbanas que necesitan una web icónica, con ordering, drops, reservas y una presencia mucho más memorable.",
+      visualStyle: "Premium burger orbit",
+      thumbnailImage:
+        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1200&q=80",
+      coverImage:
+        "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1400&q=80",
+      features: ["Smash burgers", "Ordering", "Combos", "Reservas"],
+      ctaLabel: "Ver demo"
+    },
     {
       categoryId: categoryMap.restaurante,
       name: "Bistro Noir",
@@ -487,6 +510,20 @@ async function main() {
       ctaLabel: "Ver demo"
     },
     {
+      categoryId: categoryMap.peluqueria,
+      name: "Atelier Strand",
+      slug: "atelier-strand",
+      subtitle: "Modelo para peluquería premium con imagen y reserva integrada",
+      description: "Pensado para salones que venden resultado, experiencia y recurrencia sin perder claridad comercial.",
+      visualStyle: "Beauty editorial booking",
+      thumbnailImage:
+        "https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=1200&q=80",
+      coverImage:
+        "https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=1200&q=80",
+      features: ["Color", "Styling", "Reserva", "Before/after"],
+      ctaLabel: "Ver demo"
+    },
+    {
       categoryId: categoryMap.interiorismo,
       name: "Casa Edit",
       slug: "casa-edit",
@@ -542,6 +579,28 @@ async function main() {
 
   await prisma.demoPage.createMany({
     data: [
+      {
+        modelId: modelMap["ember-stack"],
+        title: "Burger Demo",
+        slug: "ember-stack-demo",
+        businessName: "EMBER STACK",
+        sector: "restaurante",
+        styleVariant: "premium-burger-orbit",
+        layoutArchetype: "premium-service",
+        interactionProfile: "immersive",
+        ctaMode: "order",
+        navigationMode: "minimal-back",
+        tagline:
+          "Smash burgers, fuego real y una presencia digital diseñada para abrir apetito antes del primer scroll.",
+        intro:
+          "Demo premium para burger brands con hero inmersivo, menú modular, promos, reservas y ordering preparado para catálogo.",
+        heroImage:
+          "https://images.unsplash.com/photo-1568901346375-23c9450c58cd?auto=format&fit=crop&w=1400&q=80",
+        theme: "dark-luxe",
+        sections: [],
+        primaryCta: "Ver menú",
+        secondaryCta: "Pedir ahora"
+      },
       {
         modelId: modelMap["bistro-noir"],
         title: "Demo Bistro Noir",
@@ -708,6 +767,52 @@ async function main() {
         ],
         primaryCta: "Solicitar consulta",
         secondaryCta: "Ver especialidades"
+      },
+      {
+        modelId: modelMap["atelier-strand"],
+        title: "Demo Atelier Strand",
+        slug: "atelier-strand-demo",
+        businessName: "Atelier Strand",
+        sector: "peluqueria",
+        styleVariant: "beauty-editorial",
+        layoutArchetype: "premium-service",
+        interactionProfile: "guided",
+        ctaMode: "booking",
+        navigationMode: "sticky-contact",
+        tagline: "Color, corte y styling con una presencia digital más cuidada.",
+        intro: "Demo para un salón premium donde imagen, servicios y reserva conviven sin ruido ni sensación de plantilla.",
+        heroImage:
+          "https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=1400&q=80",
+        theme: "editorial-light",
+        sections: [
+          { type: "trust-bar", items: ["Reserva online", "Color personalizado", "Styling editorial", "Diagnóstico previo"] },
+          {
+            type: "service-columns",
+            title: "Servicios destacados",
+            items: [
+              { name: "Color", body: "Técnicas de rubio, corrección y matiz con acabado más refinado." },
+              { name: "Corte", body: "Diseño de corte pensado para forma, mantenimiento y estilo real." },
+              { name: "Styling", body: "Peinado, acabados y sesiones para eventos o presencia de marca." }
+            ]
+          },
+          {
+            type: "before-after",
+            title: "Transformaciones",
+            items: [
+              { before: "Color plano y sin luz.", after: "Dimensión más limpia con brillo controlado.", caption: "Balayage suave" },
+              { before: "Corte sin forma definida.", after: "Línea más estructurada y mejor movimiento.", caption: "Corte de precisión" },
+              { before: "Melena apagada.", after: "Textura, pulido y styling de acabado editorial.", caption: "Styling final" }
+            ]
+          },
+          {
+            type: "booking-panel",
+            title: "Reservar cita",
+            body: "La demo prioriza servicios, transformación visible y reserva directa desde la misma escena.",
+            bullets: ["Primera visita", "Asesoría de color", "Reserva online"]
+          }
+        ],
+        primaryCta: "Reservar cita",
+        secondaryCta: "Ver servicios"
       },
       {
         modelId: modelMap["casa-edit"],

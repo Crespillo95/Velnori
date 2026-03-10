@@ -46,7 +46,7 @@ export function PageHero({
   return (
     <section className="section-space pb-6 pt-6 sm:pt-8" ref={ref}>
       <div className="container-shell">
-        <div className="dark-panel relative overflow-hidden px-6 py-10 sm:px-8 sm:py-12 lg:px-10 lg:py-14 xl:px-12 xl:py-16 2xl:px-14 2xl:py-18">
+        <div className="dark-panel relative overflow-hidden px-5 py-9 sm:px-8 sm:py-12 lg:px-10 lg:py-14 xl:px-12 xl:py-16 2xl:px-14 2xl:py-18">
           <motion.div
             className="absolute -right-14 top-0 h-[16rem] w-[16rem] rounded-full bg-[radial-gradient(circle,rgba(21,157,176,0.24),transparent_62%)] sm:h-[22rem] sm:w-[22rem]"
             style={{ y }}
@@ -56,20 +56,20 @@ export function PageHero({
             style={{ y: ySecondary }}
           />
           <div className="relative grid gap-8 xl:grid-cols-12 xl:gap-8 2xl:gap-10">
-            <div className="space-y-7 xl:col-span-7 xl:pr-6">
+            <div className="space-y-6 sm:space-y-7 xl:col-span-7 xl:pr-6">
               <Reveal preset="metric">
                 <Badge className="border-white/10 bg-white/10 text-white/55">{eyebrow}</Badge>
               </Reveal>
               <RevealText
                 as="h1"
-                className="display-title max-w-[14ch] text-balance text-safe text-ivory xl:max-w-[12ch] 2xl:max-w-[13ch]"
+                className="display-title-adaptive max-w-full text-balance text-safe text-ivory sm:max-w-[13ch] xl:max-w-[12ch] 2xl:max-w-[13ch]"
                 delay={0.04}
               >
                 {title}
               </RevealText>
               <Reveal
                 as="p"
-                className="body-large max-w-[52rem] text-white/70 xl:max-w-[46rem]"
+                className="body-large max-w-[34rem] text-white/70 sm:max-w-[52rem] xl:max-w-[46rem]"
                 delay={0.1}
                 preset="text"
               >

@@ -47,19 +47,22 @@ export function ServicesImmersive({ services }: { services: ServiceItem[] }) {
 
   return (
     <section className="section-space ambient-divider" ref={rootRef}>
-      <div className="container-shell grid gap-10 lg:grid-cols-[0.82fr_1.18fr]">
+      <div className="container-shell grid gap-8 sm:gap-10 lg:grid-cols-[0.82fr_1.18fr]">
         <div className="lg:sticky lg:top-28 lg:h-fit">
           <Reveal className="eyebrow">Servicios</Reveal>
-          <RevealText as="h2" className="section-title mt-7 max-w-[10ch] text-balance text-safe">
-            Tipos de páginas web para negocios que necesitan diseño profesional y resultados reales.
+          <RevealText
+            as="h2"
+            className="section-title-adaptive mt-6 max-w-full text-balance text-safe text-white sm:mt-7 sm:max-w-[12ch] lg:max-w-[10ch]"
+          >
+            Web, e-commerce y soluciones visibles que después conectamos con IA, automatización y sistemas internos.
           </RevealText>
-          <Reveal className="body-large mt-6 max-w-xl">
-            Aquí puedes ver qué tipo de web hacemos, para qué sirve cada solución y qué enfoque comercial encaja mejor con tu negocio.
+          <Reveal className="body-large mt-5 max-w-[34rem] text-white/72 sm:mt-6 sm:max-w-xl">
+            Estas son las soluciones públicas más habituales. La parte visible sigue siendo clave, pero puede convivir con chat IA, procesos, datos y herramientas a medida cuando el negocio lo pide.
           </Reveal>
           {activeService ? (
             <motion.div
               animate={{ opacity: 1, y: 0 }}
-              className="premium-panel mt-10 overflow-hidden p-3 sm:max-w-[34rem] lg:max-w-none"
+              className="premium-panel mt-8 overflow-hidden p-3 sm:mt-10 sm:max-w-[34rem] lg:max-w-none"
               initial={{ opacity: 0, y: 20 }}
               key={activeService.id}
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
@@ -68,7 +71,7 @@ export function ServicesImmersive({ services }: { services: ServiceItem[] }) {
                 <Image alt={activeService.name} className="object-cover" fill sizes="40vw" src={activeService.coverImage} />
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,9,11,0.04),rgba(9,9,11,0.58))]" />
                 <div className="absolute inset-x-0 bottom-0 p-6">
-                  <p className="text-[11px] uppercase tracking-[0.28em] text-white/52">
+                  <p className="text-[11px] uppercase tracking-[0.28em] text-white/48">
                     {getServiceMeta(activeService.slug, activeService.category?.name).typeLabel}
                   </p>
                   <h3 className="mt-3 text-safe font-display text-[clamp(2rem,5vw,2.4rem)] leading-[0.94] tracking-[-0.045em] text-white">
@@ -88,7 +91,12 @@ export function ServicesImmersive({ services }: { services: ServiceItem[] }) {
 
             return (
               <motion.a
-                className={cn("premium-panel group relative block overflow-hidden p-5 sm:p-7", active ? "translate-x-0" : "translate-x-0 opacity-90")}
+                className={cn(
+                  "group relative block overflow-hidden rounded-[32px] border p-5 shadow-[0_30px_120px_rgba(3,8,15,0.28)] backdrop-blur-2xl sm:p-7",
+                  active
+                    ? "border-[#6fc8da]/16 bg-[linear-gradient(180deg,rgba(12,26,41,0.96),rgba(8,18,29,0.9))]"
+                    : "border-white/8 bg-[linear-gradient(180deg,rgba(11,22,35,0.86),rgba(8,16,26,0.8))]"
+                )}
                 data-service-card={service.id}
                 href={`/services/${service.slug}`}
                 initial={{ opacity: 0, y: 22 }}
@@ -111,27 +119,30 @@ export function ServicesImmersive({ services }: { services: ServiceItem[] }) {
                     </div>
                   </div>
                   <div>
-                    <p className="text-[11px] uppercase tracking-[0.28em] text-black/42">
+                    <p className="text-[11px] uppercase tracking-[0.28em] text-white/42">
                       {meta.typeLabel} · {meta.objectiveLabel}
                     </p>
-                    <h3 className="mt-4 text-safe font-display text-[clamp(2rem,5vw,2.45rem)] leading-[0.95] tracking-[-0.045em]">
+                    <h3 className="mt-4 text-safe font-display text-[clamp(2rem,5vw,2.45rem)] leading-[0.95] tracking-[-0.045em] text-white">
                       {service.name}
                     </h3>
-                    <p className="mt-4 max-w-xl text-sm leading-7 text-black/62">{service.shortDescription}</p>
+                    <p className="mt-4 max-w-xl text-sm leading-7 text-white/68">{service.shortDescription}</p>
                   </div>
                   <div className="flex justify-start lg:justify-end">
-                    <span className="flex h-12 w-12 items-center justify-center rounded-full border border-black/10 bg-white/55 transition group-hover:-translate-y-1 group-hover:translate-x-1">
+                    <span className="flex h-12 w-12 items-center justify-center rounded-full border border-white/10 bg-white/8 text-white transition group-hover:-translate-y-1 group-hover:translate-x-1 group-hover:bg-white/14">
                       <ArrowUpRight className="h-4 w-4" />
                     </span>
                   </div>
                 </div>
-                <div className={cn("mt-6 h-px bg-gradient-to-r from-black/12 to-transparent transition", active ? "opacity-100" : "opacity-25")} />
+                <div className={cn("mt-6 h-px bg-gradient-to-r from-white/14 to-transparent transition", active ? "opacity-100" : "opacity-25")} />
               </motion.a>
             );
           })}
-          <Reveal className="pt-2">
+          <Reveal className="flex flex-wrap gap-3 pt-2">
             <Button href="/catalogo" variant="secondary">
-              Ver catálogo por sectores
+              Ver catálogo web
+            </Button>
+            <Button href="/quote" variant="ghost">
+              Pedir solución personalizada
             </Button>
           </Reveal>
         </div>

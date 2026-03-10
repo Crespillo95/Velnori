@@ -24,7 +24,7 @@ export function SectionIntro({
           <Badge className="mb-5">{eyebrow}</Badge>
         </Reveal>
       ) : null}
-      <RevealText as="h2" className="section-title text-balance text-safe" delay={0.04}>
+      <RevealText as="h2" className="section-title text-balance text-safe text-white" delay={0.04}>
         {title}
       </RevealText>
       {description ? (

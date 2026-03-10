@@ -1,13 +1,10 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ArrowUpRight } from "lucide-react";
 import { motion, useMotionValueEvent, useScroll } from "framer-motion";
 import { useState } from "react";
 
-import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 const navigation = [
@@ -18,141 +15,125 @@ const navigation = [
   { href: "/contact", label: "Contacto" }
 ];
 
+function isActivePath(pathname: string, href: string) {
+  return pathname === href || pathname.startsWith(`${href}/`);
+}
+
 export function SiteHeader() {
   const pathname = usePathname();
   const { scrollY } = useScroll();
   const [scrolled, setScrolled] = useState(false);
 
   useMotionValueEvent(scrollY, "change", (value) => {
-    setScrolled(value > 24);
+    setScrolled(value > 20);
   });
 
   return (
     <motion.header
-      animate={{ paddingTop: scrolled ? 10 : 18 }}
+      animate={{ opacity: 1, y: 0, paddingTop: scrolled ? 10 : 18 }}
       className="sticky top-0 z-50"
-      initial={{ opacity: 0, y: -18 }}
-      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-      whileInView={{ opacity: 1, y: 0 }}
+      initial={{ opacity: 0, y: -14 }}
+      transition={{ duration: 0.42, ease: [0.22, 1, 0.36, 1] }}
     >
       <div className="container-shell">
         <motion.div
           animate={{
-            boxShadow: scrolled ? "0 28px 80px rgba(5,11,22,0.24)" : "0 14px 36px rgba(5,11,22,0.12)",
+            boxShadow: scrolled ? "0 26px 80px rgba(2,8,17,0.34)" : "0 18px 44px rgba(2,8,17,0.22)",
             y: scrolled ? 0 : 2
           }}
           className={cn(
-            "relative overflow-hidden rounded-[30px] border px-3 py-3.5 backdrop-blur-2xl sm:px-4 lg:px-5",
+            "relative overflow-hidden rounded-[28px] border backdrop-blur-2xl",
             scrolled
-              ? "border-white/10 bg-[rgba(6,16,30,0.9)]"
-              : "border-white/12 bg-[rgba(7,19,31,0.72)]"
+              ? "border-white/10 bg-[rgba(6,16,28,0.9)]"
+              : "border-white/8 bg-[rgba(7,18,30,0.74)]"
           )}
-          transition={{ duration: 0.38, ease: [0.22, 1, 0.36, 1] }}
+          transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
         >
-          <div className="absolute inset-0 bg-[linear-gradient(135deg,rgba(123,201,223,0.14),transparent_42%,rgba(63,112,183,0.16)_100%)]" />
-          <div className="absolute inset-x-10 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.38),transparent)]" />
+          <div className="absolute inset-0 bg-[radial-gradient(circle_at_left_top,rgba(111,200,218,0.12),transparent_30%),radial-gradient(circle_at_82%_18%,rgba(63,112,183,0.14),transparent_26%),linear-gradient(180deg,rgba(255,255,255,0.03),transparent_26%)]" />
+          <div className="absolute inset-x-0 top-0 h-px bg-[linear-gradient(90deg,transparent,rgba(255,255,255,0.34),transparent)]" />
 
-          <div className="relative flex items-center justify-between gap-4">
-            <Link className="flex min-w-0 items-center gap-4" href="/">
-              <motion.div
-                animate={{ rotate: scrolled ? 2 : 0, scale: scrolled ? 0.98 : 1 }}
-                className="flex min-w-0 items-center gap-4"
-                transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
-              >
+          <div className="relative px-4 py-3 sm:px-5 sm:py-3.5 lg:px-7 lg:py-4">
+            <div className="flex items-center gap-4 lg:grid lg:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] lg:gap-8">
+              <Link className="min-w-0" href="/">
                 <div className="min-w-0">
-                  <div className="relative h-10 w-[156px] sm:h-11 sm:w-[172px] lg:h-12 lg:w-[188px]">
-                    <Image
-                      alt="VELNORI logo"
-                      className="object-contain object-left"
-                      fill
-                      priority
-                      sizes="(min-width: 1024px) 188px, (min-width: 640px) 172px, 156px"
-                      src="/logo.png"
-                    />
-                  </div>
-                  <p className="mt-1 truncate text-[10px] uppercase tracking-[0.3em] text-white/54 lg:text-[10.5px]">
-                    VELNORI-WEB · Diseño y desarrollo web premium
+                  <p className="font-display text-[0.82rem] font-semibold uppercase tracking-[0.34em] text-white sm:text-[0.92rem] lg:text-[0.98rem] xl:text-[1rem]">
+                    <span className="sm:hidden">VELNORI</span>
+                    <span className="hidden sm:inline lg:hidden">VELNORI-WEB</span>
+                    <span className="hidden lg:inline">VELNORI-WEB</span>
+                  </p>
+                  <p className="mt-1 hidden max-w-[25rem] text-[10px] font-medium uppercase tracking-[0.24em] text-white/42 sm:block lg:text-[10.5px]">
+                    Diseño y desarrollo web premium
                   </p>
                 </div>
-              </motion.div>
-            </Link>
+              </Link>
 
-            <nav className="hidden items-center gap-2 rounded-full border border-white/10 bg-white/6 px-2.5 py-2.5 backdrop-blur xl:flex">
-              {navigation.map((item) => {
-                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+              <nav className="hidden items-center justify-center gap-1 lg:flex">
+                {navigation.map((item) => {
+                  const active = isActivePath(pathname, item.href);
 
-                return (
-                  <motion.div key={item.href} whileHover={{ y: -1 }}>
+                  return (
                     <Link
+                      aria-current={active ? "page" : undefined}
                       className={cn(
-                        "group relative flex min-h-11 items-center gap-2 rounded-full px-5 py-2.5 text-sm transition duration-300",
+                        "group relative inline-flex h-11 items-center rounded-full px-4 text-[13px] font-medium tracking-[0.01em] transition duration-300",
                         active
-                          ? "bg-[linear-gradient(135deg,#0f6ea4,#159db0)] text-white shadow-[0_12px_28px_rgba(7,19,31,0.24)]"
-                          : "text-white/68 hover:bg-white/10 hover:text-white"
+                          ? "bg-white/[0.06] text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.08)]"
+                          : "text-white/58 hover:bg-white/[0.04] hover:text-white"
                       )}
                       href={item.href}
+                      key={item.href}
                     >
+                      <span className="relative z-[1]">{item.label}</span>
                       <span
                         className={cn(
-                          "h-1.5 w-1.5 rounded-full transition duration-300",
-                          active ? "bg-white/80" : "bg-white/18 group-hover:bg-[#7bc9df]"
+                          "absolute inset-x-4 bottom-[0.58rem] h-px origin-left bg-[linear-gradient(90deg,#6fc8da,transparent)] transition duration-300",
+                          active ? "scale-x-100 opacity-100" : "scale-x-0 opacity-0 group-hover:scale-x-100 group-hover:opacity-65"
                         )}
                       />
+                    </Link>
+                  );
+                })}
+              </nav>
+
+              <div className="ml-auto flex items-center gap-2 sm:gap-2.5 lg:ml-0 lg:justify-self-end">
+                <Link
+                  className="hidden h-11 items-center rounded-full border border-white/10 bg-white/[0.03] px-4.5 text-[13px] font-medium text-white/72 transition duration-300 hover:border-white/16 hover:bg-white/[0.06] hover:text-white lg:inline-flex"
+                  href="/catalogo"
+                >
+                  Ver catálogo
+                </Link>
+                <Link
+                  className="inline-flex h-10 items-center rounded-full border border-white/20 bg-[linear-gradient(180deg,#edf6ff,#dbeaf6)] px-4 text-[12px] font-semibold text-[#07131f] shadow-[0_16px_40px_rgba(2,8,17,0.22)] transition duration-300 hover:-translate-y-0.5 hover:brightness-[1.02] sm:h-11 sm:px-5 sm:text-[13px]"
+                  href="/quote"
+                >
+                  Pedir propuesta
+                </Link>
+              </div>
+            </div>
+
+            <div className="relative mt-3 border-t border-white/8 pt-2.5 lg:hidden">
+              <nav className="mobile-scroll-row flex gap-1.5 overflow-x-auto pb-0.5">
+                {navigation.map((item) => {
+                  const active = isActivePath(pathname, item.href);
+
+                  return (
+                    <Link
+                      aria-current={active ? "page" : undefined}
+                      className={cn(
+                        "shrink-0 rounded-full border px-3.5 py-2 text-[11px] font-medium uppercase tracking-[0.18em] transition duration-300",
+                        active
+                          ? "border-white/14 bg-white/[0.08] text-white"
+                          : "border-transparent bg-transparent text-white/52 hover:border-white/10 hover:bg-white/[0.04] hover:text-white"
+                      )}
+                      href={item.href}
+                      key={item.href}
+                    >
                       {item.label}
                     </Link>
-                  </motion.div>
-                );
-              })}
-            </nav>
-
-            <div className="hidden items-center gap-3 lg:flex">
-              <Link
-                className="group inline-flex min-h-12 items-center gap-2 rounded-full border border-white/12 bg-white/8 px-5 text-sm text-white/78 backdrop-blur transition duration-300 hover:-translate-y-0.5 hover:border-[#7bc9df]/30 hover:bg-white/12 hover:text-white"
-                href="/catalogo"
-              >
-                Ver catálogo
-                <ArrowUpRight className="h-4 w-4 transition duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-              </Link>
-              <Button className="min-h-12 px-5.5 shadow-[0_18px_40px_rgba(16,20,24,0.18)]" href="/quote">
-                Pedir propuesta
-              </Button>
+                  );
+                })}
+              </nav>
             </div>
-
-            <div className="lg:hidden">
-              <Button className="h-10 px-4 text-xs" href="/quote">
-                Propuesta
-              </Button>
-            </div>
-          </div>
-
-          <div className="relative mt-3 flex items-center justify-between gap-3 border-t border-white/8 pt-3 xl:hidden">
-            <div className="absolute inset-x-0 top-0 h-px bg-white/8" />
-            <div className="mobile-scroll-row flex gap-2 overflow-x-auto pb-1">
-              {navigation.map((item) => {
-                const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
-
-                return (
-                  <Link
-                    className={cn(
-                      "shrink-0 rounded-full border px-4 py-2 text-[11px] uppercase tracking-[0.18em] transition",
-                      active
-                        ? "border-white/16 bg-[linear-gradient(135deg,#0f6ea4,#159db0)] text-white"
-                        : "border-white/10 bg-white/8 text-white/66 hover:bg-white/12 hover:text-white"
-                    )}
-                    href={item.href}
-                    key={item.href}
-                  >
-                    {item.label}
-                  </Link>
-                );
-              })}
-            </div>
-            <Link
-              className="shrink-0 rounded-full border border-white/10 bg-white/8 px-4 py-2 text-[11px] uppercase tracking-[0.18em] text-white/72 transition hover:bg-white/12 hover:text-white"
-              href="/catalogo"
-            >
-              Catálogo
-            </Link>
           </div>
         </motion.div>
       </div>

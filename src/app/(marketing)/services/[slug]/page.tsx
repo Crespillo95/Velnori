@@ -29,27 +29,27 @@ export default async function ServiceDetailPage({
         description={service.longDescription}
       />
       <section className="section-space pt-0">
-        <div className="container-shell grid gap-8 lg:grid-cols-[1fr_0.9fr]">
+        <div className="container-shell grid gap-8 xl:grid-cols-[1fr_0.94fr] xl:items-start">
           <div className="space-y-6">
-            <Card>
-              <p className="text-xs uppercase tracking-[0.24em] text-black/45">Cliente ideal</p>
-              <p className="mt-4 text-sm leading-7 text-black/70">{service.idealClient}</p>
+            <Card variant="dark">
+              <p className="subtle-kicker">Cliente ideal</p>
+              <p className="mt-4 text-sm leading-7 text-white/78">{service.idealClient}</p>
             </Card>
-            <Card>
-              <p className="text-xs uppercase tracking-[0.24em] text-black/45">Beneficios</p>
+            <Card variant="dark">
+              <p className="subtle-kicker">Beneficios</p>
               <div className="mt-4 grid gap-3">
                 {service.benefits.map((item) => (
-                  <div className="rounded-[20px] border border-black/10 bg-white/70 px-4 py-3 text-sm text-black/70" key={item}>
+                  <div className="rounded-[20px] border border-white/10 bg-white/6 px-4 py-3 text-sm text-white/76" key={item}>
                     {item}
                   </div>
                 ))}
               </div>
             </Card>
-            <Card>
-              <p className="text-xs uppercase tracking-[0.24em] text-black/45">Incluye</p>
+            <Card variant="dark">
+              <p className="subtle-kicker">Incluye</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-2">
                 {service.includedFeatures.map((item) => (
-                  <div className="rounded-[20px] border border-black/10 px-4 py-3 text-sm text-black/70" key={item}>
+                  <div className="rounded-[20px] border border-white/10 bg-white/6 px-4 py-3 text-sm text-white/76" key={item}>
                     {item}
                   </div>
                 ))}
@@ -57,9 +57,11 @@ export default async function ServiceDetailPage({
             </Card>
           </div>
           <div className="space-y-6">
-            <Card className="bg-ink text-ivory">
-              <p className="text-xs uppercase tracking-[0.24em] text-white/45">Qué resuelve</p>
-              <p className="mt-4 font-display text-5xl leading-[0.92] tracking-[-0.05em]">{meta.objectiveLabel}</p>
+            <Card className="border-[#6fc8da]/18 bg-[linear-gradient(180deg,rgba(12,27,43,0.96),rgba(8,18,30,0.88))]" variant="dark">
+              <p className="subtle-kicker">Qué resuelve</p>
+              <p className="mt-4 font-display text-[clamp(2.8rem,4vw,4.2rem)] leading-[0.92] tracking-[-0.05em] text-white">
+                {meta.objectiveLabel}
+              </p>
               <p className="mt-4 text-sm leading-7 text-white/75">
                 Ajustamos estructura, narrativa y complejidad técnica según el contexto del negocio, el tipo de cliente y el objetivo comercial.
               </p>
@@ -67,8 +69,11 @@ export default async function ServiceDetailPage({
                 {meta.supportLabel}
               </div>
               <div className="mt-6 flex gap-3">
-                <Button href="/book" variant="secondary">
+                <Button href="/book" variant="inverted">
                   Reservar llamada
+                </Button>
+                <Button href="/catalogo" variant="ghost">
+                  Ver catálogo
                 </Button>
               </div>
             </Card>

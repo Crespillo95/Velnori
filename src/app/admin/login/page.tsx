@@ -21,7 +21,7 @@ export default function AdminLoginPage() {
     <main className="flex min-h-screen items-center justify-center px-5 py-10">
       <Card className="w-full max-w-xl">
         <p className="text-xs uppercase tracking-[0.28em] text-black/45">Admin access</p>
-        <h1 className="mt-4 font-display text-5xl">Panel Monograma</h1>
+        <h1 className="mt-4 font-display text-5xl">Panel Velnori-Web</h1>
         <p className="mt-4 text-sm leading-7 text-black/60">
           Acceso restringido al backoffice. Demo seed: `admin@monogramastudio.com` / `Monograma2026!`
         </p>

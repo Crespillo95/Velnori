@@ -21,15 +21,15 @@ export function HomeCatalogShowcase({ categoryCount, modelCount, sectors }: Home
           Catálogo por sectores
         </Reveal>
         <RevealText as="h2" className="section-title max-w-[14ch] text-balance text-safe xl:max-w-[12ch]" delay={0.04}>
-          Explora ejemplos por tipo de negocio y elige una dirección visual clara para tu web.
+          Explora la capa web por tipo de negocio y elige una dirección visual clara antes de ampliar el sistema.
         </RevealText>
         <Reveal as="p" className="body-large max-w-[54rem] xl:max-w-[38rem]" delay={0.08} preset="text">
-          El catálogo está pensado para que puedas entrar por sector, revisar modelos reales y abrir demos aisladas antes de pedir una propuesta.
+          El catálogo sirve para decidir la parte pública del proyecto. Después podemos conectar IA, automatización, integraciones o herramientas internas si el negocio lo necesita.
         </Reveal>
         <RevealCta className="flex flex-wrap gap-3" delay={0.12}>
           <Button href="/catalogo">Ver catálogo</Button>
           <Button href="/quote" variant="secondary">
-            Pedir presupuesto
+            Pedir solución personalizada
           </Button>
         </RevealCta>
       </div>
@@ -47,10 +47,10 @@ export function HomeCatalogShowcase({ categoryCount, modelCount, sectors }: Home
               <Layers3 className="h-5 w-5 text-[#7bc9df]/80" />
             </div>
             <p className="mt-4 max-w-[14ch] font-display text-[clamp(2rem,3vw,3rem)] leading-[0.95] tracking-[-0.05em] text-white">
-              Sectores reales, modelos visuales y demos listas para explorar.
+              Sectores reales, modelos visuales y demos para definir la cara pública del negocio.
             </p>
             <p className="mt-4 max-w-[34rem] text-sm leading-7 text-white/74">
-              No es una tarjeta de números. Es una herramienta para entender qué tipo de web encaja contigo antes de contratar.
+              No es una simple galería. Es la forma de decidir tono, estructura y recorrido antes de ampliar la solución.
             </p>
 
             <div className="mt-6 flex flex-wrap gap-2.5">
@@ -68,7 +68,7 @@ export function HomeCatalogShowcase({ categoryCount, modelCount, sectors }: Home
               {[
                 "Entra por el sector que más se parece a tu negocio",
                 "Revisa modelos con distintos estilos y estructuras",
-                "Abre una demo aislada y decide mejor"
+                "Abre una demo aislada y define mejor la capa web"
               ].map((item, index) => (
                 <div className="rounded-[18px] border border-white/10 bg-white/6 px-4 py-4 text-sm leading-7 text-white/74" key={item}>
                   <p className="text-[11px] uppercase tracking-[0.22em] text-white/42">{`0${index + 1}`}</p>
@@ -91,7 +91,7 @@ export function HomeCatalogShowcase({ categoryCount, modelCount, sectors }: Home
           <div className="mt-4 grid gap-3 text-sm text-white/72">
             <div className="rounded-[18px] border border-white/10 bg-white/6 px-4 py-3">Sectores y tipos de negocio ya organizados</div>
             <div className="rounded-[18px] border border-white/10 bg-white/6 px-4 py-3">Modelos con distintas direcciones visuales</div>
-            <div className="rounded-[18px] border border-white/10 bg-white/6 px-4 py-3">Acceso a demos aisladas sin distracciones</div>
+            <div className="rounded-[18px] border border-white/10 bg-white/6 px-4 py-3">Demos aisladas para decidir la parte web con criterio</div>
           </div>
         </Reveal>
 
@@ -111,11 +111,11 @@ export function HomeCatalogShowcase({ categoryCount, modelCount, sectors }: Home
             </div>
           </div>
           <p className="mt-4 text-sm leading-7 text-white/68">
-            El peso aquí es secundario: los datos solo apoyan la idea de que el catálogo cubre muchos negocios y varios tipos de web.
+            El catálogo es una puerta de entrada para elegir la solución web antes de conectar automatizaciones o capas operativas.
           </p>
           <div className="mt-5">
             <Button href="/catalogo" variant="secondary">
-              Explorar sectores
+              Explorar catálogo web
             </Button>
           </div>
         </Reveal>

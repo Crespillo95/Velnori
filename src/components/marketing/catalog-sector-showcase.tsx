@@ -69,6 +69,14 @@ const sectorMap: Record<
     proof: "Diseñado para despachos que necesitan autoridad sin look corporativo viejo.",
     glow: "from-[#6f95d4]/24 via-transparent to-[#101318]/54"
   },
+  peluqueria: {
+    eyebrow: "Hair / grooming booking",
+    commercialAngle: "Imagen más cuidada, servicios más claros y una reserva de cita integrada para salones premium y barberías con posicionamiento más alto.",
+    narrative: "El showroom del sector tiene que vender resultado visual, experiencia de salón o grooming y acción directa sin parecer una ficha básica.",
+    pillars: ["Resultado visible", "Servicios claros", "Reserva directa"],
+    proof: "Pensado para negocios de cabello, color o grooming que compiten por imagen, repetición y mayor valor percibido.",
+    glow: "from-[#86c6d6]/24 via-transparent to-[#13202a]/42"
+  },
   interiorismo: {
     eyebrow: "Editorial portfolio",
     commercialAngle: "Portfolio protagonista, proceso curado y percepción premium para estudios visuales.",
@@ -76,6 +84,14 @@ const sectorMap: Record<
     pillars: ["Portfolio", "Proceso", "Briefing cualificado"],
     proof: "Pensado para estudios donde imagen y posicionamiento son inseparables.",
     glow: "from-[#4d7fb9]/24 via-transparent to-[#16222c]/44"
+  },
+  "producto-ecommerce": {
+    eyebrow: "Product commerce",
+    commercialAngle: "Storytelling de producto, variantes claras y CTA de compra visibles sin caer en plantilla de tienda genérica.",
+    narrative: "El showroom del sector tiene que presentar un producto como marca, con hero fuerte, comparación simple y recorrido directo a compra.",
+    pillars: ["Producto protagonista", "Variantes", "Compra preparada"],
+    proof: "Pensado para marcas DTC y e-commerce visual que compiten por percepción, deseo y claridad de conversión.",
+    glow: "from-[#3de2ff]/30 via-transparent to-[#151124]/48"
   }
 };
 

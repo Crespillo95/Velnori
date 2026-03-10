@@ -84,11 +84,11 @@ export function CinematicHero({ title, subtitle, stats }: HeroProps) {
               </Reveal>
               <RevealCta className="mt-8 flex flex-wrap gap-3" delay={0.14}>
                 <Magnetic className="inline-flex">
-                  <Button href="/book">Reservar reunion</Button>
+                  <Button href="/quote">Pedir solución personalizada</Button>
                 </Magnetic>
                 <Magnetic className="inline-flex">
-                  <Button href="/quote" variant="inverted">
-                    Solicitar presupuesto
+                  <Button href="/book" variant="inverted">
+                    Reservar reunión
                   </Button>
                 </Magnetic>
               </RevealCta>
@@ -124,15 +124,15 @@ export function CinematicHero({ title, subtitle, stats }: HeroProps) {
                 </RevealImage>
                 <div className="grid gap-4">
                   <RevealMetric className="rounded-[24px] border border-white/10 bg-black/34 p-5 backdrop-blur-xl">
-                    <p className="text-[11px] uppercase tracking-[0.28em] text-white/48">Qué hacemos</p>
+                    <p className="text-[11px] uppercase tracking-[0.28em] text-white/48">Qué resolvemos</p>
                     <p className="mt-3 max-w-[10ch] font-display text-[clamp(2rem,10vw,2.9rem)] leading-[0.92] text-white">
-                      Webs profesionales para negocios reales.
+                      Web, IA y operativa digital para negocio real.
                     </p>
                   </RevealMetric>
                   <RevealMetric className="rounded-[24px] border border-white/10 bg-black/34 p-5 backdrop-blur-xl" delay={0.05}>
-                    <p className="text-[11px] uppercase tracking-[0.28em] text-white/48">Cómo se elige</p>
+                    <p className="text-[11px] uppercase tracking-[0.28em] text-white/48">Cómo se conecta</p>
                     <p className="mt-3 max-w-[10ch] font-display text-[clamp(2rem,10vw,2.9rem)] leading-[0.92] text-white">
-                      Catálogo y demos antes de pedir propuesta.
+                      Captación, atención y procesos dentro del mismo sistema.
                     </p>
                   </RevealMetric>
                 </div>
@@ -162,7 +162,7 @@ export function CinematicHero({ title, subtitle, stats }: HeroProps) {
                           </div>
                           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/8 px-4 py-2 text-[11px] uppercase tracking-[0.24em] text-white/62 backdrop-blur-xl">
                             <Sparkles className="h-3.5 w-3.5" />
-                            Web lista para negocio
+                            Sistema listo para negocio
                           </div>
                         </div>
                       </div>
@@ -171,17 +171,17 @@ export function CinematicHero({ title, subtitle, stats }: HeroProps) {
                         <div>
                           <p className="text-[11px] uppercase tracking-[0.28em] text-white/62">Qué ofrecemos</p>
                           <p className="mt-3 max-w-[16ch] font-display text-[2.45rem] leading-[0.92] tracking-[-0.05em] text-white 2xl:max-w-[15ch]">
-                            Webs profesionales que se ven bien y se entienden rápido.
+                            Sistemas digitales que combinan web, automatización y herramientas a medida.
                           </p>
                           <p className="mt-4 max-w-[34rem] text-base leading-8 text-white/82">
-                            Diseño visual sólido, estructura comercial clara y desarrollo limpio para negocios que necesitan una web seria.
+                            Diseñamos la parte visible y también la operativa para que el negocio se presente mejor y funcione con menos fricción.
                           </p>
                         </div>
                         <div className="grid gap-3">
                           {[
-                            "Mensaje y estructura adaptados al negocio",
-                            "Responsive cuidado y carga rápida",
-                            "Formularios, agenda o catálogo cuando hace falta"
+                            "Web comercial, catálogo o e-commerce según el caso",
+                            "Chat con IA y automatizaciones conectadas al flujo real",
+                            "Bases de datos, paneles o apps internas cuando hacen falta"
                           ].map((item) => (
                             <div
                               className="rounded-[20px] border border-white/12 bg-[linear-gradient(180deg,rgba(10,14,19,0.64),rgba(10,14,19,0.38))] px-5 py-4 text-sm leading-7 text-white/92 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-xl"
@@ -202,9 +202,9 @@ export function CinematicHero({ title, subtitle, stats }: HeroProps) {
                   >
                     <div className="flex items-center justify-between gap-4">
                       <div>
-                        <p className="text-[11px] uppercase tracking-[0.28em] text-white/42">Cómo se contrata</p>
+                        <p className="text-[11px] uppercase tracking-[0.28em] text-white/42">Cómo se plantea</p>
                         <p className="mt-3 text-safe font-display text-[2rem] leading-[0.95] text-white 2xl:text-[2.2rem]">
-                          Sector, modelo, demo y propuesta en un mismo flujo.
+                          Capa visible, automatización y sistema a medida dentro de un mismo planteamiento.
                         </p>
                       </div>
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white">
@@ -213,10 +213,10 @@ export function CinematicHero({ title, subtitle, stats }: HeroProps) {
                     </div>
                     <div className="mt-5 grid gap-3">
                       {[
-                        ["01", "Elige tu sector"],
-                        ["02", "Revisa modelos"],
-                        ["03", "Abre una demo real"],
-                        ["04", "Pide propuesta"]
+                        ["01", "Entendemos el negocio"],
+                        ["02", "Definimos la capa visible"],
+                        ["03", "Conectamos procesos e IA"],
+                        ["04", "Entregamos un sistema útil"]
                       ].map(([step, label]) => (
                         <div
                           className="flex items-center justify-between gap-4 rounded-[18px] border border-white/10 bg-black/18 px-4 py-3 text-sm text-white/72"
@@ -242,28 +242,28 @@ export function CinematicHero({ title, subtitle, stats }: HeroProps) {
                           </div>
                           <div>
                             <p className="text-[11px] uppercase tracking-[0.28em] text-white/42">Base técnica</p>
-                            <p className="mt-1 text-sm leading-6 text-white/74">Rápida, sólida y preparada para captar contactos.</p>
+                            <p className="mt-1 text-sm leading-6 text-white/74">Rápida, sólida y preparada para captar, operar y crecer.</p>
                           </div>
                         </div>
                         <p className="mt-5 max-w-[18rem] font-display text-[clamp(2rem,2.4vw,2.7rem)] leading-[0.94] tracking-[-0.05em] text-white">
-                          Diseño, desarrollo y conversión dentro del mismo sistema.
+                          Diseño, lógica, datos y automatización dentro del mismo sistema.
                         </p>
                         <p className="mt-4 max-w-[24rem] text-sm leading-7 text-white/72">
-                          La portada ya resume lo importante: se entiende qué hace Velnori-Web, qué tipo de webs crea y cómo se contrata.
+                          La portada ya deja claro que Velnori-Web puede resolver desde la web hasta la infraestructura digital que la acompaña.
                         </p>
                       </div>
                       <div className="grid gap-3 sm:grid-cols-3">
                         <div className="rounded-[18px] border border-white/10 bg-white/6 px-4 py-4">
-                          <p className="text-[11px] uppercase tracking-[0.24em] text-white/42">Diseño</p>
-                          <p className="mt-2 text-sm leading-6 text-white/74">Interfaz clara y visualmente potente.</p>
+                          <p className="text-[11px] uppercase tracking-[0.24em] text-white/42">Web</p>
+                          <p className="mt-2 text-sm leading-6 text-white/74">Interfaz clara, comercial y visualmente potente.</p>
                         </div>
                         <div className="rounded-[18px] border border-white/10 bg-white/6 px-4 py-4">
-                          <p className="text-[11px] uppercase tracking-[0.24em] text-white/42">Desarrollo</p>
-                          <p className="mt-2 text-sm leading-6 text-white/74">Next.js, formularios y estructura sólida.</p>
+                          <p className="text-[11px] uppercase tracking-[0.24em] text-white/42">IA y automatización</p>
+                          <p className="mt-2 text-sm leading-6 text-white/74">Flujos conectados para atención, gestión y soporte.</p>
                         </div>
                         <div className="rounded-[18px] border border-white/10 bg-white/6 px-4 py-4">
-                          <p className="text-[11px] uppercase tracking-[0.24em] text-white/42">Conversión</p>
-                          <p className="mt-2 text-sm leading-6 text-white/74">Catálogo, CTA y recorrido comercial claro.</p>
+                          <p className="text-[11px] uppercase tracking-[0.24em] text-white/42">Apps y datos</p>
+                          <p className="mt-2 text-sm leading-6 text-white/74">Bases de datos, paneles y módulos adaptados al negocio.</p>
                         </div>
                       </div>
                     </div>

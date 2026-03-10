@@ -292,13 +292,13 @@ export const demoFaqs = [
 
 export const demoPages = {
   home: {
-    title: "Páginas web profesionales, rápidas y de alta calidad para negocios reales.",
+    title: "Soluciones digitales a medida para negocios que necesitan web, automatización e infraestructura bien resuelta.",
     subtitle:
-      "VELNORI-WEB crea páginas web para restaurantes, clínicas, negocios locales, profesionales y empresas que quieren una presencia seria, visual y lista para vender.",
+      "VELNORI-WEB diseña la parte visible y la operativa del negocio: webs profesionales, e-commerce, chat con IA, automatizaciones, bases de datos y aplicaciones conectadas a la forma real de trabajar de cada empresa.",
     stats: [
       { label: "Sectores con demos", value: "10+" },
-      { label: "Tiempo medio", value: "2-6 semanas" },
-      { label: "Soluciones web", value: "10" }
+      { label: "Capas del sistema", value: "4" },
+      { label: "Bloques conectables", value: "6" }
     ]
   }
 };
@@ -348,6 +348,15 @@ export const demoCatalogCategories = [
     shortDescription: "Belleza clínica con aspiración.",
     coverImage:
       "https://images.unsplash.com/photo-1515377905703-c4788e51af15?auto=format&fit=crop&w=1200&q=80"
+  },
+  {
+    id: "cat-peluqueria",
+    name: "Peluquería",
+    slug: "peluqueria",
+    description: "Salones y barberías que necesitan imagen cuidada, servicios claros y reserva de cita sin perder estilo.",
+    shortDescription: "Cabello, grooming y reservas.",
+    coverImage:
+      "https://images.unsplash.com/photo-1521590832167-7bcbfaa6381f?auto=format&fit=crop&w=1200&q=80"
   },
   {
     id: "cat-interiorismo",
@@ -485,6 +494,22 @@ export const demoCatalogModels = [
     features: ["Tratamientos", "Doctores", "FAQ", "Cita"],
     ctaLabel: "Ver demo",
     category: { name: "Clínica estética", slug: "clinica-estetica" }
+  },
+  {
+    id: "model-atelier-strand",
+    categoryId: "cat-peluqueria",
+    name: "Atelier Strand",
+    slug: "atelier-strand",
+    subtitle: "Modelo para peluquería premium con imagen y reserva integrada",
+    description: "Pensado para salones que venden resultado, experiencia y recurrencia sin perder claridad comercial.",
+    visualStyle: "Beauty editorial booking",
+    thumbnailImage:
+      "https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=1200&q=80",
+    coverImage:
+      "https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=1200&q=80",
+    features: ["Color", "Styling", "Reserva", "Before/after"],
+    ctaLabel: "Ver demo",
+    category: { name: "Peluquería", slug: "peluqueria" }
   },
   {
     id: "model-casa-edit",
@@ -785,6 +810,56 @@ export const demoDemoPages = [
     ],
     primaryCta: "Solicitar briefing",
     secondaryCta: "Ver proyectos"
+  },
+  {
+    id: "demo-atelier-strand",
+    modelId: "model-atelier-strand",
+    title: "Demo Atelier Strand",
+    slug: "atelier-strand-demo",
+    businessName: "Atelier Strand",
+    sector: "peluqueria",
+    styleVariant: "beauty-editorial",
+    layoutArchetype: "premium-service",
+    interactionProfile: "guided",
+    ctaMode: "booking",
+    navigationMode: "sticky-contact",
+    tagline: "Color, corte y styling con una presencia digital más cuidada.",
+    intro: "Demo para un salón premium donde imagen, servicios y reserva conviven sin ruido ni sensación de plantilla.",
+    heroImage:
+      "https://images.unsplash.com/photo-1562322140-8baeececf3df?auto=format&fit=crop&w=1400&q=80",
+    theme: "editorial-light",
+    sections: [
+      {
+        type: "trust-bar",
+        items: ["Reserva online", "Color personalizado", "Styling editorial", "Diagnóstico previo"]
+      },
+      {
+        type: "service-columns",
+        title: "Servicios destacados",
+        items: [
+          { name: "Color", body: "Técnicas de rubio, corrección y matiz con acabado más refinado." },
+          { name: "Corte", body: "Diseño de corte pensado para forma, mantenimiento y estilo real." },
+          { name: "Styling", body: "Peinado, acabados y sesiones para eventos o presencia de marca." }
+        ]
+      },
+      {
+        type: "before-after",
+        title: "Transformaciones",
+        items: [
+          { before: "Color plano y sin luz.", after: "Dimensión más limpia con brillo controlado.", caption: "Balayage suave" },
+          { before: "Corte sin forma definida.", after: "Línea más estructurada y mejor movimiento.", caption: "Corte de precisión" },
+          { before: "Melena apagada.", after: "Textura, pulido y styling de acabado editorial.", caption: "Styling final" }
+        ]
+      },
+      {
+        type: "booking-panel",
+        title: "Reservar cita",
+        body: "La demo prioriza servicios, transformación visible y reserva directa desde la misma escena.",
+        bullets: ["Primera visita", "Asesoría de color", "Reserva online"]
+      }
+    ],
+    primaryCta: "Reservar cita",
+    secondaryCta: "Ver servicios"
   },
   {
     id: "demo-atrium-realty",

@@ -1,6 +1,7 @@
 import { ArrowUpRight } from "lucide-react";
 
 import { CatalogCategoryCard } from "@/components/marketing/catalog-category-card";
+import { BusinessSystemsShowcase } from "@/components/marketing/business-systems-showcase";
 import { CinematicHero } from "@/components/marketing/cinematic-hero";
 import { FaqList } from "@/components/marketing/faq-list";
 import { FinalCta } from "@/components/marketing/final-cta";
@@ -18,61 +19,61 @@ import { cn } from "@/lib/utils";
 
 const productHighlights = [
   {
-    title: "Qué hacemos",
-    body: "Diseñamos y desarrollamos páginas web profesionales para negocios que necesitan una imagen sólida, una web rápida y una estructura comercial clara."
+    title: "Cara visible",
+    body: "Web corporativa, comercial, catálogo digital o e-commerce con una dirección visual premium y una estructura clara para captar y vender."
   },
   {
-    title: "Para quién",
-    body: "Restaurantes, dentistas, electricistas, abogados, clínicas, interiorismo, negocios locales, marcas personales y servicios profesionales."
+    title: "Operativa",
+    body: "Automatizaciones, agenda, formularios, facturación y flujos internos para que el negocio no dependa de tareas manuales."
   },
   {
-    title: "Qué entregamos",
-    body: "Una web de alta calidad, visualmente potente, bien construida y acompañada por catálogo de demos para elegir estilo antes de contratar."
+    title: "Sistema",
+    body: "Chat con IA, base de datos y aplicaciones a medida cuando el proyecto necesita más que una web bien diseñada."
   }
 ];
 
 const processSteps = [
   {
     phase: "Paso 01",
-    title: "Briefing y reunión inicial",
-    body: "Revisamos el negocio, el tipo de cliente, los objetivos y el tipo de web que necesitas antes de plantear una dirección.",
-    support: "Ordenamos prioridades, resolvemos dudas y detectamos qué partes de la web tienen más peso comercial.",
-    deliverable: "Una base clara para enfocar bien el proyecto desde el principio."
+    title: "Diagnóstico de negocio y operativa",
+    body: "Revisamos cómo captas, atiendes, vendes y gestionas hoy para detectar qué parte del sistema hay que construir.",
+    support: "Ordenamos objetivos, puntos de fricción y oportunidades antes de hablar solo de diseño o tecnología.",
+    deliverable: "Un mapa claro de necesidades reales y prioridades."
   },
   {
     phase: "Paso 02",
-    title: "Propuesta de enfoque",
-    body: "Definimos el tipo de solución, la dirección visual y la estructura general que mejor encaja con el negocio.",
-    support: "Aquí se decide si conviene una web corporativa, una landing, una web por sector o una estructura más completa.",
-    deliverable: "Un enfoque claro para avanzar sin improvisación."
+    title: "Arquitectura de solución",
+    body: "Definimos si el proyecto necesita solo una web, una capa comercial más automatización o un sistema digital más amplio.",
+    support: "Aquí se decide la combinación adecuada entre web, IA, procesos, datos, integraciones y herramientas internas.",
+    deliverable: "Un enfoque modular y claro para avanzar sin improvisación."
   },
   {
     phase: "Paso 03",
-    title: "Diseño y estructura",
-    body: "Organizamos páginas, jerarquía, mensajes y llamadas a la acción para que la web se entienda rápido y proyecte profesionalidad.",
-    support: "Se define la interfaz, el ritmo visual y la arquitectura de contenido que tendrá la web.",
-    deliverable: "Una base visual y estructural lista para construir."
+    title: "Diseño de experiencia y flujos",
+    body: "Organizamos la parte visible y los recorridos operativos para que todo se entienda rápido y proyecte profesionalidad.",
+    support: "Se define interfaz, mensajes, pasos de conversión y cómo se relacionan las piezas internas del sistema.",
+    deliverable: "Una base visual y funcional lista para construir."
   },
   {
     phase: "Paso 04",
-    title: "Desarrollo y contenido",
-    body: "Construimos la web con una base técnica sólida, conectamos formularios o módulos útiles y dejamos el contenido bien integrado.",
-    support: "Responsive, rendimiento, interacción y partes funcionales resueltas dentro del mismo sistema.",
-    deliverable: "La web operativa y preparada para revisión."
+    title: "Desarrollo e integraciones",
+    body: "Construimos la web, automatizaciones, base de datos, chat con IA o módulos que hagan falta dentro de una misma base técnica.",
+    support: "Responsive, rendimiento, lógica, integraciones y operativa resueltos sin separar diseño y sistema.",
+    deliverable: "La solución operativa y preparada para revisión."
   },
   {
     phase: "Paso 05",
-    title: "Revisión final",
-    body: "Revisamos detalles visuales, textos, responsive y funcionamiento general antes de publicar.",
-    support: "Pulimos lo necesario para que la entrega salga limpia, ordenada y coherente.",
-    deliverable: "Versión final validada y lista para salir."
+    title: "Validación y ajuste",
+    body: "Revisamos experiencia, textos, responsive y comportamiento de cada flujo antes de publicar o activar procesos internos.",
+    support: "Pulimos lo necesario para que la entrega salga limpia, ordenada y coherente en la parte visual y operativa.",
+    deliverable: "Versión final validada y lista para activarse."
   },
   {
     phase: "Paso 06",
-    title: "Entrega y publicación",
-    body: "Publicamos la web y la dejamos lista para trabajar en serio, ya sea captando contactos, mostrando catálogo o presentando la marca.",
-    support: "La salida no es solo visual: dejamos una base clara para usar, mantener y ampliar.",
-    deliverable: "Proyecto publicado y listo para funcionar."
+    title: "Entrega y evolución",
+    body: "Publicamos la solución y dejamos una base preparada para trabajar en serio, crecer por fases y seguir conectando piezas si hace falta.",
+    support: "La salida no es solo visual: dejamos sistema, criterio y margen de evolución.",
+    deliverable: "Proyecto activo y listo para funcionar como partner digital real."
   }
 ];
 
@@ -95,23 +96,25 @@ export default async function HomePage() {
           <Reveal>
             <SectionHeading
               eyebrow="Propuesta"
-              title="VELNORI-WEB hace páginas web profesionales para negocios que quieren verse bien y funcionar mejor."
-              description="Diseño potente, desarrollo serio, tiempos claros y un catálogo visual por sectores para que puedas elegir mejor antes de contratar."
+              title="VELNORI-WEB diseña la parte visible del negocio y también el sistema digital que la sostiene."
+              description="Desde una web comercial hasta una solución conectada con IA, automatización, datos y herramientas internas, siempre con una ejecución clara, elegante y pensada para negocio real."
             />
           </Reveal>
           <Stagger className="grid gap-5 md:grid-cols-3" delay={0.08}>
             {productHighlights.map((item) => (
               <StaggerItem key={item.title}>
-                <Card className="h-full">
-                  <p className="section-kicker">VELNORI-WEB</p>
-                  <h3 className="mt-5 font-display text-[2.2rem] leading-[0.96] tracking-[-0.04em]">{item.title}</h3>
-                  <p className="mt-4 text-sm leading-7 text-black/62">{item.body}</p>
+                <Card className="h-full border-white/10 bg-[linear-gradient(180deg,rgba(11,23,37,0.94),rgba(8,18,30,0.84))]" variant="dark">
+                  <p className="section-kicker text-white/44">VELNORI-WEB</p>
+                  <h3 className="mt-5 font-display text-[2.2rem] leading-[0.96] tracking-[-0.04em] text-white">{item.title}</h3>
+                  <p className="mt-4 text-sm leading-7 text-white/68">{item.body}</p>
                 </Card>
               </StaggerItem>
             ))}
           </Stagger>
         </div>
       </section>
+
+      <BusinessSystemsShowcase />
 
       <section className="section-space pt-0">
         <div className="container-shell space-y-10">
@@ -136,9 +139,9 @@ export default async function HomePage() {
           </div>
 
           <Reveal className="flex flex-wrap gap-3" preset="card">
-            <Button href="/catalogo">Explorar sectores</Button>
+            <Button href="/catalogo">Explorar catálogo web</Button>
             <Button href="/quote" variant="secondary">
-              Pedir presupuesto
+              Pedir solución personalizada
             </Button>
           </Reveal>
         </div>
@@ -153,18 +156,18 @@ export default async function HomePage() {
           <Reveal className="space-y-6">
             <SectionHeading
               eyebrow="FAQ breve"
-              title="Resuelve las dudas clave antes de elegir sector, modelo o pedir propuesta."
-              description="Esta FAQ breve cubre lo importante: tipo de webs, sectores, tiempos, demos adaptables, funcionalidades y forma de contratación."
+              title="Aclara alcance, tiempos y cómo encaja una solución digital más amplia en tu negocio."
+              description="Esta FAQ breve cubre lo importante: tipo de proyecto, sectores, demos, funcionalidades, automatizaciones y forma de contratación."
             />
             <div className="flex flex-wrap gap-3">
               <Button href="/book">Reservar llamada</Button>
               <Button href="/quote" variant="secondary">
-                Pedir presupuesto
+                Pedir solución personalizada
               </Button>
             </div>
-            <div className="inline-flex items-center gap-2 text-sm text-black/54">
+            <div className="inline-flex items-center gap-2 text-sm text-white/54">
               <ArrowUpRight className="h-4 w-4" />
-              Revisamos proyecto, sector y plazo para proponerte la mejor solución web.
+              Revisamos proyecto, operativa y plazo para proponerte una solución útil, no un paquete genérico.
             </div>
           </Reveal>
           <FaqList faqs={faqs} />

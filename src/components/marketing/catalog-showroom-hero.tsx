@@ -146,17 +146,17 @@ export function CatalogShowroomHero({ categoryCount, modelCount }: CatalogShowro
 
               <Reveal className="rounded-[26px] border border-white/10 bg-white/6 p-5 backdrop-blur-xl xl:col-span-4 2xl:p-6" delay={0.18} preset="card">
                 <p className="text-[11px] uppercase tracking-[0.28em] text-white/44">Recorrido</p>
-                <div className="mt-4 grid gap-3 text-sm text-white/74 sm:grid-cols-3 xl:grid-cols-[0.92fr_0.92fr_1.16fr]">
-                  <div className="flex items-center justify-between gap-4 rounded-[18px] border border-white/10 bg-white/6 px-4 py-3">
+                <div className="mt-4 grid gap-3 text-sm text-white/74 sm:grid-cols-2 2xl:grid-cols-3">
+                  <div className="flex min-w-0 items-center justify-between gap-4 rounded-[18px] border border-white/10 bg-white/6 px-4 py-3">
                     <span>Sector</span>
                     <span className="text-white/44">01</span>
                   </div>
-                  <div className="flex items-center justify-between gap-4 rounded-[18px] border border-white/10 bg-white/6 px-4 py-3">
+                  <div className="flex min-w-0 items-center justify-between gap-4 rounded-[18px] border border-white/10 bg-white/6 px-4 py-3">
                     <span>Modelos</span>
                     <span className="text-white/44">02</span>
                   </div>
-                  <div className="flex items-center justify-between gap-4 rounded-[18px] border border-[#7bc9df]/18 bg-[#159db0]/10 px-4 py-3 text-[#dff7fb]">
-                    <span>Demo aislada</span>
+                  <div className="flex min-w-0 items-center justify-between gap-4 rounded-[18px] border border-[#7bc9df]/18 bg-[#159db0]/10 px-4 py-3 text-[#dff7fb] sm:col-span-2 2xl:col-span-1">
+                    <span className="min-w-0">Demo aislada</span>
                     <ArrowUpRight className="h-4 w-4" />
                   </div>
                 </div>

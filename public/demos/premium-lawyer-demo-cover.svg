@@ -1,0 +1,77 @@
+<svg width="1600" height="1200" viewBox="0 0 1600 1200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1600" height="1200" fill="#090B0F"/>
+  <rect width="1600" height="1200" fill="url(#bg)"/>
+  <rect x="72" y="72" width="1456" height="1056" rx="44" fill="url(#panel)" stroke="rgba(219,198,167,0.18)"/>
+  <circle cx="1280" cy="228" r="280" fill="url(#glow)"/>
+  <circle cx="188" cy="1044" r="228" fill="url(#glowSoft)"/>
+  <path d="M116 168H1484" stroke="#DBC6A7" stroke-opacity="0.18"/>
+  <path d="M116 1030H1484" stroke="#DBC6A7" stroke-opacity="0.12"/>
+  <rect x="138" y="194" width="164" height="40" rx="20" fill="rgba(255,255,255,0.04)" stroke="rgba(219,198,167,0.16)"/>
+  <circle cx="170" cy="214" r="6" fill="#DBC6A7"/>
+  <text x="192" y="220" fill="#EDE3D4" font-family="Georgia, 'Times New Roman', serif" font-size="18" letter-spacing="4">LEGAL / LAWYER</text>
+  <text x="138" y="394" fill="#F8F1E8" font-family="Georgia, 'Times New Roman', serif" font-size="122" letter-spacing="-4">
+    Premium
+  </text>
+  <text x="138" y="506" fill="#F8F1E8" font-family="Georgia, 'Times New Roman', serif" font-size="122" letter-spacing="-4">
+    Lawyer Demo
+  </text>
+  <text x="142" y="598" fill="#D4C7B8" font-family="'Avenir Next', 'Segoe UI', sans-serif" font-size="28" letter-spacing="0.4">
+    Luxury legal website for boutique firms, corporate advisory, and private clients
+  </text>
+  <rect x="138" y="676" width="528" height="280" rx="32" fill="rgba(15,19,25,0.82)" stroke="rgba(219,198,167,0.12)"/>
+  <text x="180" y="734" fill="#BDA685" font-family="'Avenir Next', 'Segoe UI', sans-serif" font-size="20" letter-spacing="5">PRACTICE AREAS</text>
+  <text x="180" y="808" fill="#F8F1E8" font-family="Georgia, 'Times New Roman', serif" font-size="54" letter-spacing="-2">
+    Corporate,
+  </text>
+  <text x="180" y="872" fill="#F8F1E8" font-family="Georgia, 'Times New Roman', serif" font-size="54" letter-spacing="-2">
+    Private Wealth,
+  </text>
+  <text x="180" y="936" fill="#F8F1E8" font-family="Georgia, 'Times New Roman', serif" font-size="54" letter-spacing="-2">
+    Litigation
+  </text>
+  <rect x="906" y="244" width="460" height="560" rx="34" fill="rgba(16,20,28,0.78)" stroke="rgba(219,198,167,0.12)"/>
+  <rect x="938" y="276" width="396" height="260" rx="24" fill="url(#heroCard)" stroke="rgba(219,198,167,0.12)"/>
+  <text x="972" y="326" fill="#BDA685" font-family="'Avenir Next', 'Segoe UI', sans-serif" font-size="18" letter-spacing="5">CONFIDENTIAL COUNSEL</text>
+  <text x="972" y="414" fill="#F8F1E8" font-family="Georgia, 'Times New Roman', serif" font-size="58" letter-spacing="-2">
+    Strategic
+  </text>
+  <text x="972" y="476" fill="#F8F1E8" font-family="Georgia, 'Times New Roman', serif" font-size="58" letter-spacing="-2">
+    Private
+  </text>
+  <text x="972" y="538" fill="#F8F1E8" font-family="Georgia, 'Times New Roman', serif" font-size="58" letter-spacing="-2">
+    Advisory
+  </text>
+  <rect x="938" y="566" width="186" height="92" rx="22" fill="rgba(255,255,255,0.04)" stroke="rgba(219,198,167,0.12)"/>
+  <text x="968" y="604" fill="#BDA685" font-family="'Avenir Next', 'Segoe UI', sans-serif" font-size="14" letter-spacing="3">PARTNER-LED</text>
+  <text x="968" y="640" fill="#F8F1E8" font-family="Georgia, 'Times New Roman', serif" font-size="34" letter-spacing="-1">Every mandate</text>
+  <rect x="1148" y="566" width="186" height="92" rx="22" fill="rgba(255,255,255,0.04)" stroke="rgba(219,198,167,0.12)"/>
+  <text x="1178" y="604" fill="#BDA685" font-family="'Avenir Next', 'Segoe UI', sans-serif" font-size="14" letter-spacing="3">PRIVATE CLIENT</text>
+  <text x="1178" y="640" fill="#F8F1E8" font-family="Georgia, 'Times New Roman', serif" font-size="34" letter-spacing="-1">High-trust tone</text>
+  <rect x="938" y="686" width="396" height="86" rx="22" fill="rgba(255,255,255,0.04)" stroke="rgba(219,198,167,0.12)"/>
+  <text x="972" y="738" fill="#D4C7B8" font-family="'Avenir Next', 'Segoe UI', sans-serif" font-size="22" letter-spacing="0.4">
+    Refined editorial layout, discreet motion, premium inquiry flow
+  </text>
+  <defs>
+    <linearGradient id="bg" x1="236" y1="72" x2="1386" y2="1140" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#11151D"/>
+      <stop offset="0.55" stop-color="#090B10"/>
+      <stop offset="1" stop-color="#121924"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="800" y1="72" x2="800" y2="1128" gradientUnits="userSpaceOnUse">
+      <stop stop-color="rgba(24,29,37,0.96)"/>
+      <stop offset="1" stop-color="rgba(11,13,18,0.98)"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1280 228) rotate(90) scale(280)">
+      <stop stop-color="#C6A77E" stop-opacity="0.22"/>
+      <stop offset="1" stop-color="#C6A77E" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="glowSoft" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(188 1044) rotate(90) scale(228)">
+      <stop stop-color="#8799B3" stop-opacity="0.18"/>
+      <stop offset="1" stop-color="#8799B3" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="heroCard" x1="938" y1="276" x2="1334" y2="536" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#181F29"/>
+      <stop offset="1" stop-color="#0E1218"/>
+    </linearGradient>
+  </defs>
+</svg>
