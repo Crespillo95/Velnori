@@ -1,0 +1,438 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum PageStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum LeadStatus {
+  NEW
+  QUALIFIED
+  IN_PROGRESS
+  WON
+  LOST
+}
+
+enum MeetingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+  RESCHEDULED
+}
+
+enum QuoteStatus {
+  NEW
+  REVIEWING
+  SENT
+  ACCEPTED
+  REJECTED
+}
+
+enum ContactStatus {
+  NEW
+  REVIEWED
+  REPLIED
+  ARCHIVED
+}
+
+enum UploadOwner {
+  CONTACT
+  QUOTE
+  MEETING
+  LEAD
+}
+
+enum RoleKey {
+  ADMIN
+  EDITOR
+}
+
+model Role {
+  id          String      @id @default(cuid())
+  name        String
+  key         RoleKey     @unique
+  description String?
+  users       AdminUser[]
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model AdminUser {
+  id             String       @id @default(cuid())
+  name           String
+  email          String       @unique
+  passwordHash   String
+  avatarUrl      String?
+  isActive       Boolean      @default(true)
+  lastLoginAt    DateTime?
+  roleId         String
+  role           Role         @relation(fields: [roleId], references: [id])
+  createdPages   PublicPage[] @relation("PageAuthor")
+  createdLogs    AuditLog[]   @relation("AuditActor")
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+}
+
+model PublicPage {
+  id            String        @id @default(cuid())
+  title         String
+  slug          String        @unique
+  summary       String?
+  heroTitle     String?
+  heroBody      String?
+  body          String?
+  status        PageStatus    @default(PUBLISHED)
+  template      String
+  sortOrder     Int           @default(0)
+  publishedAt   DateTime?
+  seoTitle      String?
+  seoDescription String?
+  authorId      String?
+  author        AdminUser?    @relation("PageAuthor", fields: [authorId], references: [id])
+  sections      SiteSection[]
+  seoEntry      SEOEntry?
+  createdAt     DateTime      @default(now())
+  updatedAt     DateTime      @updatedAt
+  deletedAt     DateTime?
+}
+
+model SiteSection {
+  id          String      @id @default(cuid())
+  pageId      String
+  page        PublicPage  @relation(fields: [pageId], references: [id], onDelete: Cascade)
+  label       String
+  kind        String
+  title       String?
+  body        String?
+  payload     Json?
+  sortOrder   Int         @default(0)
+  isEnabled   Boolean     @default(true)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model ServiceCategory {
+  id          String     @id @default(cuid())
+  name        String
+  slug        String     @unique
+  description String?
+  sortOrder   Int        @default(0)
+  status      PageStatus @default(PUBLISHED)
+  services    Service[]
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+}
+
+model CatalogCategory {
+  id               String         @id @default(cuid())
+  name             String
+  slug             String         @unique
+  description      String
+  shortDescription String?
+  coverImage       String
+  status           PageStatus     @default(PUBLISHED)
+  sortOrder        Int            @default(0)
+  seoTitle         String?
+  seoDescription   String?
+  models           CatalogModel[]
+  createdAt        DateTime       @default(now())
+  updatedAt        DateTime       @updatedAt
+  deletedAt        DateTime?
+}
+
+model CatalogModel {
+  id               String          @id @default(cuid())
+  categoryId       String
+  category         CatalogCategory @relation(fields: [categoryId], references: [id])
+  name             String
+  slug             String          @unique
+  subtitle         String
+  description      String
+  visualStyle      String
+  thumbnailImage   String
+  coverImage       String
+  features         String[]
+  ctaLabel         String
+  status           PageStatus      @default(PUBLISHED)
+  sortOrder        Int             @default(0)
+  seoTitle         String?
+  seoDescription   String?
+  demoPage         DemoPage?
+  createdAt        DateTime        @default(now())
+  updatedAt        DateTime        @updatedAt
+  deletedAt        DateTime?
+}
+
+model DemoPage {
+  id             String       @id @default(cuid())
+  modelId        String       @unique
+  model          CatalogModel @relation(fields: [modelId], references: [id])
+  title          String
+  slug           String       @unique
+  businessName   String
+  sector         String
+  styleVariant   String
+  layoutArchetype String
+  interactionProfile String
+  ctaMode        String
+  navigationMode String
+  tagline        String
+  intro          String
+  heroImage      String
+  theme          String
+  sections       Json
+  primaryCta     String
+  secondaryCta   String?
+  status         PageStatus   @default(PUBLISHED)
+  sortOrder      Int          @default(0)
+  seoTitle       String?
+  seoDescription String?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+  deletedAt      DateTime?
+}
+
+model Service {
+  id                 String           @id @default(cuid())
+  categoryId         String
+  category           ServiceCategory  @relation(fields: [categoryId], references: [id])
+  name               String
+  slug               String           @unique
+  shortDescription   String
+  longDescription    String
+  benefits           String[]
+  idealClient        String
+  includedFeatures   String[]
+  deliverables       String[]
+  startingPrice      Int
+  maxPrice           Int
+  ctaLabel           String
+  coverImage         String
+  status             PageStatus       @default(PUBLISHED)
+  sortOrder          Int              @default(0)
+  seoTitle           String?
+  seoDescription     String?
+  quoteRequests      QuoteRequest[]
+  seoEntry           SEOEntry?
+  createdAt          DateTime         @default(now())
+  updatedAt          DateTime         @updatedAt
+  deletedAt          DateTime?
+}
+
+model PortfolioProject {
+  id                String         @id @default(cuid())
+  title             String
+  slug              String         @unique
+  clientName        String
+  category          String
+  excerpt           String
+  story             String
+  challenge         String
+  solution          String
+  results           String[]
+  tags              String[]
+  coverImage        String
+  gallery           String[]
+  year              Int
+  isFeatured        Boolean        @default(false)
+  sortOrder         Int            @default(0)
+  status            PageStatus     @default(PUBLISHED)
+  seoTitle          String?
+  seoDescription    String?
+  testimonialId     String?        @unique
+  testimonial       Testimonial?   @relation(fields: [testimonialId], references: [id])
+  seoEntry          SEOEntry?
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+  deletedAt         DateTime?
+}
+
+model Testimonial {
+  id           String           @id @default(cuid())
+  authorName   String
+  role         String
+  company      String
+  quote        String
+  avatarUrl    String?
+  rating       Int              @default(5)
+  isFeatured   Boolean          @default(false)
+  status       PageStatus       @default(PUBLISHED)
+  project      PortfolioProject?
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+}
+
+model FAQ {
+  id          String      @id @default(cuid())
+  question    String
+  answer      String
+  topic       String
+  sortOrder   Int         @default(0)
+  isFeatured  Boolean     @default(false)
+  status      PageStatus  @default(PUBLISHED)
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+}
+
+model Lead {
+  id              String           @id @default(cuid())
+  fullName        String
+  email           String
+  phone           String?
+  company         String?
+  source          String?
+  status          LeadStatus       @default(NEW)
+  notes           String?
+  lastActivityAt  DateTime?
+  contactMessages ContactMessage[]
+  quoteRequests   QuoteRequest[]
+  meetings        MeetingBooking[]
+  uploads         UploadedFile[]
+  createdAt       DateTime         @default(now())
+  updatedAt       DateTime         @updatedAt
+  deletedAt       DateTime?
+}
+
+model ContactMessage {
+  id          String         @id @default(cuid())
+  leadId      String?
+  lead        Lead?          @relation(fields: [leadId], references: [id])
+  name        String
+  email       String
+  phone       String?
+  subject     String
+  message     String
+  status      ContactStatus  @default(NEW)
+  source      String?
+  uploads     UploadedFile[]
+  createdAt   DateTime       @default(now())
+  updatedAt   DateTime       @updatedAt
+}
+
+model QuoteRequest {
+  id                String         @id @default(cuid())
+  leadId            String?
+  lead              Lead?          @relation(fields: [leadId], references: [id])
+  serviceId         String?
+  service           Service?       @relation(fields: [serviceId], references: [id])
+  name              String
+  email             String
+  phone             String?
+  company           String?
+  budgetRange       String
+  timeline          String?
+  projectType       String
+  objectives        String
+  references        String?
+  status            QuoteStatus    @default(NEW)
+  internalNotes     String?
+  uploads           UploadedFile[]
+  createdAt         DateTime       @default(now())
+  updatedAt         DateTime       @updatedAt
+}
+
+model MeetingBooking {
+  id                 String         @id @default(cuid())
+  leadId             String?
+  lead               Lead?          @relation(fields: [leadId], references: [id])
+  name               String
+  email              String
+  company            String?
+  notes              String?
+  timezone           String
+  startsAt           DateTime
+  endsAt             DateTime
+  status             MeetingStatus  @default(PENDING)
+  calendarEventId    String?
+  meetingUrl         String?
+  internalNotes      String?
+  uploads            UploadedFile[]
+  createdAt          DateTime       @default(now())
+  updatedAt          DateTime       @updatedAt
+
+  @@index([startsAt, endsAt])
+}
+
+model AvailabilityRule {
+  id           String    @id @default(cuid())
+  label        String
+  weekday      Int
+  startTime    String
+  endTime      String
+  durationMin  Int       @default(45)
+  bufferBefore Int       @default(0)
+  bufferAfter  Int       @default(0)
+  timezone     String
+  isActive     Boolean   @default(true)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model UploadedFile {
+  id               String           @id @default(cuid())
+  leadId           String?
+  lead             Lead?            @relation(fields: [leadId], references: [id])
+  contactMessageId String?
+  contactMessage   ContactMessage?  @relation(fields: [contactMessageId], references: [id])
+  quoteRequestId   String?
+  quoteRequest     QuoteRequest?    @relation(fields: [quoteRequestId], references: [id])
+  meetingBookingId String?
+  meetingBooking   MeetingBooking?  @relation(fields: [meetingBookingId], references: [id])
+  owner            UploadOwner
+  originalName     String
+  storageKey       String
+  mimeType         String
+  sizeBytes        Int
+  url              String
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+}
+
+model SiteSetting {
+  id          String    @id @default(cuid())
+  key         String    @unique
+  label       String
+  value       Json
+  group       String
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+}
+
+model SEOEntry {
+  id                String            @id @default(cuid())
+  pageId            String?           @unique
+  page              PublicPage?       @relation(fields: [pageId], references: [id])
+  serviceId         String?           @unique
+  service           Service?          @relation(fields: [serviceId], references: [id])
+  portfolioProjectId String?          @unique
+  portfolioProject  PortfolioProject? @relation(fields: [portfolioProjectId], references: [id])
+  title             String
+  description       String
+  canonicalUrl      String?
+  robots            String?
+  openGraphTitle    String?
+  openGraphDescription String?
+  createdAt         DateTime          @default(now())
+  updatedAt         DateTime          @updatedAt
+}
+
+model AuditLog {
+  id          String      @id @default(cuid())
+  actorId     String?
+  actor       AdminUser?  @relation("AuditActor", fields: [actorId], references: [id])
+  action      String
+  entityType  String
+  entityId    String?
+  description String
+  metadata    Json?
+  createdAt   DateTime    @default(now())
+}
