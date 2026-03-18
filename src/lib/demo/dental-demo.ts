@@ -1,3 +1,5 @@
+import { buildSimilarRequestHref } from "@/lib/marketing/similar-request";
+
 type DentalDemoPalette = {
   bg: string;
   bgSoft: string;
@@ -184,7 +186,7 @@ export const dentalClinicDemo: DentalClinicDemoDefinition = {
   categoryId: "cat-dentista",
   categorySlug: "dentista",
   quoteHref: "/quote?demo=aurea-dental-demo",
-  backHref: "/catalogo/dentista",
+  backHref: "/catalogo",
   model: {
     id: "model-aurea-dental",
     name: "Aurea Dental",
@@ -209,8 +211,8 @@ export const dentalClinicDemo: DentalClinicDemoDefinition = {
       "Una demo de clinica dental premium que cambia el lenguaje SaaS del referente por una experiencia de salud privada, sobria y muy comercial.",
     heroImage:
       "https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&w=1600&q=80",
-    primaryCta: "Book a private consultation",
-    secondaryCta: "Explore treatment design"
+    primaryCta: "Solicitar una consulta privada",
+    secondaryCta: "Ver tratamientos"
   },
   navigation: [
     { label: "Clinic", href: "#clinic" },
@@ -485,7 +487,7 @@ export const dentalClinicDemo: DentalClinicDemoDefinition = {
       { label: "Treatments", href: "#treatments" },
       { label: "Team", href: "#team" },
       { label: "Consultation", href: "#appointments" },
-      { label: "Request quote", href: "/quote?demo=aurea-dental-demo" }
+      { label: "Pedir algo similar", href: buildSimilarRequestHref({ demoSlug: "aurea-dental-demo" }) }
     ]
   }
 };

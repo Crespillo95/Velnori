@@ -1,0 +1,78 @@
+<svg width="1600" height="1200" viewBox="0 0 1600 1200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="1600" height="1200" fill="#04040A"/>
+<rect width="1600" height="1200" fill="url(#bg)"/>
+<g filter="url(#glow)">
+<circle cx="800" cy="600" r="255" fill="#00E5FF" fill-opacity="0.24"/>
+<circle cx="800" cy="600" r="198" fill="#7C5CFF" fill-opacity="0.22"/>
+<circle cx="800" cy="600" r="128" fill="#FF4FD8" fill-opacity="0.2"/>
+</g>
+<g opacity="0.92">
+<circle cx="800" cy="600" r="316" stroke="url(#ringA)" stroke-width="2"/>
+<circle cx="800" cy="600" r="248" stroke="url(#ringB)" stroke-width="2"/>
+<circle cx="800" cy="600" r="184" stroke="url(#ringC)" stroke-width="2"/>
+<circle cx="800" cy="600" r="118" stroke="url(#ringD)" stroke-width="2"/>
+<path d="M800 238V962" stroke="url(#axisV)" stroke-width="2"/>
+<path d="M438 600H1162" stroke="url(#axisH)" stroke-width="2"/>
+</g>
+<g opacity="0.48">
+<path d="M540 340L1060 860" stroke="#6AF7FF" stroke-width="1.5"/>
+<path d="M1060 340L540 860" stroke="#FF4FD8" stroke-width="1.5"/>
+<path d="M484 600C566 528 655 492 800 492C945 492 1034 528 1116 600" stroke="rgba(255,255,255,0.34)" stroke-width="1.4"/>
+<path d="M484 600C566 672 655 708 800 708C945 708 1034 672 1116 600" stroke="rgba(255,255,255,0.26)" stroke-width="1.4"/>
+</g>
+<g filter="url(#cards)">
+<rect x="250" y="260" width="240" height="140" rx="28" fill="#0A1220" fill-opacity="0.82"/>
+<rect x="1110" y="760" width="240" height="150" rx="30" fill="#140C20" fill-opacity="0.82"/>
+</g>
+<g opacity="0.78">
+<path d="M290 312H450" stroke="#A7F6FF" stroke-width="2"/>
+<path d="M290 340H418" stroke="rgba(255,255,255,0.42)" stroke-width="2"/>
+<path d="M290 368H392" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+<path d="M1150 814H1310" stroke="#FF96E5" stroke-width="2"/>
+<path d="M1150 842H1278" stroke="rgba(255,255,255,0.42)" stroke-width="2"/>
+<path d="M1150 870H1248" stroke="rgba(255,255,255,0.22)" stroke-width="2"/>
+</g>
+<defs>
+<linearGradient id="bg" x1="180" y1="80" x2="1400" y2="1080" gradientUnits="userSpaceOnUse">
+<stop stop-color="#07141F"/>
+<stop offset="0.5" stop-color="#070812"/>
+<stop offset="1" stop-color="#040309"/>
+</linearGradient>
+<linearGradient id="ringA" x1="484" y1="600" x2="1116" y2="600" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6AF7FF"/>
+<stop offset="1" stop-color="#FF4FD8"/>
+</linearGradient>
+<linearGradient id="ringB" x1="552" y1="600" x2="1048" y2="600" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF4FD8"/>
+<stop offset="1" stop-color="#CBA9FF"/>
+</linearGradient>
+<linearGradient id="ringC" x1="616" y1="600" x2="984" y2="600" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6AF7FF"/>
+<stop offset="1" stop-color="#7C5CFF"/>
+</linearGradient>
+<linearGradient id="ringD" x1="682" y1="600" x2="918" y2="600" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF4FD8"/>
+<stop offset="1" stop-color="#6AF7FF"/>
+</linearGradient>
+<linearGradient id="axisV" x1="800.5" y1="238" x2="800.5" y2="962" gradientUnits="userSpaceOnUse">
+<stop stop-color="rgba(255,79,216,0)"/>
+<stop offset="0.5" stop-color="#FF4FD8"/>
+<stop offset="1" stop-color="rgba(106,247,255,0)"/>
+</linearGradient>
+<linearGradient id="axisH" x1="438" y1="600.5" x2="1162" y2="600.5" gradientUnits="userSpaceOnUse">
+<stop stop-color="rgba(106,247,255,0)"/>
+<stop offset="0.5" stop-color="#6AF7FF"/>
+<stop offset="1" stop-color="rgba(255,79,216,0)"/>
+</linearGradient>
+<filter id="glow" x="245" y="45" width="1110" height="1110" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="70" result="effect1_foregroundBlur_112_4"/>
+</filter>
+<filter id="cards" x="194" y="204" width="1212" height="762" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="28" result="effect1_foregroundBlur_112_5"/>
+</filter>
+</defs>
+</svg>

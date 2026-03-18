@@ -12,7 +12,14 @@ export default async function AdminAuditPage() {
         columns={["Fecha", "Actor", "Acción", "Entidad", "Descripción"]}
         rows={auditLogs.map((log) => [
           formatDate(log.createdAt),
-          log.actor?.name ?? "Sistema",
+          (
+            typeof log.metadata === "object" &&
+            log.metadata &&
+            "actorName" in log.metadata &&
+            typeof log.metadata.actorName === "string"
+              ? log.metadata.actorName
+              : log.actor?.name
+          ) ?? "Sistema",
           log.action,
           log.entityType,
           log.description

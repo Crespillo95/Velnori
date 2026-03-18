@@ -5,19 +5,24 @@ import { saveSeoEntryAction } from "@/lib/actions/admin";
 import { getAdminCollections } from "@/lib/data/queries";
 
 export default async function AdminSeoPage() {
-  const { seoEntries, pages, services, projects } = await getAdminCollections();
+  const { seoEntries, pages, services } = await getAdminCollections();
 
   return (
-    <AdminShell title="SEO" description="Gestiona metadata básica por página, servicio o proyecto.">
-      <FormCard title="Guardar metadata" description="Asocia una entrada SEO a una página pública, servicio o proyecto de portfolio.">
+    <AdminShell
+      title="SEO"
+      description="Gestiona metadata básica para entradas legacy de páginas o servicios. El catálogo y las demos públicas usan su propia capa de metadata."
+    >
+      <FormCard
+        title="Guardar metadata"
+        description="Asocia una entrada SEO a una página pública legacy o a un servicio. No cubre catálogo ni demos."
+      >
         <form action={saveSeoEntryAction} className="grid gap-4 lg:grid-cols-2">
           <select className="input-base" name="targetType" required>
             <option value="page">Página</option>
             <option value="service">Servicio</option>
-            <option value="project">Proyecto</option>
           </select>
           <select className="input-base" name="targetId" required>
-            {[...pages, ...services, ...projects].map((item) => (
+            {[...pages, ...services].map((item) => (
               <option key={item.id} value={item.id}>
                 {"title" in item ? item.title : item.name}
               </option>

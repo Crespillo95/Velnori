@@ -1,31 +1,31 @@
 import Link from "next/link";
-import { ArrowUpRight, Sparkles } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 
+import { CookiePreferencesButton } from "@/components/legal/cookie-consent";
+import { WhatsAppLink } from "@/components/marketing/whatsapp-button";
 import { Reveal, RevealText } from "@/components/motion/reveal";
-import { siteConfig } from "@/lib/constants/site";
+import { getPublicPhone, siteConfig } from "@/lib/constants/site";
+import { legalRoutes } from "@/lib/legal/config";
+import { ctaLabels } from "@/lib/marketing/cta";
+import { Button } from "@/components/ui/button";
 
 const navigation = [
-  { href: "/services", label: "Servicios" },
   { href: "/catalogo", label: "Catálogo" },
   { href: "/process", label: "Proceso" },
   { href: "/faq", label: "FAQ" },
-  { href: "/contact", label: "Contacto" }
+  { href: "/contact", label: "Contacto" },
+  { href: "/login", label: "Acceso" }
 ];
 
 const legalLinks = [
-  { href: "/legal/privacy", label: "Privacidad" },
-  { href: "/legal/legal-notice", label: "Aviso legal" },
-  { href: "/legal/cookies", label: "Cookies" }
-];
-
-const footerHighlights = [
-  "Webs para muchos sectores",
-  "Catálogo visual con demos",
-  "Proceso claro y profesional",
-  "Entrega rápida y cuidada"
+  { href: legalRoutes.legalNotice, label: "Aviso legal" },
+  { href: legalRoutes.privacy, label: "Política de privacidad" },
+  { href: legalRoutes.cookies, label: "Política de cookies" }
 ];
 
 export function SiteFooter() {
+  const phone = getPublicPhone();
+
   return (
     <footer className="relative mt-16 overflow-hidden border-t border-black/10 pb-8 pt-16 sm:mt-20 sm:pb-10 sm:pt-20">
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(21,157,176,0.1),transparent_34%),radial-gradient(circle_at_85%_20%,rgba(63,112,183,0.1),transparent_26%),linear-gradient(180deg,rgba(255,255,255,0.14),transparent)]" />
@@ -50,23 +50,12 @@ export function SiteFooter() {
                 Diseñamos y desarrollamos páginas web rápidas, claras y bien construidas para empresas, negocios locales y servicios profesionales.
               </p>
 
-              <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                <div className="rounded-[20px] border border-white/10 bg-white/6 px-4 py-4">
-                  <p className="text-[11px] uppercase tracking-[0.28em] text-white/40">Servicio</p>
-                  <p className="mt-2 text-sm text-white/78">Diseño, estructura y desarrollo en un único sistema.</p>
-                </div>
-                <div className="rounded-[20px] border border-white/10 bg-white/6 px-4 py-4">
-                  <p className="text-[11px] uppercase tracking-[0.28em] text-white/40">Catálogo</p>
-                  <p className="mt-2 text-sm text-white/78">Demos por sector para elegir estilo antes de pedir propuesta.</p>
-                </div>
-              </div>
-
               <div className="mt-7 flex flex-wrap gap-3">
                 <Link
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/14 bg-white/7 px-5 py-3 text-sm text-white transition hover:border-white/24 hover:bg-white/10"
                   href="/book"
                 >
-                  Reservar una llamada <ArrowUpRight className="h-4 w-4" />
+                  {ctaLabels.book} <ArrowUpRight className="h-4 w-4" />
                 </Link>
                 <Link
                   className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/10 px-5 py-3 text-sm text-white/70 transition hover:border-white/18 hover:text-white"
@@ -99,65 +88,37 @@ export function SiteFooter() {
                           {item.label}
                         </Link>
                       ))}
+                      <CookiePreferencesButton className="mt-1" />
                       <div className="pt-2 text-white/58">
-                        <p className="text-safe">{siteConfig.phone}</p>
+                        {phone ? <p className="text-safe">{phone}</p> : null}
                         <p className="mt-2 text-safe break-words">{siteConfig.email}</p>
                         <p className="mt-2 text-safe">{siteConfig.location}</p>
                       </div>
                     </div>
                   </div>
                 </div>
-
-                <div>
-                  <p className="mb-4 text-[11px] uppercase tracking-[0.32em] text-white/40">Sectores</p>
-                  <div className="flex flex-wrap gap-2">
-                    {["Restaurantes", "Dentistas", "Electricistas", "Abogados", "Interiorismo"].map((item) => (
-                      <span className="rounded-full border border-white/10 bg-white/6 px-3 py-2 text-xs text-white/62" key={item}>
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </div>
               </div>
             </Reveal>
 
-            <div className="grid gap-5 xl:col-span-5 xl:grid-cols-1 2xl:col-span-5">
-              <Reveal className="rounded-[30px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.04))] p-5 backdrop-blur-xl sm:p-6" delay={0.16} preset="card">
-                <div className="flex items-center justify-between gap-3">
-                  <p className="text-[11px] uppercase tracking-[0.28em] text-white/42">Cierre</p>
-                  <Sparkles className="h-5 w-5 text-[#7bc9df]/80" />
-                </div>
-                <p className="mt-4 max-w-[15ch] text-safe font-display text-[clamp(2rem,3.1vw,2.95rem)] leading-[0.96] tracking-[-0.04em] text-white">
-                  Elige una dirección visual y conviértela en una web profesional.
-                </p>
-                <p className="mt-4 max-w-[36rem] text-sm leading-7 text-white/72">
-                  Velnori-Web une diseño, catálogo y desarrollo para que puedas revisar estilos, escoger una referencia y pedir una propuesta clara para tu negocio.
-                </p>
-
-                <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                  {footerHighlights.map((item) => (
-                    <div className="rounded-[18px] border border-white/10 bg-white/6 px-4 py-3 text-sm text-white/72" key={item}>
-                      {item}
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-7 flex flex-wrap gap-3">
-                  <Link
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#7bc9df]/28 bg-[#159db0]/14 px-5 py-3 text-sm text-[#dff7fb] transition hover:border-[#7bc9df]/44 hover:bg-[#159db0]/20 hover:text-white"
-                    href="/quote"
-                  >
-                    Pedir propuesta <ArrowUpRight className="h-4 w-4" />
-                  </Link>
-                  <Link
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-white/10 px-5 py-3 text-sm text-white/62 transition hover:border-white/18 hover:text-white"
-                    href="/catalogo"
-                  >
-                    Ver catálogo
-                  </Link>
-                </div>
-              </Reveal>
-            </div>
+            <Reveal className="rounded-[30px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.04))] p-5 backdrop-blur-xl sm:p-6 xl:col-span-5 2xl:col-span-5" delay={0.16} preset="card">
+              <p className="text-[11px] uppercase tracking-[0.28em] text-white/42">Siguiente paso</p>
+              <p className="mt-4 max-w-[15ch] text-safe font-display text-[clamp(2rem,3.1vw,2.95rem)] leading-[0.96] tracking-[-0.04em] text-white">
+                Cuando ya tengas contexto, usa propuesta. Si aún necesitas una aclaración rápida, mantén un canal directo a mano.
+              </p>
+              <p className="mt-4 max-w-[36rem] text-sm leading-7 text-white/72">
+                El footer no vuelve a abrir otro cierre completo. Deja accesible la vía principal y el contacto rápido sin volver a competir con la página.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center gap-4">
+                <Button
+                  className="gap-2 border-[#7bc9df]/28 bg-[#159db0]/14 text-[#dff7fb] hover:border-[#7bc9df]/44 hover:bg-[#159db0]/20 hover:text-white"
+                  href="/quote"
+                  variant="inverted"
+                >
+                  {ctaLabels.quote}
+                </Button>
+                <WhatsAppLink className="text-white/68 hover:text-white" />
+              </div>
+            </Reveal>
           </div>
 
           <div className="mt-10 grid gap-3 border-t border-white/10 pt-6 text-[11px] uppercase tracking-[0.28em] text-white/35 sm:grid-cols-2 xl:grid-cols-[1fr_auto_1fr] xl:items-center">

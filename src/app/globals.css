@@ -87,6 +87,28 @@ select {
   @apply relative overflow-x-clip;
 }
 
+.skip-link {
+  position: absolute;
+  left: 1rem;
+  top: 0.75rem;
+  z-index: 70;
+  border-radius: 999px;
+  border: 1px solid rgba(143, 232, 244, 0.4);
+  background: rgba(6, 16, 28, 0.96);
+  color: #effcff;
+  padding: 0.75rem 1rem;
+  font-size: 0.8rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  transform: translateY(-180%);
+  transition: transform 180ms ease;
+}
+
+.skip-link:focus {
+  transform: translateY(0);
+  outline: none;
+}
+
 .site-shell::before {
   content: "";
   position: fixed;
@@ -399,6 +421,155 @@ select {
   color: rgba(220, 233, 247, 0.66);
 }
 
+.field-help {
+  @apply mt-2 text-xs leading-6;
+  color: rgba(220, 233, 247, 0.5);
+}
+
+.legal-copy {
+  display: grid;
+  gap: 1.5rem;
+  color: rgba(7, 19, 31, 0.78);
+}
+
+.legal-copy h2 {
+  font-family: theme("fontFamily.display");
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  line-height: 0.98;
+  letter-spacing: -0.04em;
+  color: #07131f;
+}
+
+.legal-copy h3 {
+  font-size: 1.04rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: rgba(7, 19, 31, 0.9);
+}
+
+.legal-copy p,
+.legal-copy li {
+  font-size: 0.98rem;
+  line-height: 1.9;
+}
+
+.legal-copy ul {
+  display: grid;
+  gap: 0.6rem;
+  padding-left: 1.15rem;
+}
+
+.legal-copy li::marker {
+  color: rgba(22, 163, 191, 0.8);
+}
+
+.legal-copy a {
+  color: #0f6f8d;
+  text-decoration: underline;
+  text-underline-offset: 0.24rem;
+}
+
+.legal-copy strong {
+  color: #07131f;
+}
+
+.legal-review-box {
+  border-color: rgba(141, 92, 23, 0.18);
+  background:
+    linear-gradient(180deg, rgba(255, 251, 243, 0.94), rgba(252, 247, 237, 0.78)),
+    radial-gradient(circle at top right, rgba(191, 139, 59, 0.14), transparent 32%);
+}
+
+.legal-review-kicker {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #8b5a15;
+}
+
+.legal-meta-grid {
+  display: grid;
+  gap: 0.9rem;
+}
+
+.legal-meta-card {
+  border: 1px solid rgba(7, 19, 31, 0.08);
+  border-radius: 1.25rem;
+  background: rgba(255, 255, 255, 0.7);
+  padding: 1rem 1rem 1.05rem;
+}
+
+.legal-meta-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: rgba(7, 19, 31, 0.52);
+}
+
+.legal-meta-value {
+  margin-top: 0.5rem;
+  font-size: 0.96rem;
+  line-height: 1.7;
+  color: #07131f;
+  overflow-wrap: anywhere;
+}
+
+.legal-note {
+  border: 1px solid rgba(15, 111, 141, 0.16);
+  border-radius: 1.3rem;
+  background: linear-gradient(180deg, rgba(230, 247, 250, 0.82), rgba(240, 250, 252, 0.74));
+  padding: 1rem 1rem 1.1rem;
+}
+
+.legal-note p:first-child {
+  margin-top: 0;
+}
+
+.legal-table {
+  width: 100%;
+  border-collapse: collapse;
+  overflow: hidden;
+  border-radius: 1.2rem;
+  border: 1px solid rgba(7, 19, 31, 0.08);
+}
+
+.legal-table th,
+.legal-table td {
+  padding: 0.95rem 1rem;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid rgba(7, 19, 31, 0.08);
+}
+
+.legal-table th {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(7, 19, 31, 0.54);
+  background: rgba(242, 247, 251, 0.9);
+}
+
+.legal-table td {
+  font-size: 0.94rem;
+  line-height: 1.7;
+  color: rgba(7, 19, 31, 0.8);
+  background: rgba(255, 255, 255, 0.76);
+}
+
+.legal-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.consent-checkbox {
+  height: 1.1rem;
+  width: 1.1rem;
+  flex-shrink: 0;
+  accent-color: #16a3bf;
+}
+
 .subtle-kicker {
   @apply text-[11px] uppercase tracking-[0.28em];
   color: rgba(220, 233, 247, 0.4);
@@ -418,6 +589,11 @@ select {
   .dark-panel,
   .glass-panel {
     border-radius: 26px;
+  }
+
+  .legal-table {
+    display: block;
+    overflow-x: auto;
   }
 }
 

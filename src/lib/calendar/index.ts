@@ -1,3 +1,5 @@
+import { randomUUID } from "node:crypto";
+
 import { addMinutes } from "date-fns";
 
 import { isDatabaseReady, withDatabaseFallback } from "@/lib/database";
@@ -89,17 +91,24 @@ export async function createCalendarEvent({
   startsAt: Date;
   endsAt: Date;
 }) {
-  if ((process.env.CALENDAR_PROVIDER ?? "demo") === "demo") {
+  const provider = (process.env.CALENDAR_PROVIDER ?? "jitsi").trim().toLowerCase();
+
+  if (provider === "manual") {
     return {
-      eventId: `demo_${startsAt.getTime()}`,
-      meetingUrl: "https://meet.google.com/demo-monograma"
+      eventId: undefined,
+      meetingUrl: undefined
     };
   }
 
-  console.info("Real calendar integration not configured.", { title, startsAt, endsAt });
+  const baseUrl = (process.env.JITSI_BASE_URL ?? "https://meet.jit.si").replace(/\/+$/, "");
+  const roomSlug = [
+    "velnori",
+    startsAt.toISOString().slice(0, 10).replace(/-/g, ""),
+    randomUUID().slice(0, 12)
+  ].join("-");
 
   return {
-    eventId: `external_${startsAt.getTime()}`,
-    meetingUrl: undefined
+    eventId: roomSlug,
+    meetingUrl: `${baseUrl}/${roomSlug}?subject=${encodeURIComponent(title)}`
   };
 }

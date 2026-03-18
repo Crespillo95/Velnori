@@ -1,0 +1,39 @@
+<svg width="1600" height="1200" viewBox="0 0 1600 1200" fill="none" xmlns="http://www.w3.org/2000/svg">
+<rect width="1600" height="1200" fill="#05050C"/>
+<rect width="1600" height="1200" fill="url(#bg)"/>
+<g opacity="0.82">
+<path d="M170 730C280 730 280 470 390 470C500 470 500 830 610 830C720 830 720 360 830 360C940 360 940 860 1050 860C1160 860 1160 520 1270 520C1380 520 1380 700 1430 700" stroke="url(#waveA)" stroke-width="6" stroke-linecap="round"/>
+<path d="M170 620C280 620 280 540 390 540C500 540 500 760 610 760C720 760 720 420 830 420C940 420 940 760 1050 760C1160 760 1160 590 1270 590C1380 590 1380 650 1430 650" stroke="url(#waveB)" stroke-width="3" stroke-linecap="round"/>
+</g>
+<g opacity="0.32">
+<path d="M170 420H1430" stroke="#6AF7FF"/>
+<path d="M170 560H1430" stroke="rgba(255,255,255,0.16)"/>
+<path d="M170 700H1430" stroke="rgba(255,255,255,0.12)"/>
+<path d="M170 840H1430" stroke="#FF4FD8"/>
+</g>
+<g filter="url(#glow)">
+<ellipse cx="520" cy="460" rx="200" ry="200" fill="#00E5FF" fill-opacity="0.18"/>
+<ellipse cx="1080" cy="770" rx="240" ry="220" fill="#FF4FD8" fill-opacity="0.18"/>
+</g>
+<defs>
+<linearGradient id="bg" x1="160" y1="180" x2="1400" y2="1040" gradientUnits="userSpaceOnUse">
+<stop stop-color="#08161F"/>
+<stop offset="0.5" stop-color="#090814"/>
+<stop offset="1" stop-color="#05040A"/>
+</linearGradient>
+<linearGradient id="waveA" x1="170" y1="610" x2="1430" y2="610" gradientUnits="userSpaceOnUse">
+<stop stop-color="#6AF7FF"/>
+<stop offset="0.5" stop-color="#CBA9FF"/>
+<stop offset="1" stop-color="#FF4FD8"/>
+</linearGradient>
+<linearGradient id="waveB" x1="170" y1="600" x2="1430" y2="600" gradientUnits="userSpaceOnUse">
+<stop stop-color="#FF4FD8"/>
+<stop offset="1" stop-color="#6AF7FF"/>
+</linearGradient>
+<filter id="glow" x="200" y="140" width="1200" height="900" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feGaussianBlur stdDeviation="60" result="effect1_foregroundBlur_113_8"/>
+</filter>
+</defs>
+</svg>

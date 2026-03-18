@@ -10,8 +10,9 @@ export function CountUp({
   value: number;
   suffix?: string;
 }) {
-  const motionValue = useMotionValue(0);
-  const [display, setDisplay] = useState("0");
+  const roundedValue = Math.round(value);
+  const motionValue = useMotionValue(roundedValue);
+  const [display, setDisplay] = useState(() => roundedValue.toString());
 
   useMotionValueEvent(motionValue, "change", (latest) => {
     setDisplay(Math.round(latest).toString());

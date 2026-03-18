@@ -1,7 +1,7 @@
 "use client";
 
 import { motion, useReducedMotion, type MotionProps, type Variants } from "framer-motion";
-import type { ElementType, ReactNode } from "react";
+import { useMemo, type ElementType, type ReactNode } from "react";
 
 import { cn } from "@/lib/utils";
 
@@ -71,17 +71,17 @@ export function Reveal({
   preset = "default",
   ...props
 }: RevealProps) {
-  const MotionComponent = motion.create(Component);
+  const MotionComponent = useMemo(() => motion.create(Component), [Component]);
   const reduceMotion = useReducedMotion();
   const state = getRevealState(preset, distance);
 
   return (
     <MotionComponent
       className={cn(className)}
-      initial={reduceMotion ? { opacity: 0 } : state.initial}
+      initial={false}
       transition={{ duration: reduceMotion ? 0.18 : duration, ease: premiumEase, delay }}
       viewport={premiumViewport}
-      whileInView={reduceMotion ? { opacity: 1 } : state.whileInView}
+      whileInView={reduceMotion ? undefined : state.whileInView}
       {...props}
     >
       {children}

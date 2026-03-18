@@ -22,7 +22,7 @@ export function RevealStagger({
   return (
     <motion.div
       className={cn(className)}
-      initial="hidden"
+      initial={false}
       variants={{
         hidden: {},
         show: {
@@ -32,7 +32,7 @@ export function RevealStagger({
         }
       }}
       viewport={premiumViewport}
-      whileInView="show"
+      whileInView={reduceMotion ? undefined : "show"}
     >
       {children}
     </motion.div>

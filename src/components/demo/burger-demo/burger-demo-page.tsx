@@ -18,8 +18,13 @@ import {
   Star
 } from "lucide-react";
 
+import { CatalogDemoBridge } from "@/components/demo/catalog-demo-bridge";
 import { Reveal, RevealCta, RevealImage, RevealText, premiumEase } from "@/components/motion/reveal";
 import { burgerRestaurantDemo, type BurgerDemoDefinition } from "@/lib/demo/burger-demo";
+import {
+  getSimilarRequestHrefFromQuoteHref,
+  shouldUseDocumentNavigationHref
+} from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
 
 type BurgerDemoPageProps = {
@@ -85,15 +90,22 @@ function DemoLinkButton({
         ? "border border-[var(--burger-line)] bg-white/6 text-[var(--burger-ink)] backdrop-blur-xl hover:-translate-y-0.5 hover:bg-white/10"
         : "border border-transparent bg-transparent text-[var(--burger-muted)] hover:bg-white/6 hover:text-[var(--burger-ink)]";
 
+  const classes = cn(
+    "inline-flex min-h-12 items-center justify-center rounded-full px-6 text-sm font-semibold tracking-[0.08em] uppercase transition duration-300",
+    variantClassName,
+    className
+  );
+
+  if (shouldUseDocumentNavigationHref(href)) {
+    return (
+      <a className={classes} href={href}>
+        {children}
+      </a>
+    );
+  }
+
   return (
-    <Link
-      className={cn(
-        "inline-flex min-h-12 items-center justify-center rounded-full px-6 text-sm font-semibold tracking-[0.08em] uppercase transition duration-300",
-        variantClassName,
-        className
-      )}
-      href={href}
-    >
+    <Link className={classes} href={href}>
       {children}
     </Link>
   );
@@ -227,8 +239,12 @@ export function BurgerDemoPage({ demo = burgerRestaurantDemo }: BurgerDemoPagePr
           </nav>
 
           <div className="flex items-center gap-2">
-            <DemoLinkButton className="hidden md:inline-flex" href={demo.quoteHref} variant="secondary">
-              Solicitar demo
+            <DemoLinkButton
+              className="hidden md:inline-flex"
+              href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}
+              variant="secondary"
+            >
+              Pedir algo similar
             </DemoLinkButton>
             <DemoLinkButton href="#order">Pedir ahora</DemoLinkButton>
           </div>
@@ -714,7 +730,7 @@ export function BurgerDemoPage({ demo = burgerRestaurantDemo }: BurgerDemoPagePr
 
       <section className="section-space border-t border-white/5" id="contact">
         <div className="container-shell space-y-12">
-          <SectionHeading body={demo.contact.body} eyebrow="Contact / location / hours" title={demo.contact.heading} />
+          <SectionHeading body={demo.contact.body} eyebrow="Contacto / ubicacion / horarios" title={demo.contact.heading} />
 
           <div className="grid gap-5 xl:grid-cols-12">
             <Reveal className={cn(panelClassName, "xl:col-span-5")} preset="card">
@@ -812,9 +828,9 @@ export function BurgerDemoPage({ demo = burgerRestaurantDemo }: BurgerDemoPagePr
 
                   <div className={softPanelClassName}>
                     <div className="px-5 py-5">
-                      <p className="text-[11px] uppercase tracking-[0.28em] text-[var(--burger-accent)]">Catalog note</p>
+                      <p className="text-[11px] uppercase tracking-[0.28em] text-[var(--burger-accent)]">Siguiente paso</p>
                       <p className="mt-4 text-sm leading-7 text-[var(--burger-muted)]">
-                        Esta demo está preparada para listarse dentro del catálogo principal como un concepto burger independiente y conectarse después a CMS, promos, localizaciones y ordering real.
+                        Esta demo sirve como referencia para valorar una web burger con promos, locales y una salida comercial más clara si el concepto encaja.
                       </p>
                     </div>
                   </div>
@@ -844,8 +860,8 @@ export function BurgerDemoPage({ demo = burgerRestaurantDemo }: BurgerDemoPagePr
               ))}
             </div>
             <div className="flex flex-wrap gap-3">
-              <DemoLinkButton href={demo.quoteHref} variant="secondary">
-                Solicitar este demo
+              <DemoLinkButton href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)} variant="secondary">
+                Pedir algo similar
               </DemoLinkButton>
               <DemoLinkButton href={demo.backHref} variant="ghost">
                 Volver al catálogo
@@ -854,6 +870,7 @@ export function BurgerDemoPage({ demo = burgerRestaurantDemo }: BurgerDemoPagePr
           </div>
         </div>
       </footer>
+      <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
   );
 }

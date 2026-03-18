@@ -1,11 +1,49 @@
-import { barberShopDemo, type BarberDemoDefinition } from "@/lib/demo/barber-demo";
+import { ashenOrderDemo, type AshenOrderDemoDefinition } from "@/lib/demo/ashen-order-demo";
 import { burgerRestaurantDemo, type BurgerDemoDefinition } from "@/lib/demo/burger-demo";
+import { curatedLibraryDemo, type CuratedLibraryDemoDefinition } from "@/lib/demo/curated-library-demo";
 import { dentalClinicDemo, type DentalClinicDemoDefinition } from "@/lib/demo/dental-demo";
+import { designStoreDemo, type DesignStoreDemoDefinition } from "@/lib/demo/design-store-demo";
+import {
+  futuristicNightclubDemo,
+  type FuturisticNightclubDemoDefinition
+} from "@/lib/demo/futuristic-nightclub-demo";
 import { forgeFitnessClubDemo, type GymFitnessDemoDefinition } from "@/lib/demo/gym-fitness-demo";
+import {
+  industrialManufacturingDemo,
+  type IndustrialManufacturingDemoDefinition
+} from "@/lib/demo/industrial-manufacturing-demo";
+import {
+  hospitalityNightlifeDemos,
+  type HospitalityNightlifeDemoDefinition
+} from "@/lib/demo/hospitality-nightlife-demos";
 import { premiumLawyerDemo, type LawyerDemoDefinition } from "@/lib/demo/lawyer-demo";
+import {
+  luxuryEditorialEcommerceDemo,
+  type LuxuryEditorialEcommerceDemoDefinition
+} from "@/lib/demo/luxury-editorial-ecommerce-demo";
+import { minimalShopDemo, type MinimalShopDemoDefinition } from "@/lib/demo/minimal-shop-demo";
+import { monarchBarberDemo, type MonarchBarberDemoDefinition } from "@/lib/demo/monarch-barber-demo";
+import { obsidianBarberDemo, type ObsidianBarberDemoDefinition } from "@/lib/demo/obsidian-barber-demo";
+import {
+  premiumArchitecturalEcommerceDemo,
+  type PremiumArchitecturalEcommerceDemoDefinition
+} from "@/lib/demo/premium-architectural-ecommerce-demo";
 import { productSalesConfig, productSalesDemo, type ProductSalesDemoDefinition } from "@/lib/demo/product-sales-demo";
+import { retroBakeryDemo, type RetroBakeryDemoDefinition } from "@/lib/demo/retro-bakery-demo";
+import {
+  shopifyPremiumEcommerceDemo,
+  type ShopifyPremiumEcommerceDemoDefinition
+} from "@/lib/demo/shopify-premium-ecommerce-demo";
 import { sushiBuffetDemo, type SushiBuffetDemoDefinition } from "@/lib/demo/sushi-buffet-demo";
+import { toteBagStoreDemo, type ToteBagStoreDemoDefinition } from "@/lib/demo/tote-bag-store-demo";
 import { travelPhotoDemo, type TravelPhotoDemoDefinition } from "@/lib/demo/travel-photo-demo";
+import { vetClinicCrmDemo, type VetClinicCrmDemoDefinition } from "@/lib/demo/vet-clinic-crm-demo";
+import {
+  applyCatalogSectorTaxonomy,
+  getCatalogSectorAliases,
+  mergeCatalogSectorRecords,
+  resolveCatalogSectorSlug
+} from "@/lib/seo/catalog-taxonomy";
 
 type SpecialCatalogCategoryDefinition = {
   id: string;
@@ -17,33 +55,61 @@ type SpecialCatalogCategoryDefinition = {
 };
 
 export type CatalogSpecialDemoDefinition =
-  | BarberDemoDefinition
+  | AshenOrderDemoDefinition
+  | MonarchBarberDemoDefinition
+  | ObsidianBarberDemoDefinition
   | BurgerDemoDefinition
+  | CuratedLibraryDemoDefinition
   | DentalClinicDemoDefinition
+  | DesignStoreDemoDefinition
+  | FuturisticNightclubDemoDefinition
   | GymFitnessDemoDefinition
+  | HospitalityNightlifeDemoDefinition
+  | IndustrialManufacturingDemoDefinition
   | LawyerDemoDefinition
-  | SushiBuffetDemoDefinition
+  | LuxuryEditorialEcommerceDemoDefinition
+  | MinimalShopDemoDefinition
+  | PremiumArchitecturalEcommerceDemoDefinition
   | ProductSalesDemoDefinition
-  | TravelPhotoDemoDefinition;
+  | RetroBakeryDemoDefinition
+  | ShopifyPremiumEcommerceDemoDefinition
+  | SushiBuffetDemoDefinition
+  | ToteBagStoreDemoDefinition
+  | TravelPhotoDemoDefinition
+  | VetClinicCrmDemoDefinition;
 
 const specialCatalogDemos = [
+  ashenOrderDemo,
+  monarchBarberDemo,
+  obsidianBarberDemo,
   dentalClinicDemo,
   premiumLawyerDemo,
-  barberShopDemo,
-  productSalesDemo,
   sushiBuffetDemo,
   burgerRestaurantDemo,
+  retroBakeryDemo,
   travelPhotoDemo,
-  forgeFitnessClubDemo
+  forgeFitnessClubDemo,
+  ...hospitalityNightlifeDemos,
+  industrialManufacturingDemo,
+  luxuryEditorialEcommerceDemo,
+  designStoreDemo,
+  premiumArchitecturalEcommerceDemo,
+  productSalesDemo,
+  minimalShopDemo,
+  shopifyPremiumEcommerceDemo,
+  toteBagStoreDemo,
+  vetClinicCrmDemo,
+  curatedLibraryDemo,
+  futuristicNightclubDemo
 ] as const satisfies readonly CatalogSpecialDemoDefinition[];
 
 const specialCatalogCategoryMap: Record<string, SpecialCatalogCategoryDefinition> = {
   restaurante: {
     id: "cat-restaurante",
-    name: "Restaurante",
+    name: "Restaurantes y bares",
     slug: "restaurante",
-    description: "Modelos pensados para reservas, carta visual, ambiente y venta de experiencia.",
-    shortDescription: "Hospitality con atmosfera y conversion.",
+    description: "Modelos para restaurantes, gastrobares, pubs, cocktail bars, rooftops, sports bars, cafeterias y wine bars con reservas, ambiente y venta de experiencia.",
+    shortDescription: "Hospitality premium con atmosfera y conversion.",
     coverImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80"
   },
   dentista: {
@@ -62,6 +128,22 @@ const specialCatalogCategoryMap: Record<string, SpecialCatalogCategoryDefinition
     shortDescription: "Performance, comunidad y conversion.",
     coverImage: "https://images.unsplash.com/photo-1549476464-37392f717541?auto=format&fit=crop&w=1200&q=80"
   },
+  eventos: {
+    id: "cat-eventos",
+    name: "Eventos",
+    slug: "eventos",
+    description: "Demos para wedding weekends, lanzamientos y experiencias donde la atmosfera debe vender antes de la llamada.",
+    shortDescription: "Cobertura, deseo y conversion.",
+    coverImage: "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80"
+  },
+  "ecommerce-venta": {
+    id: "cat-ecommerce-venta",
+    name: "E-commerce / venta",
+    slug: "ecommerce-venta",
+    description: "Demos para marcas de producto que necesitan una tienda mas editorial, mas inmersiva y con mejor direccion visual.",
+    shortDescription: "E-commerce premium con mas ritmo visual, producto protagonista y compra clara.",
+    coverImage: "/demos/serein-minimal-shop-cover.svg"
+  },
   [productSalesConfig.categorySlug]: {
     id: productSalesConfig.categoryId,
     name: productSalesConfig.categoryName,
@@ -77,20 +159,46 @@ const specialCatalogCategoryMap: Record<string, SpecialCatalogCategoryDefinition
     description: "Despachos con tono premium, seriedad visual y estructura de especialidades.",
     shortDescription: "Autoridad y sobriedad.",
     coverImage: "https://images.unsplash.com/photo-1589829545856-d10d557cf95f?auto=format&fit=crop&w=1200&q=80"
+  },
+  veterinaria: {
+    id: "cat-veterinaria",
+    name: "Veterinaria",
+    slug: "veterinaria",
+    description: "Demos para clinicas veterinarias con agenda, pacientes, operativa diaria y una direccion de producto mas premium.",
+    shortDescription: "CRM clinico, agenda y operaciones.",
+    coverImage: "https://images.unsplash.com/photo-1516734212186-a967f81ad0d7?auto=format&fit=crop&w=1200&q=80"
+  },
+  "editorial-platforms": {
+    id: "cat-editorial-platforms",
+    name: "Plataformas editoriales",
+    slug: "editorial-platforms",
+    description: "Demos para bibliotecas curadas, clubes de lectura y productos culturales donde el criterio editorial guia la exploracion.",
+    shortDescription: "Curacion, lectura y descubrimiento.",
+    coverImage: "https://images.unsplash.com/photo-1507842217343-583bb7270b66?auto=format&fit=crop&w=1200&q=80"
+  },
+  "fabricacion-industrial": {
+    id: "cat-fabricacion-industrial",
+    name: "Fabricación industrial",
+    slug: "fabricacion-industrial",
+    description: "Demos corporativas para plantas y fabricantes que necesitan vender capacidad, infraestructura y confianza operativa.",
+    shortDescription: "Capacidad industrial, proceso y solvencia.",
+    coverImage: "/demos/industrial-manufacturing-plant-cover.svg"
   }
 };
 
 function getCategoryMeta(categorySlug: string) {
-  return (
-    specialCatalogCategoryMap[categorySlug] ?? {
+  const sourceKey = getCatalogSectorAliases(categorySlug).find((slug) => slug in specialCatalogCategoryMap) ?? categorySlug;
+  const source =
+    specialCatalogCategoryMap[sourceKey] ?? {
       id: `cat-${categorySlug}`,
       name: categorySlug,
       slug: categorySlug,
       description: "Categoria especial del catalogo.",
       shortDescription: "Showcase especial.",
       coverImage: "/logo.png"
-    }
-  );
+    };
+
+  return applyCatalogSectorTaxonomy(source);
 }
 
 function toCatalogModelRecord(demo: CatalogSpecialDemoDefinition) {
@@ -116,12 +224,26 @@ function toCatalogModelRecord(demo: CatalogSpecialDemoDefinition) {
 function toDemoPageAdminRecord(demo: CatalogSpecialDemoDefinition) {
   const category = getCategoryMeta(demo.categorySlug);
   const adminMeta =
-    demo.kind === "barber-shop"
+    demo.kind === "immersive-membership-event"
+      ? {
+          interactionProfile: "immersive",
+          ctaMode: "membership",
+          navigationMode: "catalog-custom",
+          theme: "custom-ashen-order"
+        }
+      : demo.kind === "barber-dynamic-frame"
       ? {
           interactionProfile: "immersive",
           ctaMode: "booking",
           navigationMode: "catalog-custom",
-          theme: "custom-barber"
+          theme: "custom-barber-monarch"
+        }
+      : demo.kind === "barber-premium-editorial"
+      ? {
+          interactionProfile: "immersive",
+          ctaMode: "booking",
+          navigationMode: "catalog-custom",
+          theme: "custom-barber-obsidian"
         }
       : demo.kind === "sushi-buffet"
       ? {
@@ -151,6 +273,13 @@ function toDemoPageAdminRecord(demo: CatalogSpecialDemoDefinition) {
               navigationMode: "catalog-custom",
               theme: "custom-premium-lawyer"
             }
+        : demo.kind === "luxury-editorial-ecommerce"
+          ? {
+              interactionProfile: "immersive",
+              ctaMode: "shop",
+              navigationMode: "catalog-custom",
+              theme: "custom-luxury-editorial-ecommerce"
+            }
         : demo.kind === "travel-photo-editorial"
           ? {
               interactionProfile: "immersive",
@@ -158,12 +287,89 @@ function toDemoPageAdminRecord(demo: CatalogSpecialDemoDefinition) {
               navigationMode: "catalog-custom",
               theme: "custom-travel-photo"
             }
+        : demo.kind === "minimal-shop-ecommerce"
+          ? {
+              interactionProfile: "immersive",
+              ctaMode: "shop",
+              navigationMode: "catalog-custom",
+              theme: "custom-minimal-shop"
+            }
+        : demo.kind === "tote-bag-store"
+          ? {
+              interactionProfile: "immersive",
+              ctaMode: "shop",
+              navigationMode: "catalog-custom",
+              theme: "custom-tote-bag-store"
+            }
+        : demo.kind === "shopify-premium-ecommerce"
+          ? {
+              interactionProfile: "immersive",
+              ctaMode: "shop",
+              navigationMode: "catalog-custom",
+              theme: "custom-shopify-premium-ecommerce"
+            }
+        : demo.kind === "design-store-ecommerce"
+          ? {
+              interactionProfile: "immersive",
+              ctaMode: "shop",
+              navigationMode: "catalog-custom",
+              theme: "custom-design-store-ecommerce"
+            }
+        : demo.kind === "architectural-ecommerce-premium"
+          ? {
+              interactionProfile: "immersive",
+              ctaMode: "shop",
+              navigationMode: "catalog-custom",
+              theme: "custom-architectural-ecommerce"
+            }
         : demo.kind === "gym-fitness"
           ? {
               interactionProfile: "immersive",
               ctaMode: "membership",
               navigationMode: "catalog-custom",
               theme: "custom-gym-fitness"
+            }
+        : demo.kind === "vet-clinic-crm"
+          ? {
+              interactionProfile: "immersive",
+              ctaMode: "consultation",
+              navigationMode: "catalog-custom",
+              theme: "custom-vet-clinic-crm"
+            }
+        : demo.kind === "retro-bakery"
+          ? {
+              interactionProfile: "immersive",
+              ctaMode: "order",
+              navigationMode: "catalog-custom",
+              theme: "custom-retro-bakery"
+            }
+        : demo.kind === "curated-library-editorial"
+          ? {
+              interactionProfile: "immersive",
+              ctaMode: "consultation",
+              navigationMode: "catalog-custom",
+              theme: "custom-curated-library"
+            }
+        : demo.kind === "futuristic-nightclub"
+          ? {
+              interactionProfile: "immersive",
+              ctaMode: "booking",
+              navigationMode: "catalog-custom",
+              theme: "custom-futuristic-nightclub"
+            }
+        : demo.kind === "hospitality-nightlife"
+          ? {
+              interactionProfile: "immersive",
+              ctaMode: "booking",
+              navigationMode: "catalog-custom",
+              theme: "custom-hospitality-nightlife"
+            }
+        : demo.kind === "industrial-manufacturing"
+          ? {
+              interactionProfile: "immersive",
+              ctaMode: "consultation",
+              navigationMode: "catalog-custom",
+              theme: "custom-industrial-manufacturing"
             }
         : {
             interactionProfile: "immersive",
@@ -206,8 +412,14 @@ export function getCatalogSpecialDemoBySlug(slug: string) {
   return specialCatalogDemos.find((demo) => demo.slug === slug) ?? null;
 }
 
+export function getAllCatalogSpecialDemos() {
+  return [...specialCatalogDemos];
+}
+
 export function getSpecialCatalogCategoryBySlug(slug: string) {
-  if (!specialCatalogDemos.some((demo) => demo.categorySlug === slug)) {
+  const aliases = new Set(getCatalogSectorAliases(slug));
+
+  if (!specialCatalogDemos.some((demo) => aliases.has(resolveCatalogSectorSlug(demo.categorySlug) ?? demo.categorySlug))) {
     return null;
   }
 
@@ -215,13 +427,16 @@ export function getSpecialCatalogCategoryBySlug(slug: string) {
 }
 
 export function getSpecialCatalogModelsForCategory(categorySlug: string) {
+  const aliases = new Set(getCatalogSectorAliases(categorySlug));
+
   return specialCatalogDemos
-    .filter((demo) => demo.categorySlug === categorySlug)
+    .filter((demo) => aliases.has(resolveCatalogSectorSlug(demo.categorySlug) ?? demo.categorySlug))
     .map(toCatalogModelRecord);
 }
 
 export function getSpecialCatalogModelCount(categorySlug: string) {
-  return specialCatalogDemos.filter((demo) => demo.categorySlug === categorySlug).length;
+  const aliases = new Set(getCatalogSectorAliases(categorySlug));
+  return specialCatalogDemos.filter((demo) => aliases.has(resolveCatalogSectorSlug(demo.categorySlug) ?? demo.categorySlug)).length;
 }
 
 export function mergeSpecialCatalogModels<T extends { slug: string; models: Array<{ slug: string }> }>(category: T) {
@@ -251,7 +466,23 @@ export function mergeSpecialCatalogCategoryCounts<
     coverImage?: string;
   }
 >(categories: T[]) {
-  const merged = categories.map((category) => {
+  const normalizedCategories = mergeCatalogSectorRecords(
+    categories.map((category) => ({
+      ...category,
+      models: category.models?.map((model) => ({ ...model }))
+    })) as Array<{
+      slug: string;
+      _count?: { models: number };
+      models?: Array<{ slug: string }>;
+      id?: string;
+      name?: string;
+      description?: string;
+      shortDescription?: string | null;
+      coverImage?: string;
+    }>
+  ) as T[];
+
+  const merged = normalizedCategories.map((category) => {
     const specialModels = getSpecialCatalogModelsForCategory(category.slug);
     const delta = specialModels.filter(
       (specialModel) => !category.models?.some((model) => model.slug === specialModel.slug)
@@ -269,7 +500,11 @@ export function mergeSpecialCatalogCategoryCounts<
     };
   });
 
-  for (const categorySlug of Object.keys(specialCatalogCategoryMap)) {
+  const specialCategorySlugs = Array.from(
+    new Set(Object.keys(specialCatalogCategoryMap).map((categorySlug) => resolveCatalogSectorSlug(categorySlug) ?? categorySlug))
+  );
+
+  for (const categorySlug of specialCategorySlugs) {
     if (merged.some((category) => category.slug === categorySlug)) {
       continue;
     }

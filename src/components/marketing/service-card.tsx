@@ -5,6 +5,7 @@ import { ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
 
 import { premiumEase, premiumViewport } from "@/components/motion/reveal";
+import { getServiceTypeDemoHref } from "@/lib/demo/service-type-demos";
 import { getServiceMeta } from "@/lib/marketing/service-meta";
 import { cn } from "@/lib/utils";
 
@@ -27,11 +28,12 @@ const accentMap: Record<string, string> = {
 export function ServiceCard({ service }: ServiceCardProps) {
   const accent = accentMap[service.category?.name ?? ""] ?? "from-[#8ca8c5]/18 via-transparent to-[#111821]/34";
   const meta = getServiceMeta(service.slug, service.category?.name);
+  const primaryHref = getServiceTypeDemoHref(service.slug);
 
   return (
     <motion.a
       className="group premium-panel hover-lift relative block overflow-hidden p-0"
-      href={`/services/${service.slug}`}
+      href={primaryHref}
       initial={{ opacity: 0, y: 20, scale: 0.985, filter: "blur(8px)" }}
       transition={{ duration: 0.68, ease: premiumEase }}
       viewport={premiumViewport}
@@ -82,7 +84,7 @@ export function ServiceCard({ service }: ServiceCardProps) {
 
             <div className="mt-5 flex items-center justify-between gap-4 border-t border-white/12 pt-3">
               <span className="text-[11px] uppercase tracking-[0.24em] text-[#f3eee6]/62">{meta.objectiveLabel}</span>
-              <span className="text-sm font-medium text-[#fffdf9]/92 transition duration-300 group-hover:text-white">Ver servicio</span>
+              <span className="text-sm font-medium text-[#fffdf9]/92 transition duration-300 group-hover:text-white">Explorar demo SEO</span>
             </div>
           </div>
         </div>

@@ -2,17 +2,16 @@
 
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useMemo } from "react";
 import { motion } from "framer-motion";
 
+import { ProposalCtaGroup } from "@/components/marketing/proposal-cta-group";
 import { Button } from "@/components/ui/button";
 import { Reveal, RevealText } from "@/components/motion/reveal";
+import { useActiveScrollTarget } from "@/hooks/use-active-scroll-target";
+import { getServiceTypeDemoHref } from "@/lib/demo/service-type-demos";
 import { getServiceMeta } from "@/lib/marketing/service-meta";
 import { cn } from "@/lib/utils";
-
-gsap.registerPlugin(ScrollTrigger);
 
 type ServiceItem = {
   id: string;
@@ -24,29 +23,18 @@ type ServiceItem = {
 };
 
 export function ServicesImmersive({ services }: { services: ServiceItem[] }) {
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const [activeId, setActiveId] = useState(services[0]?.id);
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      services.forEach((service) => {
-        ScrollTrigger.create({
-          trigger: `[data-service-card='${service.id}']`,
-          start: "top center+=10%",
-          end: "bottom center",
-          onEnter: () => setActiveId(service.id),
-          onEnterBack: () => setActiveId(service.id)
-        });
-      });
-    }, rootRef);
-
-    return () => ctx.revert();
-  }, [services]);
+  const serviceIds = useMemo(() => services.map((service) => service.id), [services]);
+  const [activeId] = useActiveScrollTarget({
+    items: serviceIds,
+    attribute: "data-service-card",
+    initialActiveId: services[0]?.id,
+    rootMargin: "-34% 0px -34% 0px"
+  });
 
   const activeService = services.find((service) => service.id === activeId) ?? services[0];
 
   return (
-    <section className="section-space ambient-divider" ref={rootRef}>
+    <section className="section-space ambient-divider">
       <div className="container-shell grid gap-8 sm:gap-10 lg:grid-cols-[0.82fr_1.18fr]">
         <div className="lg:sticky lg:top-28 lg:h-fit">
           <Reveal className="eyebrow">Servicios</Reveal>
@@ -54,10 +42,10 @@ export function ServicesImmersive({ services }: { services: ServiceItem[] }) {
             as="h2"
             className="section-title-adaptive mt-6 max-w-full text-balance text-safe text-white sm:mt-7 sm:max-w-[12ch] lg:max-w-[10ch]"
           >
-            Web, e-commerce y soluciones visibles que después conectamos con IA, automatización y sistemas internos.
+            Ejemplos de las líneas donde la web sigue siendo la pieza principal y visible del proyecto.
           </RevealText>
           <Reveal className="body-large mt-5 max-w-[34rem] text-white/72 sm:mt-6 sm:max-w-xl">
-            Estas son las soluciones públicas más habituales. La parte visible sigue siendo clave, pero puede convivir con chat IA, procesos, datos y herramientas a medida cuando el negocio lo pide.
+            Aquí ves referencias de webs premium y webs conectadas a la operativa. Cuando el proyecto pide paneles, datos o lógica propia, se plantea como sistema a medida y no como una tarjeta genérica más.
           </Reveal>
           {activeService ? (
             <motion.div
@@ -68,7 +56,13 @@ export function ServicesImmersive({ services }: { services: ServiceItem[] }) {
               transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1] }}
             >
               <div className="relative aspect-[5/6] overflow-hidden rounded-[28px]">
-                <Image alt={activeService.name} className="object-cover" fill sizes="40vw" src={activeService.coverImage} />
+                <Image
+                  alt={activeService.name}
+                  className="object-cover"
+                  fill
+                  sizes="(min-width: 1280px) 28vw, (min-width: 1024px) 38vw, 100vw"
+                  src={activeService.coverImage}
+                />
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(9,9,11,0.04),rgba(9,9,11,0.58))]" />
                 <div className="absolute inset-x-0 bottom-0 p-6">
                   <p className="text-[11px] uppercase tracking-[0.28em] text-white/48">
@@ -88,6 +82,7 @@ export function ServicesImmersive({ services }: { services: ServiceItem[] }) {
           {services.map((service, index) => {
             const active = activeId === service.id;
             const meta = getServiceMeta(service.slug, service.category?.name);
+            const primaryHref = getServiceTypeDemoHref(service.slug);
 
             return (
               <motion.a
@@ -98,7 +93,7 @@ export function ServicesImmersive({ services }: { services: ServiceItem[] }) {
                     : "border-white/8 bg-[linear-gradient(180deg,rgba(11,22,35,0.86),rgba(8,16,26,0.8))]"
                 )}
                 data-service-card={service.id}
-                href={`/services/${service.slug}`}
+                href={primaryHref}
                 initial={{ opacity: 0, y: 22 }}
                 key={service.id}
                 transition={{ duration: 0.65, delay: index * 0.03, ease: [0.22, 1, 0.36, 1] }}
@@ -113,7 +108,7 @@ export function ServicesImmersive({ services }: { services: ServiceItem[] }) {
                         alt={service.name}
                         className="object-cover transition duration-700 ease-out group-hover:scale-[1.06]"
                         fill
-                        sizes="30vw"
+                        sizes="(min-width: 1280px) 18vw, (min-width: 1024px) 26vw, 100vw"
                         src={service.coverImage}
                       />
                     </div>
@@ -138,11 +133,9 @@ export function ServicesImmersive({ services }: { services: ServiceItem[] }) {
             );
           })}
           <Reveal className="flex flex-wrap gap-3 pt-2">
+            <ProposalCtaGroup quoteVariant="ghost" showWhatsApp={false} />
             <Button href="/catalogo" variant="secondary">
               Ver catálogo web
-            </Button>
-            <Button href="/quote" variant="ghost">
-              Pedir solución personalizada
             </Button>
           </Reveal>
         </div>

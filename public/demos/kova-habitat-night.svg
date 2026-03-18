@@ -1,0 +1,82 @@
+<svg width="1600" height="1200" viewBox="0 0 1600 1200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1600" height="1200" fill="#09111C"/>
+  <rect width="1600" height="1200" fill="url(#nightSky)"/>
+  <path d="M0 782C148 730 302 714 470 724C650 734 824 788 1006 796C1188 804 1338 734 1600 748V1200H0V782Z" fill="url(#nightDune)"/>
+  <path d="M0 910C158 840 298 820 470 834C642 848 808 932 970 940C1148 948 1284 874 1600 892V1200H0V910Z" fill="url(#nightFront)"/>
+  <path d="M120 904C270 870 394 866 544 886C700 906 818 988 962 996C1092 1004 1236 948 1434 958V1200H120V904Z" fill="url(#nightWater)"/>
+
+  <g opacity="0.8">
+    <circle cx="266" cy="110" r="1.8" fill="#DDE6F6"/>
+    <circle cx="514" cy="92" r="1.6" fill="#DDE6F6"/>
+    <circle cx="774" cy="146" r="1.7" fill="#DDE6F6"/>
+    <circle cx="1120" cy="98" r="1.5" fill="#DDE6F6"/>
+    <circle cx="1348" cy="156" r="1.9" fill="#DDE6F6"/>
+    <circle cx="1220" cy="78" r="1.2" fill="#DDE6F6"/>
+    <circle cx="388" cy="164" r="1.2" fill="#DDE6F6"/>
+  </g>
+
+  <g filter="url(#nightShadow)">
+    <rect x="378" y="256" width="854" height="480" rx="10" fill="url(#nightShell)"/>
+    <rect x="438" y="316" width="734" height="360" rx="6" fill="url(#nightInner)"/>
+    <rect x="526" y="358" width="558" height="276" rx="4" fill="url(#nightVeil)"/>
+    <path d="M526 358H1084V634H526V358Z" fill="url(#nightLines)" fill-opacity="0.68"/>
+    <rect x="614" y="420" width="312" height="120" rx="18" fill="#F3D1AA" fill-opacity="0.2"/>
+    <rect x="640" y="446" width="126" height="42" rx="12" fill="#D99258" fill-opacity="0.42"/>
+    <rect x="794" y="446" width="102" height="42" rx="12" fill="#B37B4F" fill-opacity="0.34"/>
+    <path d="M418 286H1188V704H418V286Z" stroke="#81553A" stroke-opacity="0.42" stroke-width="10"/>
+  </g>
+
+  <path d="M414 726H1188L1262 846H336L414 726Z" fill="url(#nightSlab)"/>
+  <path d="M544 898C636 912 756 920 874 914C962 910 1048 890 1118 884V900C1036 920 954 936 860 940C748 946 650 936 544 916V898Z" fill="#CF8A57" fill-opacity="0.46"/>
+
+  <defs>
+    <linearGradient id="nightSky" x1="800" y1="0" x2="800" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#0C1525"/>
+      <stop offset="0.42" stop-color="#1B2538"/>
+      <stop offset="1" stop-color="#2F2E37"/>
+    </linearGradient>
+    <linearGradient id="nightDune" x1="800" y1="724" x2="800" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#24303A"/>
+      <stop offset="1" stop-color="#161C23"/>
+    </linearGradient>
+    <linearGradient id="nightFront" x1="800" y1="834" x2="800" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#11181E"/>
+      <stop offset="1" stop-color="#0A0E12"/>
+    </linearGradient>
+    <linearGradient id="nightWater" x1="777" y1="886" x2="777" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#203244"/>
+      <stop offset="1" stop-color="#0A1015"/>
+    </linearGradient>
+    <linearGradient id="nightShell" x1="378" y1="256" x2="1232" y2="736" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6E3D27"/>
+      <stop offset="0.55" stop-color="#412519"/>
+      <stop offset="1" stop-color="#231611"/>
+    </linearGradient>
+    <linearGradient id="nightInner" x1="805" y1="316" x2="805" y2="676" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#17161A"/>
+      <stop offset="1" stop-color="#090A0B"/>
+    </linearGradient>
+    <linearGradient id="nightVeil" x1="805" y1="358" x2="805" y2="634" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#6F5A52"/>
+      <stop offset="1" stop-color="#2A262B"/>
+    </linearGradient>
+    <pattern id="nightLines" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect width="14" height="14" fill="transparent"/>
+      <rect x="0" width="4" height="14" fill="#F5D0A5" fill-opacity="0.48"/>
+      <rect x="6" width="2" height="14" fill="#94684B" fill-opacity="0.22"/>
+    </pattern>
+    <linearGradient id="nightSlab" x1="799" y1="726" x2="799" y2="846" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#34404C"/>
+      <stop offset="1" stop-color="#1C2228"/>
+    </linearGradient>
+    <filter id="nightShadow" x="286" y="204" width="1038" height="630" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="22"/>
+      <feGaussianBlur stdDeviation="46"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.0156863 0 0 0 0 0.0196078 0 0 0 0 0.027451 0 0 0 0.48 0"/>
+      <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_1"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_1" result="shape"/>
+    </filter>
+  </defs>
+</svg>

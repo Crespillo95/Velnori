@@ -1,60 +1,118 @@
-import { notFound } from "next/navigation";
+import { notFound, permanentRedirect } from "next/navigation";
 
-import { BarberDemoPage } from "@/components/demo/barber-demo/barber-demo-page";
-import { BurgerDemoPage } from "@/components/demo/burger-demo/burger-demo-page";
-import { DentalDemoPage } from "@/components/demo/dental-demo/dental-demo-page";
-import { GymFitnessDemoPage } from "@/components/demo/gym-fitness-demo/gym-fitness-demo-page";
-import { LawyerDemoPage } from "@/components/demo/lawyer-demo/lawyer-demo-page";
-import { ProductSalesDemoPage } from "@/components/demo/product-sales-demo/product-sales-demo-page";
-import { SushiBuffetDemoPage } from "@/components/demo/sushi-buffet-demo/sushi-buffet-demo-page";
-import { TravelPhotoDemoPage } from "@/components/demo/travel-photo-demo/travel-photo-demo-page";
-import { DemoPageView } from "@/components/marketing/demo-page-view";
 import { getDemoPageBySlug } from "@/lib/data/queries";
-import { getBarberShopDemo } from "@/lib/demo/barber-demo";
 import { getCatalogSpecialDemoBySlug } from "@/lib/demo/catalog-special-demos";
+import { getLocalServicesPremiumDemoBySlug } from "@/lib/demo/local-services-premium-demos";
+import { getReformShowcaseDemoBySlug } from "@/lib/demo/reform-showcase-demos";
+import { getServiceTypeDemoBySlug } from "@/lib/demo/service-type-demos";
+import { buildNoIndexMetadata } from "@/lib/marketing/metadata";
+import { buildCanonicalDemoPath, type DemoRouteFallback } from "@/lib/seo/demo-routes";
 
-export default async function DemoSlugPage({
+type SearchParams = Record<string, string | string[] | undefined>;
+
+function withSearchParams(path: string, searchParams: SearchParams) {
+  const params = new URLSearchParams();
+
+  for (const [key, value] of Object.entries(searchParams)) {
+    if (Array.isArray(value)) {
+      for (const item of value) {
+        params.append(key, item);
+      }
+
+      continue;
+    }
+
+    if (typeof value === "string") {
+      params.set(key, value);
+    }
+  }
+
+  const query = params.toString();
+  return query ? `${path}?${query}` : path;
+}
+
+function resolveCanonicalPath(slug: string, fallback?: DemoRouteFallback) {
+  return buildCanonicalDemoPath(slug, fallback);
+}
+
+export async function generateMetadata({
+  params
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+
+  return buildNoIndexMetadata({
+    title: "Redireccionando demo",
+    description: "La demo solicitada se ha movido a su URL canónica SEO.",
+    path: `/demo/${slug}`,
+    canonicalPath: false
+  });
+}
+
+export default async function LegacyDemoSlugPage({
   params,
   searchParams
 }: {
   params: Promise<{ slug: string }>;
-  searchParams?: Promise<{ theme?: string | string[] }>;
+  searchParams: Promise<SearchParams>;
 }) {
   const { slug } = await params;
-  const resolvedSearchParams = searchParams ? await searchParams : undefined;
-  const theme = Array.isArray(resolvedSearchParams?.theme) ? resolvedSearchParams?.theme[0] : resolvedSearchParams?.theme;
-  const customDemo = getCatalogSpecialDemoBySlug(slug);
+  const resolvedSearchParams = await searchParams;
 
-  if (customDemo?.kind === "barber-shop") {
-    return <BarberDemoPage demo={getBarberShopDemo(theme)} />;
+  const reformDemo = getReformShowcaseDemoBySlug(slug);
+
+  if (reformDemo) {
+    permanentRedirect(
+      withSearchParams(
+        resolveCanonicalPath(slug, {
+          categorySlug: reformDemo.categorySlug,
+          sector: reformDemo.pageMeta.sector
+        }),
+        resolvedSearchParams
+      )
+    );
   }
 
-  if (customDemo?.kind === "burger-restaurant") {
-    return <BurgerDemoPage demo={customDemo} />;
+  const localServiceDemo = getLocalServicesPremiumDemoBySlug(slug);
+
+  if (localServiceDemo) {
+    permanentRedirect(
+      withSearchParams(
+        resolveCanonicalPath(slug, {
+          categorySlug: localServiceDemo.categorySlug,
+          sector: localServiceDemo.pageMeta.sector
+        }),
+        resolvedSearchParams
+      )
+    );
   }
 
-  if (customDemo?.kind === "dental-clinic-premium") {
-    return <DentalDemoPage demo={customDemo} />;
+  const serviceDemo = getServiceTypeDemoBySlug(slug);
+
+  if (serviceDemo) {
+    permanentRedirect(
+      withSearchParams(
+        resolveCanonicalPath(slug, {
+          sector: serviceDemo.sector
+        }),
+        resolvedSearchParams
+      )
+    );
   }
 
-  if (customDemo?.kind === "gym-fitness") {
-    return <GymFitnessDemoPage demo={customDemo} />;
-  }
+  const specialDemo = getCatalogSpecialDemoBySlug(slug);
 
-  if (customDemo?.kind === "premium-lawyer") {
-    return <LawyerDemoPage demo={customDemo} />;
-  }
-
-  if (customDemo?.kind === "sushi-buffet") {
-    return <SushiBuffetDemoPage demo={customDemo} />;
-  }
-
-  if (customDemo?.kind === "product-sales") {
-    return <ProductSalesDemoPage demo={customDemo} />;
-  }
-
-  if (customDemo?.kind === "travel-photo-editorial") {
-    return <TravelPhotoDemoPage demo={customDemo} />;
+  if (specialDemo) {
+    permanentRedirect(
+      withSearchParams(
+        resolveCanonicalPath(slug, {
+          categorySlug: specialDemo.categorySlug,
+          sector: specialDemo.pageMeta.sector
+        }),
+        resolvedSearchParams
+      )
+    );
   }
 
   const demo = await getDemoPageBySlug(slug);
@@ -63,5 +121,13 @@ export default async function DemoSlugPage({
     notFound();
   }
 
-  return <DemoPageView demo={demo} />;
+  permanentRedirect(
+    withSearchParams(
+      resolveCanonicalPath(demo.slug, {
+        categorySlug: demo.model?.category?.slug,
+        sector: demo.sector
+      }),
+      resolvedSearchParams
+    )
+  );
 }

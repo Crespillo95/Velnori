@@ -313,7 +313,7 @@ const barberDemoBase: BarberDemoDefinition = {
   categoryId: "cat-peluqueria",
   categorySlug: "peluqueria",
   quoteHref: "/quote?demo=northline-barber-demo",
-  backHref: "/catalogo/peluqueria",
+  backHref: "/catalogo",
   model: {
     id: "model-northline-barber",
     name: "Northline Barber Club",
@@ -642,10 +642,10 @@ const barberDemoBase: BarberDemoDefinition = {
     ]
   },
   booking: {
-    heading: "Booking CTA claro, premium y preparado para conectarse luego a backend real.",
+    heading: "Booking CTA claro, premium y pensado para pasar de interes a accion.",
     body:
-      "El bloque final prioriza servicio, fecha, hora y barbero. La estructura está pensada para poder conectarse después a booking engine, CRM o calendar sync sin rehacer la UI.",
-    chips: ["Service selection", "Date and time", "Barber preference", "Future-ready backend connection"],
+      "El bloque final prioriza servicio, fecha, hora y barbero para que la decision sea rapida y la reserva se entienda sin friccion.",
+    chips: ["Servicio", "Fecha y hora", "Barbero", "Reserva guiada"],
     preview: {
       services: ["Precision haircut", "Skin fade signature", "Beard sculpt", "Hot towel shave", "Scalp reset"],
       dates: ["14 Mar", "15 Mar", "18 Mar", "20 Mar"],
@@ -659,7 +659,7 @@ const barberDemoBase: BarberDemoDefinition = {
       "En mobile el bloque sigue siendo muy directo; en desktop gana aire editorial y un map placeholder más fuerte para cerrar con confianza y acción.",
     address: "Calle de Barquillo 18, Justicia, Madrid",
     phone: "+34 91 555 19 40",
-    email: "hello@northlinebarber.com",
+    email: "hello@velnoriweb.com",
     hours: [
       { day: "Tuesday", value: "10:00 - 20:00" },
       { day: "Wednesday", value: "10:00 - 20:00" },

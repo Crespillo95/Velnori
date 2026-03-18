@@ -1,0 +1,75 @@
+<svg width="1600" height="1200" viewBox="0 0 1600 1200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1600" height="1200" fill="#F6F2EC"/>
+  <rect width="1600" height="1200" fill="url(#room)"/>
+  <ellipse cx="1134" cy="250" rx="234" ry="148" fill="url(#roomGlow)"/>
+  <rect x="182" y="246" width="1236" height="708" rx="46" fill="rgba(255,255,255,0.42)" stroke="#BFB6AA" stroke-opacity="0.34"/>
+  <rect x="218" y="658" width="1164" height="210" rx="24" fill="url(#platform)"/>
+  <path d="M218 756H1382" stroke="#8D857B" stroke-opacity="0.4" stroke-width="6"/>
+
+  <ellipse cx="790" cy="928" rx="440" ry="70" fill="#D5CDC2" fill-opacity="0.82"/>
+
+  <g filter="url(#objectShadow)">
+    <rect x="376" y="526" width="272" height="126" rx="36" fill="url(#seatBase)"/>
+    <rect x="390" y="442" width="246" height="108" rx="32" fill="url(#seatBack)"/>
+    <rect x="680" y="540" width="224" height="112" rx="34" fill="url(#chaiseBase)"/>
+    <rect x="694" y="466" width="210" height="92" rx="30" fill="url(#chaiseBack)"/>
+    <rect x="950" y="564" width="166" height="72" rx="24" fill="url(#tableTop)"/>
+    <rect x="1016" y="618" width="34" height="118" rx="17" fill="#4C4742"/>
+    <rect x="1164" y="356" width="22" height="324" rx="11" fill="#3D434A"/>
+    <ellipse cx="1175" cy="334" rx="78" ry="78" fill="url(#lampHalo)"/>
+    <ellipse cx="1175" cy="334" rx="60" ry="60" fill="#F3E0C5"/>
+    <ellipse cx="1175" cy="334" rx="44" ry="44" fill="#FFF4E7"/>
+  </g>
+
+  <rect x="306" y="312" width="202" height="84" rx="20" fill="rgba(255,255,255,0.54)" stroke="#C3BBB0" stroke-opacity="0.42"/>
+  <text x="340" y="360" fill="#3C3632" font-family="'Avenir Next', 'Segoe UI', sans-serif" font-size="26" letter-spacing="4">FIELD SEATING</text>
+
+  <defs>
+    <linearGradient id="room" x1="800" y1="0" x2="800" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F7F4EF"/>
+      <stop offset="0.58" stop-color="#ECE7DE"/>
+      <stop offset="1" stop-color="#DDD6CC"/>
+    </linearGradient>
+    <radialGradient id="roomGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1134 250) rotate(90) scale(148 234)">
+      <stop stop-color="#E7D0B4"/>
+      <stop offset="1" stop-color="#E7D0B4" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="platform" x1="800" y1="658" x2="800" y2="868" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D9D1C8"/>
+      <stop offset="1" stop-color="#B5ADA3"/>
+    </linearGradient>
+    <linearGradient id="seatBase" x1="512" y1="526" x2="512" y2="652" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#92877C"/>
+      <stop offset="1" stop-color="#5E554D"/>
+    </linearGradient>
+    <linearGradient id="seatBack" x1="513" y1="442" x2="513" y2="550" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B0A59A"/>
+      <stop offset="1" stop-color="#7A6F65"/>
+    </linearGradient>
+    <linearGradient id="chaiseBase" x1="792" y1="540" x2="792" y2="652" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B9B0A4"/>
+      <stop offset="1" stop-color="#81776C"/>
+    </linearGradient>
+    <linearGradient id="chaiseBack" x1="799" y1="466" x2="799" y2="558" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#D5CFC5"/>
+      <stop offset="1" stop-color="#A1968C"/>
+    </linearGradient>
+    <linearGradient id="tableTop" x1="1033" y1="564" x2="1033" y2="636" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7A543A"/>
+      <stop offset="1" stop-color="#4A3021"/>
+    </linearGradient>
+    <radialGradient id="lampHalo" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1175 334) rotate(90) scale(78)">
+      <stop stop-color="#F4DBB8" stop-opacity="0.54"/>
+      <stop offset="1" stop-color="#F4DBB8" stop-opacity="0"/>
+    </radialGradient>
+    <filter id="objectShadow" x="308" y="252" width="946" height="556" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="22"/>
+      <feGaussianBlur stdDeviation="34"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.14902 0 0 0 0 0.133333 0 0 0 0 0.117647 0 0 0 0.22 0"/>
+      <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_1"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_1" result="shape"/>
+    </filter>
+  </defs>
+</svg>

@@ -1,6 +1,8 @@
 import { PageHero } from "@/components/marketing/page-hero";
 import { FinalCta } from "@/components/marketing/final-cta";
 import { ProcessWalkthrough } from "@/components/marketing/process-walkthrough";
+import { ctaLabels } from "@/lib/marketing/cta";
+import { buildPageMetadata } from "@/lib/marketing/metadata";
 
 const steps = [
   {
@@ -47,6 +49,13 @@ const steps = [
   }
 ];
 
+export const metadata = buildPageMetadata({
+  title: "Proceso de trabajo para crear tu web",
+  description:
+    "Así trabaja Velnori-Web: briefing, enfoque, diseño, desarrollo y entrega dentro de un proceso claro para lanzar una web premium sin improvisar.",
+  path: "/process"
+});
+
 export default function ProcessPage() {
   return (
     <>
@@ -54,8 +63,8 @@ export default function ProcessPage() {
         eyebrow="Proceso"
         title="Así trabaja Velnori-Web para pasar de una idea inicial a una web profesional lista para publicar."
         description="Briefing, enfoque, diseño, desarrollo, revisión y entrega dentro de un proceso claro, ordenado y fácil de seguir."
-        primaryCta={{ href: "/book", label: "Reservar llamada" }}
-        secondaryCta={{ href: "/quote", label: "Pedir propuesta" }}
+        primaryCta={{ href: "/quote", label: ctaLabels.quote }}
+        secondaryCta={{ href: "/contact", label: "Abrir contacto", variant: "secondary" }}
         supportLabel="Cómo trabajamos"
         supportTitle="Un proceso ordenado para pasar de la idea a una web real sin improvisar."
         supportPoints={[

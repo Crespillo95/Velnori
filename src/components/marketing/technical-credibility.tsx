@@ -6,42 +6,43 @@ import { motion, useReducedMotion } from "framer-motion";
 import { Reveal, RevealCta, RevealMetric, RevealText } from "@/components/motion/reveal";
 import { RevealStagger, RevealStaggerItem } from "@/components/motion/stagger";
 import { Button } from "@/components/ui/button";
+import { ctaLabels } from "@/lib/marketing/cta";
 
 const coreValues = [
   {
     icon: Workflow,
-    title: "Arquitectura conectada",
-    body: "La web no va separada de formularios, agenda, CRM, IA o procesos internos. Todo se plantea como un mismo sistema."
+    title: "Arquitectura bien resuelta",
+    body: "La web, los formularios y las integraciones útiles se plantean con coherencia para que todo funcione sin capas innecesarias."
   },
   {
     icon: ShieldCheck,
-    title: "Datos y control",
-    body: "Bases de datos, paneles y lógica de negocio pensados para trabajar con orden, no con parches que luego limitan."
+    title: "Base mantenible",
+    body: "La parte técnica se construye para durar, editarse con orden y evitar parches que luego limitan el proyecto."
   },
   {
     icon: Sparkles,
     title: "Experiencia premium",
-    body: "La parte visible mantiene nivel alto aunque por detrás haya automatización, integraciones o apps conectadas."
+    body: "La parte visible mantiene nivel alto y buena lectura comercial sin caer en efectos o complejidad gratuita."
   }
 ];
 
-const stackItems = ["Next.js 15", "TypeScript", "Prisma + PostgreSQL", "Automatizaciones e integraciones", "Chat IA", "Paneles y apps a medida"];
+const stackItems = ["Next.js 15", "TypeScript", "Prisma + PostgreSQL", "Responsive cuidado", "Formularios e integraciones", "Base preparada para crecer"];
 
 const systemStats = [
   {
-    label: "Web + operativa",
-    value: "Conectado",
-    body: "La capa pública y la interna pueden convivir en un mismo sistema sin perder claridad."
+    label: "Rendimiento",
+    value: "Serio",
+    body: "La base está planteada para cargar bien, mantenerse limpia y transmitir más confianza."
   },
   {
-    label: "Datos",
-    value: "Propios",
-    body: "La información importante puede vivir en una base pensada para tu forma real de trabajar."
+    label: "Edición",
+    value: "Ordenada",
+    body: "Contenido, catálogo y formularios se apoyan en una estructura que no obliga a improvisar."
   },
   {
-    label: "Escalado",
-    value: "Modular",
-    body: "Puedes empezar por una web y añadir más capas sin rehacer el proyecto desde cero."
+    label: "Evolución",
+    value: "Limpia",
+    body: "Puedes empezar por una web sólida y añadir mejoras reales sin rehacer el proyecto desde cero."
   }
 ];
 
@@ -64,10 +65,10 @@ export function TechnicalCredibility() {
                 className="max-w-[11ch] text-safe font-display text-[clamp(3rem,6vw,5rem)] leading-[0.9] tracking-[-0.055em] text-white"
                 delay={0.04}
               >
-                Web, automatización, datos y apps conectadas sobre una base técnica seria.
+                Base técnica seria para que la web se vea bien, funcione bien y no se quede corta al crecer.
               </RevealText>
               <Reveal className="max-w-2xl text-base leading-8 text-white/72 sm:text-lg" delay={0.08} preset="text">
-                Velnori-Web no se queda en una interfaz bonita. Diseñamos y desarrollamos la parte visible y la lógica que ayuda a captar, atender y operar mejor.
+                Velnori-Web no se queda en una interfaz bonita. Diseñamos y desarrollamos una base clara, rápida y mantenible, con integraciones solo cuando realmente mejoran el proyecto.
               </Reveal>
 
               <RevealStagger className="grid gap-4" delay={0.1}>
@@ -92,18 +93,6 @@ export function TechnicalCredibility() {
                 })}
               </RevealStagger>
 
-              <RevealCta className="flex flex-wrap gap-3" delay={0.14}>
-                <Button href="/quote" variant="inverted">
-                  Pedir solución personalizada
-                </Button>
-                <Button
-                  className="border border-white/14 bg-white/8 text-white hover:-translate-y-0.5 hover:bg-white/14 hover:text-white"
-                  href="/services"
-                  variant="ghost"
-                >
-                  Ver servicios
-                </Button>
-              </RevealCta>
             </div>
 
             <div className="grid gap-5 xl:grid-cols-12 xl:grid-rows-[minmax(15rem,auto)_minmax(13rem,auto)_minmax(12rem,auto)] 2xl:gap-6">
@@ -122,18 +111,18 @@ export function TechnicalCredibility() {
                   <div className="rounded-[24px] border border-white/10 bg-black/18 p-5">
                     <p className="text-[11px] uppercase tracking-[0.24em] text-white/42">Lo importante</p>
                     <p className="mt-3 max-w-[15ch] text-safe font-display text-[clamp(2rem,3vw,3rem)] leading-[0.94] tracking-[-0.05em] text-white">
-                      La capa visual y la operativa se diseñan juntas para que el negocio no se rompa por detrás.
+                      La parte visual y la base técnica se diseñan juntas para evitar una web bonita pero frágil.
                     </p>
                     <p className="mt-4 max-w-[34rem] text-sm leading-7 text-white/74">
-                      No solo diseñamos la interfaz. Dejamos una base preparada para captar, automatizar, ordenar datos y sostener nuevos módulos sin rehacer el proyecto.
+                      No solo diseñamos la interfaz. Dejamos una base preparada para captar, mantenerse bien y añadir mejoras sin inflar el proyecto desde el principio.
                     </p>
                   </div>
 
                   <div className="grid gap-3 sm:grid-cols-3">
                     {[
                       { label: "Frontend", body: "Responsive, claro y bien resuelto." },
-                      { label: "Automatización", body: "Flujos, avisos y tareas repetitivas conectadas." },
-                      { label: "Datos", body: "Base propia, paneles y estructura editable." }
+                      { label: "Contenido", body: "Jerarquía, mensajes y CTA pensados para vender mejor." },
+                      { label: "Integraciones", body: "Formularios, agenda o conexiones útiles cuando hacen falta." }
                     ].map((item) => (
                       <div className="rounded-[20px] border border-white/10 bg-white/6 px-4 py-4 text-sm leading-6 text-white/72" key={item.label}>
                         <p className="text-[11px] uppercase tracking-[0.24em] text-white/42">{item.label}</p>
@@ -150,10 +139,10 @@ export function TechnicalCredibility() {
                   <Gauge className="h-5 w-5 text-[#7bc9df]/80" />
                 </div>
                 <p className="mt-4 max-w-[14ch] text-safe font-display text-[clamp(2rem,2.8vw,3rem)] leading-[0.95] tracking-[-0.04em] text-white">
-                  Tecnología actual para webs, integraciones y sistemas que tienen que durar.
+                  Tecnología actual para webs e integraciones que tienen que durar.
                 </p>
                 <p className="mt-4 max-w-[34rem] text-sm leading-7 text-white/72">
-                  La base técnica no está separada del diseño. Todo se plantea para que la web, las automatizaciones y los datos se mantengan con facilidad y tengan lógica comercial desde el primer bloque.
+                  La base técnica no está separada del diseño. Todo se plantea para que la web se mantenga con facilidad y tenga lógica comercial desde el primer bloque.
                 </p>
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
                   {stackItems.map((item) => (
@@ -165,15 +154,15 @@ export function TechnicalCredibility() {
                 <div className="mt-6 grid gap-3 xl:grid-cols-3">
                   <div className="rounded-[20px] border border-white/10 bg-black/16 px-4 py-4">
                     <p className="text-[11px] uppercase tracking-[0.24em] text-white/42">Captación</p>
-                    <p className="mt-3 text-sm leading-7 text-white/74">Web, formularios, agenda o chat conectados para mover oportunidades con claridad.</p>
+                    <p className="mt-3 text-sm leading-7 text-white/74">Web, formularios y CTA conectados para mover oportunidades con claridad.</p>
                   </div>
                   <div className="rounded-[20px] border border-white/10 bg-black/16 px-4 py-4">
-                    <p className="text-[11px] uppercase tracking-[0.24em] text-white/42">Operativa</p>
-                    <p className="mt-3 text-sm leading-7 text-white/74">Facturación, estados, avisos o procesos internos mejor resueltos y menos manuales.</p>
+                    <p className="text-[11px] uppercase tracking-[0.24em] text-white/42">Mantenimiento</p>
+                    <p className="mt-3 text-sm leading-7 text-white/74">Estructura y contenido preparados para editar sin convertir cada cambio en una complicación.</p>
                   </div>
                   <div className="rounded-[20px] border border-white/10 bg-black/16 px-4 py-4">
                     <p className="text-[11px] uppercase tracking-[0.24em] text-white/42">Evolución</p>
-                    <p className="mt-3 text-sm leading-7 text-white/74">Preparada para añadir nuevas capas, paneles o apps sin romper la base inicial.</p>
+                    <p className="mt-3 text-sm leading-7 text-white/74">Preparada para añadir mejoras reales sin romper la base inicial.</p>
                   </div>
                 </div>
               </Reveal>
@@ -182,13 +171,13 @@ export function TechnicalCredibility() {
                 <div className="h-full rounded-[30px] border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.04))] p-5 backdrop-blur-xl sm:p-6">
                   <p className="text-[11px] uppercase tracking-[0.28em] text-white/44">Capacidades</p>
                   <p className="mt-4 max-w-[13ch] font-display text-[clamp(2rem,2.6vw,2.9rem)] leading-[0.95] tracking-[-0.05em] text-white">
-                    Lo técnico también tiene que ayudar a vender, atender y gestionar mejor.
+                    Lo técnico también tiene que ayudar a vender mejor y sostener el proyecto con orden.
                   </p>
                   <div className="mt-6 grid gap-3">
                     {[
-                      "Chats o formularios conectados con el flujo comercial real.",
-                      "Automatizaciones y estados para tareas repetitivas del equipo.",
-                      "Apps internas, paneles o módulos simples cuando la operación lo necesita."
+                      "Formularios y captación conectados con el flujo comercial real.",
+                      "Responsive bien resuelto en móvil, tablet y desktop.",
+                      "Integraciones o módulos extra solo cuando la operación lo necesita."
                     ].map((item) => (
                       <div className="rounded-[18px] border border-white/10 bg-white/6 px-4 py-4 text-sm leading-7 text-white/74" key={item}>
                         {item}
@@ -197,14 +186,7 @@ export function TechnicalCredibility() {
                   </div>
                   <RevealCta className="mt-6 flex flex-wrap gap-3" delay={0.18}>
                     <Button href="/quote" variant="inverted">
-                      Pedir solución personalizada
-                    </Button>
-                    <Button
-                      className="border border-white/14 bg-white/8 text-white hover:-translate-y-0.5 hover:bg-white/14 hover:text-white"
-                      href="/services"
-                      variant="ghost"
-                    >
-                      Ver servicios
+                      {ctaLabels.quote}
                     </Button>
                   </RevealCta>
                 </div>

@@ -15,6 +15,11 @@ const serviceMetaBySlug: Record<string, ServiceMeta> = {
     supportLabel: "Conversión enfocada",
     objectiveLabel: "Captar contactos o reservas"
   },
+  "agentic-ai-waitlist": {
+    typeLabel: "Landing Agentic AI",
+    supportLabel: "Product reveal + waitlist",
+    objectiveLabel: "Captar early access"
+  },
   "portfolio-visual": {
     typeLabel: "Portfolio visual",
     supportLabel: "Narrativa + imagen",
@@ -24,6 +29,11 @@ const serviceMetaBySlug: Record<string, ServiceMeta> = {
     typeLabel: "E-commerce visual",
     supportLabel: "Catálogo + venta",
     objectiveLabel: "Vender con imagen sólida"
+  },
+  "maison-ava-editorial-demo": {
+    typeLabel: "Luxury fashion e-commerce",
+    supportLabel: "Campaña + catálogo premium",
+    objectiveLabel: "Vender con atmósfera de boutique"
   },
   "web-para-eventos": {
     typeLabel: "Web para eventos",
@@ -35,12 +45,12 @@ const serviceMetaBySlug: Record<string, ServiceMeta> = {
     supportLabel: "Carta + reservas",
     objectiveLabel: "Transmitir experiencia y convertir"
   },
-  "web-para-interiorismo": {
+  "web-interiorismo-arquitectura": {
     typeLabel: "Web para interiorismo",
     supportLabel: "Portfolio + proceso",
     objectiveLabel: "Elevar percepción de marca"
   },
-  "web-para-marca-personal": {
+  "web-marca-personal": {
     typeLabel: "Web para marca personal",
     supportLabel: "Autoridad + captación",
     objectiveLabel: "Posicionarte y generar demanda"

@@ -1,4 +1,12 @@
 import { Button } from "@/components/ui/button";
+import { buildNoIndexMetadata } from "@/lib/marketing/metadata";
+
+export const metadata = buildNoIndexMetadata({
+  title: "Página no encontrada",
+  description: "La URL solicitada no está disponible en la web pública actual de Velnori-Web.",
+  path: "/404",
+  canonicalPath: false
+});
 
 export default function NotFound() {
   return (

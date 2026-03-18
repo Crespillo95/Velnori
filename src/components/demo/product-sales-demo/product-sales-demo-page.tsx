@@ -18,10 +18,15 @@ import {
   Zap
 } from "lucide-react";
 
+import { CatalogDemoBridge } from "@/components/demo/catalog-demo-bridge";
 import { Magnetic } from "@/components/motion/magnetic";
 import { Reveal, RevealCta, RevealText, premiumEase } from "@/components/motion/reveal";
 import { AnimatedGrid } from "@/components/motion/stagger";
 import { productSalesDemo, type ProductSalesDemoDefinition } from "@/lib/demo/product-sales-demo";
+import {
+  getSimilarRequestHrefFromQuoteHref,
+  shouldUseDocumentNavigationHref
+} from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
 
 type ProductSalesDemoPageProps = {
@@ -83,16 +88,22 @@ function ProductDemoLinkButton({
         }
       : undefined;
 
+  const classes = cn(
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold uppercase tracking-[0.08em] transition duration-300",
+    variantClassName,
+    className
+  );
+
+  if (shouldUseDocumentNavigationHref(href)) {
+    return (
+      <a className={classes} href={href} style={primaryStyle}>
+        {children}
+      </a>
+    );
+  }
+
   return (
-    <Link
-      className={cn(
-        "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-semibold uppercase tracking-[0.08em] transition duration-300",
-        variantClassName,
-        className
-      )}
-      href={href}
-      style={primaryStyle}
-    >
+    <Link className={classes} href={href} style={primaryStyle}>
       {children}
     </Link>
   );
@@ -417,8 +428,12 @@ export function ProductSalesDemoPage({ demo = productSalesDemo }: ProductSalesDe
           </nav>
 
           <div className="flex items-center gap-2">
-            <ProductDemoLinkButton className="hidden md:inline-flex" href={demo.quoteHref} variant="secondary">
-              Solicitar demo
+            <ProductDemoLinkButton
+              className="hidden md:inline-flex"
+              href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}
+              variant="secondary"
+            >
+              Pedir algo similar
             </ProductDemoLinkButton>
             <ProductDemoLinkButton href="#purchase">Comprar ahora</ProductDemoLinkButton>
           </div>
@@ -474,9 +489,9 @@ export function ProductSalesDemoPage({ demo = productSalesDemo }: ProductSalesDe
                   Explore product
                 </ProductDemoLinkButton>
               </Magnetic>
-              <ProductDemoLinkButton href="#benefits" variant="ghost">
-                View benefits
-              </ProductDemoLinkButton>
+                <ProductDemoLinkButton href="#benefits" variant="ghost">
+                  Ver beneficios
+                </ProductDemoLinkButton>
             </RevealCta>
 
             <Reveal className="mt-10 grid gap-3 sm:grid-cols-3" delay={0.24}>
@@ -857,7 +872,7 @@ export function ProductSalesDemoPage({ demo = productSalesDemo }: ProductSalesDe
             <Reveal className={cn(panelClassName, "p-6 sm:p-8")} preset="card">
               <div className="grid gap-6 lg:grid-cols-[1fr_auto] lg:items-end">
                 <div>
-                  <div className={pillClassName}>Theme / config presets</div>
+                  <div className={pillClassName}>Direcciones de marca</div>
                   <h2 className="mt-6 max-w-[12ch] text-safe font-display text-[clamp(2.6rem,5vw,4.2rem)] leading-[0.9] tracking-[-0.055em] text-[var(--product-ink)]">
                     Un mismo sistema visual para varias categorias de producto.
                   </h2>
@@ -981,11 +996,11 @@ export function ProductSalesDemoPage({ demo = productSalesDemo }: ProductSalesDe
 
                 <div className="mt-6 grid gap-3 sm:grid-cols-2">
                   <div className="rounded-[22px] border border-white/10 bg-white/6 p-4">
-                    <p className="text-[10px] uppercase tracking-[0.28em] text-white/44">Demo title</p>
+                    <p className="text-[10px] uppercase tracking-[0.28em] text-white/44">Referencia</p>
                     <p className="mt-3 text-sm leading-7 text-white/74">{demo.demoMeta.title}</p>
                   </div>
                   <div className="rounded-[22px] border border-white/10 bg-white/6 p-4">
-                    <p className="text-[10px] uppercase tracking-[0.28em] text-white/44">Ready next</p>
+                    <p className="text-[10px] uppercase tracking-[0.28em] text-white/44">Siguiente paso</p>
                     <p className="mt-3 text-sm leading-7 text-white/74">Cart, checkout, inventario, bundles y suscripcion.</p>
                   </div>
                 </div>
@@ -1024,6 +1039,7 @@ export function ProductSalesDemoPage({ demo = productSalesDemo }: ProductSalesDe
           </ProductDemoLinkButton>
         </div>
       </RevealCta>
+      <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
   );
 }

@@ -5,9 +5,12 @@ import { ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
 
 import { premiumEase, premiumViewport } from "@/components/motion/reveal";
+import { Button } from "@/components/ui/button";
+import { buildCanonicalDemoPath } from "@/lib/seo/demo-routes";
 import { cn } from "@/lib/utils";
 
 type CatalogModelCardProps = {
+  sectorSlug: string;
   model: {
     slug: string;
     name: string;
@@ -20,14 +23,25 @@ type CatalogModelCardProps = {
   className?: string;
 };
 
-export function CatalogModelCard({ model, className }: CatalogModelCardProps) {
-  const demoHref = model.demoPage?.slug ? `/demo/${model.demoPage.slug}` : "#";
+export function CatalogModelCard({ sectorSlug, model, className }: CatalogModelCardProps) {
+  const hasDemo = Boolean(model.demoPage?.slug);
+  const sectorLabel = sectorSlug.replace(/-/g, " ");
+  const primaryHref = hasDemo
+    ? buildCanonicalDemoPath(model.demoPage?.slug ?? "", {
+        categorySlug: sectorSlug
+      })
+    : `/quote?${new URLSearchParams({
+        modelDescription: `Referencia de catálogo: ${model.name}. ${model.subtitle}`
+      }).toString()}`;
+  const primaryLabel = hasDemo ? "Explorar demo" : "Pedir propuesta";
+  const primaryAriaLabel = hasDemo
+    ? `Explorar demo para ${sectorLabel}: ${model.name}`
+    : `Pedir propuesta para ${model.name}`;
   const primaryFeatures = model.features.slice(0, 4);
 
   return (
-    <motion.a
-      className={cn("group premium-panel hover-lift relative block overflow-hidden p-0 xl:col-span-6", className)}
-      href={demoHref}
+    <motion.article
+      className={cn("group premium-panel hover-lift relative overflow-hidden p-0 xl:col-span-6", className)}
       initial={{ opacity: 0, y: 18, scale: 0.986, filter: "blur(8px)" }}
       transition={{ duration: 0.68, ease: premiumEase }}
       viewport={premiumViewport}
@@ -64,25 +78,28 @@ export function CatalogModelCard({ model, className }: CatalogModelCardProps) {
                 </p>
               </div>
 
-              <div
-                className={cn(
-                  "inline-flex min-h-[3.35rem] items-center justify-center gap-3.5 rounded-full border border-white/16 bg-white/8 px-6 py-3.5 text-sm font-medium text-[#fff8ef] whitespace-nowrap shadow-[0_10px_28px_rgba(0,0,0,0.14)] transition duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
-                )}
+              <Button
+                aria-label={primaryAriaLabel}
+                className="min-h-[3.35rem] gap-3.5 whitespace-nowrap px-6 py-3.5"
+                href={primaryHref}
+                variant="secondary"
               >
-                <span className="translate-y-[0.01em]">Ver demo</span>
+                <span className="translate-y-[0.01em]">{primaryLabel}</span>
                 <span className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-white/12 bg-white/10 transition duration-300 group-hover:bg-white/14">
                   <ArrowUpRight className="h-3.5 w-3.5" />
                 </span>
-              </div>
+              </Button>
             </div>
 
             <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-4">
               <div className="space-y-1">
                 <div className="text-[11px] uppercase tracking-[0.24em] text-[#f3ece2]/74 [text-shadow:0_8px_18px_rgba(0,0,0,0.14)]">
-                  Modelo / demo aislada
+                  {hasDemo ? "Modelo / demo aislada" : "Modelo / siguiente paso"}
                 </div>
                 <div className="text-xs leading-6 text-[#efe7dc]/64 [text-shadow:0_8px_18px_rgba(0,0,0,0.14)]">
-                  Listo para explorar sin navbar ni distracciones.
+                  {hasDemo
+                    ? "Abre esta referencia sectorial y, si el enfoque encaja, pasa despues a propuesta o llamada."
+                    : "Si no hay demo publica, usa este modelo como referencia para pedir propuesta sin caer en un punto muerto."}
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">
@@ -99,6 +116,6 @@ export function CatalogModelCard({ model, className }: CatalogModelCardProps) {
           </div>
         </div>
       </div>
-    </motion.a>
+    </motion.article>
   );
 }

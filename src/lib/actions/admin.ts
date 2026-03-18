@@ -3,11 +3,19 @@
 import bcrypt from "bcryptjs";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { RoleKey } from "@prisma/client";
+import { UserRole } from "@prisma/client";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
+import { ZodError } from "zod";
 
 import { requireAdminSession } from "@/lib/auth";
+import {
+  adminUserSchema,
+  buildAdminUserFieldErrors,
+  type AdminUserActionState
+} from "@/lib/admin/user-management";
 import { isDatabaseReady } from "@/lib/database";
 import { prisma } from "@/lib/prisma";
+import { buildCanonicalDemoPath } from "@/lib/seo/demo-routes";
 
 function listFromMultiline(value: FormDataEntryValue | null) {
   return String(value ?? "")
@@ -25,16 +33,168 @@ async function audit(description: string, action: string, entityType: string, en
 
   await prisma.auditLog.create({
     data: {
-      actorId: session.userId,
       action,
       entityType,
       entityId,
-      description
+      description,
+      metadata: {
+        actorEmail: session.user.email ?? null,
+        actorName: session.user.name ?? session.user.email ?? "Administrador",
+        actorUserId: session.user.id
+      }
     }
   });
 }
 
+function buildManagedUserValues(formData: FormData) {
+  return {
+    userId: String(formData.get("userId") ?? ""),
+    name: String(formData.get("name") ?? ""),
+    email: String(formData.get("email") ?? ""),
+    username: String(formData.get("username") ?? ""),
+    role: String(formData.get("role") ?? ""),
+    companyName: String(formData.get("companyName") ?? ""),
+    phone: String(formData.get("phone") ?? ""),
+    taxId: String(formData.get("taxId") ?? "")
+  };
+}
+
+function buildManagedUserFailure(
+  message: string,
+  values?: Record<string, string>,
+  fieldErrors?: Record<string, string[]>
+): AdminUserActionState {
+  return {
+    status: "error",
+    message,
+    values,
+    fieldErrors
+  };
+}
+
+function buildUsersRedirectUrl(
+  pathname: string,
+  status: "success" | "error",
+  message: string,
+  q?: string
+) {
+  const params = new URLSearchParams();
+  params.set("status", status);
+  params.set("message", message);
+
+  if (q?.trim()) {
+    params.set("q", q.trim());
+  }
+
+  return `${pathname}?${params.toString()}`;
+}
+
+async function countAdmins() {
+  return prisma.user.count({
+    where: {
+      role: UserRole.ADMIN
+    }
+  });
+}
+
+async function ensureManagedUserMutationAllowed({
+  sessionUserId,
+  targetUserId,
+  nextRole,
+  deleting
+}: {
+  sessionUserId: string;
+  targetUserId: string;
+  nextRole?: UserRole;
+  deleting?: boolean;
+}) {
+  const targetUser = await prisma.user.findUnique({
+    where: { id: targetUserId },
+    select: {
+      id: true,
+      role: true,
+      name: true,
+      email: true
+    }
+  });
+
+  if (!targetUser) {
+    return {
+      error: "El usuario indicado ya no existe."
+    };
+  }
+
+  const adminCount = await countAdmins();
+
+  if (deleting && targetUser.id === sessionUserId) {
+    return {
+      error: "No puedes eliminar tu propia cuenta desde el panel."
+    };
+  }
+
+  if (!deleting && targetUser.id === sessionUserId && nextRole && nextRole !== UserRole.ADMIN) {
+    return {
+      error: "No puedes quitarte a ti mismo el rol ADMIN desde el panel."
+    };
+  }
+
+  if (targetUser.role === UserRole.ADMIN && adminCount <= 1) {
+    if (deleting) {
+      return {
+        error: "No puedes eliminar el ultimo administrador activo."
+      };
+    }
+
+    if (nextRole && nextRole !== UserRole.ADMIN) {
+      return {
+        error: "Debe existir al menos un usuario con rol ADMIN."
+      };
+    }
+  }
+
+  return {
+    targetUser
+  };
+}
+
+async function validateUniqueManagedUserFields({
+  userId,
+  email,
+  username
+}: {
+  userId?: string;
+  email: string;
+  username: string | null;
+}) {
+  const [emailOwner, usernameOwner] = await Promise.all([
+    prisma.user.findUnique({
+      where: { email },
+      select: { id: true }
+    }),
+    username
+      ? prisma.user.findUnique({
+          where: { username },
+          select: { id: true }
+        })
+      : Promise.resolve(null)
+  ]);
+
+  const fieldErrors: Record<string, string[]> = {};
+
+  if (emailOwner && emailOwner.id !== userId) {
+    fieldErrors.email = ["Ya existe un usuario con ese email."];
+  }
+
+  if (usernameOwner && usernameOwner.id !== userId) {
+    fieldErrors.username = ["Ese nombre de usuario ya esta en uso."];
+  }
+
+  return fieldErrors;
+}
+
 export async function saveCategoryAction(formData: FormData) {
+  await requireAdminSession();
+
   if (!(await isDatabaseReady())) {
     redirect("/admin/categories");
   }
@@ -54,6 +214,8 @@ export async function saveCategoryAction(formData: FormData) {
 }
 
 export async function saveServiceAction(formData: FormData) {
+  await requireAdminSession();
+
   if (!(await isDatabaseReady())) {
     redirect("/admin/services");
   }
@@ -83,61 +245,9 @@ export async function saveServiceAction(formData: FormData) {
   redirect("/admin/services");
 }
 
-export async function savePortfolioAction(formData: FormData) {
-  if (!(await isDatabaseReady())) {
-    redirect("/admin/portfolio");
-  }
-
-  const project = await prisma.portfolioProject.create({
-    data: {
-      title: String(formData.get("title")),
-      slug: String(formData.get("slug")),
-      clientName: String(formData.get("clientName")),
-      category: String(formData.get("category")),
-      excerpt: String(formData.get("excerpt")),
-      story: String(formData.get("story")),
-      challenge: String(formData.get("challenge")),
-      solution: String(formData.get("solution")),
-      results: listFromMultiline(formData.get("results")),
-      tags: listFromMultiline(formData.get("tags")),
-      coverImage: String(formData.get("coverImage")),
-      gallery: listFromMultiline(formData.get("gallery")),
-      year: Number(formData.get("year"))
-    }
-  });
-
-  await audit(`Proyecto creado: ${project.title}`, "project.create", "portfolioProject", project.id);
-  revalidatePath("/admin/portfolio");
-  revalidatePath("/portfolio");
-  redirect("/admin/portfolio");
-}
-
-export async function saveTestimonialAction(formData: FormData) {
-  if (!(await isDatabaseReady())) {
-    redirect("/admin/testimonials");
-  }
-
-  const testimonial = await prisma.testimonial.create({
-    data: {
-      authorName: String(formData.get("authorName")),
-      role: String(formData.get("role")),
-      company: String(formData.get("company")),
-      quote: String(formData.get("quote")),
-      isFeatured: formData.get("isFeatured") === "on"
-    }
-  });
-
-  await audit(
-    `Testimonio creado: ${testimonial.authorName}`,
-    "testimonial.create",
-    "testimonial",
-    testimonial.id
-  );
-  revalidatePath("/admin/testimonials");
-  redirect("/admin/testimonials");
-}
-
 export async function saveFaqAction(formData: FormData) {
+  await requireAdminSession();
+
   if (!(await isDatabaseReady())) {
     redirect("/admin/faqs");
   }
@@ -158,6 +268,8 @@ export async function saveFaqAction(formData: FormData) {
 }
 
 export async function updateMeetingStatusAction(formData: FormData) {
+  await requireAdminSession();
+
   if (!(await isDatabaseReady())) {
     redirect("/admin/meetings");
   }
@@ -180,6 +292,8 @@ export async function updateMeetingStatusAction(formData: FormData) {
 }
 
 export async function saveAvailabilityRuleAction(formData: FormData) {
+  await requireAdminSession();
+
   if (!(await isDatabaseReady())) {
     redirect("/admin/meetings");
   }
@@ -207,6 +321,8 @@ export async function saveAvailabilityRuleAction(formData: FormData) {
 }
 
 export async function saveSettingAction(formData: FormData) {
+  await requireAdminSession();
+
   if (!(await isDatabaseReady())) {
     redirect("/admin/settings");
   }
@@ -241,6 +357,8 @@ export async function saveSettingAction(formData: FormData) {
 }
 
 export async function saveSeoEntryAction(formData: FormData) {
+  await requireAdminSession();
+
   if (!(await isDatabaseReady())) {
     redirect("/admin/seo");
   }
@@ -257,9 +375,7 @@ export async function saveSeoEntryAction(formData: FormData) {
   const where =
     targetType === "page"
       ? { pageId: targetId }
-      : targetType === "service"
-        ? { serviceId: targetId }
-        : { portfolioProjectId: targetId };
+      : { serviceId: targetId };
 
   const seo = await prisma.sEOEntry.upsert({
     where,
@@ -267,8 +383,7 @@ export async function saveSeoEntryAction(formData: FormData) {
     create: {
       ...data,
       ...(targetType === "page" ? { pageId: targetId } : {}),
-      ...(targetType === "service" ? { serviceId: targetId } : {}),
-      ...(targetType === "project" ? { portfolioProjectId: targetId } : {})
+      ...(targetType === "service" ? { serviceId: targetId } : {})
     }
   });
 
@@ -278,32 +393,207 @@ export async function saveSeoEntryAction(formData: FormData) {
 }
 
 export async function saveAdminUserAction(formData: FormData) {
+  await requireAdminSession();
+
   if (!(await isDatabaseReady())) {
     redirect("/admin/admins");
   }
 
-  const roleKey = String(formData.get("roleKey")) as RoleKey;
-  const role = await prisma.role.findUnique({ where: { key: roleKey } });
-
-  if (!role) {
-    redirect("/admin/admins");
-  }
-
-  const admin = await prisma.adminUser.create({
-    data: {
-      name: String(formData.get("name")),
-      email: String(formData.get("email")),
-      passwordHash: await bcrypt.hash(String(formData.get("password")), 10),
-      roleId: role.id
+  const email = String(formData.get("email")).trim().toLowerCase();
+  const passwordHash = await bcrypt.hash(String(formData.get("password")), 12);
+  const admin = await prisma.user.upsert({
+    where: { email },
+    update: {
+      name: String(formData.get("name")).trim(),
+      passwordHash,
+      passwordUpdatedAt: new Date(),
+      role: UserRole.ADMIN
+    },
+    create: {
+      name: String(formData.get("name")).trim(),
+      email,
+      passwordHash,
+      passwordUpdatedAt: new Date(),
+      role: UserRole.ADMIN
     }
   });
 
-  await audit(`Nuevo admin creado: ${admin.email}`, "admin.create", "adminUser", admin.id);
+  await audit(`Nuevo admin creado o actualizado: ${admin.email}`, "admin.save", "user", admin.id);
   revalidatePath("/admin/admins");
   redirect("/admin/admins");
 }
 
+export async function saveManagedUserAction(
+  _prevState: AdminUserActionState,
+  formData: FormData
+): Promise<AdminUserActionState> {
+  const session = await requireAdminSession();
+  const values = buildManagedUserValues(formData);
+
+  if (!(await isDatabaseReady())) {
+    return buildManagedUserFailure(
+      "La base de datos no esta disponible en este momento.",
+      values
+    );
+  }
+
+  try {
+    const parsed = adminUserSchema.parse({
+      userId: formData.get("userId") || undefined,
+      name: formData.get("name"),
+      email: formData.get("email"),
+      username: formData.get("username"),
+      role: formData.get("role"),
+      companyName: formData.get("companyName"),
+      phone: formData.get("phone"),
+      taxId: formData.get("taxId"),
+      password: formData.get("password"),
+      confirmPassword: formData.get("confirmPassword")
+    });
+
+    const uniquenessErrors = await validateUniqueManagedUserFields({
+      userId: parsed.userId,
+      email: parsed.email,
+      username: parsed.username
+    });
+
+    if (Object.keys(uniquenessErrors).length > 0) {
+      return buildManagedUserFailure(
+        "Revisa los datos del usuario.",
+        values,
+        uniquenessErrors
+      );
+    }
+
+    if (parsed.userId) {
+      const permission = await ensureManagedUserMutationAllowed({
+        sessionUserId: session.user.id,
+        targetUserId: parsed.userId,
+        nextRole: parsed.role
+      });
+
+      if (permission.error) {
+        return buildManagedUserFailure(permission.error, values);
+      }
+    }
+
+    const passwordHash = parsed.password ? await bcrypt.hash(parsed.password, 12) : undefined;
+
+    const user = parsed.userId
+      ? await prisma.user.update({
+          where: { id: parsed.userId },
+          data: {
+            name: parsed.name,
+            email: parsed.email,
+            username: parsed.username,
+            role: parsed.role,
+            companyName: parsed.companyName,
+            phone: parsed.phone,
+            taxId: parsed.taxId,
+            ...(passwordHash
+              ? {
+                  passwordHash,
+                  passwordUpdatedAt: new Date()
+                }
+              : {})
+          }
+        })
+      : await prisma.user.create({
+          data: {
+            name: parsed.name,
+            email: parsed.email,
+            username: parsed.username,
+            role: parsed.role,
+            companyName: parsed.companyName,
+            phone: parsed.phone,
+            taxId: parsed.taxId,
+            passwordHash: passwordHash!,
+            passwordUpdatedAt: new Date()
+          }
+        });
+
+    await audit(
+      parsed.userId
+        ? `Usuario actualizado: ${user.email}`
+        : `Usuario creado: ${user.email}`,
+      parsed.userId ? "user.update" : "user.create",
+      "user",
+      user.id
+    );
+
+    revalidatePath("/admin");
+    revalidatePath("/admin/users");
+    revalidatePath(`/admin/users/${user.id}`);
+    revalidatePath("/admin/clients");
+
+    redirect(
+      buildUsersRedirectUrl(
+        parsed.userId ? `/admin/users/${user.id}` : "/admin/users",
+        "success",
+        parsed.userId ? "Usuario actualizado correctamente." : "Usuario creado correctamente."
+      )
+    );
+  } catch (error) {
+    if (isRedirectError(error)) {
+      throw error;
+    }
+
+    if (error instanceof ZodError) {
+      return buildManagedUserFailure(
+        "Revisa los datos del usuario.",
+        values,
+        buildAdminUserFieldErrors(error)
+      );
+    }
+
+    return buildManagedUserFailure("No se pudo guardar el usuario.", values);
+  }
+}
+
+export async function deleteManagedUserAction(formData: FormData) {
+  const session = await requireAdminSession();
+  const userId = String(formData.get("userId") ?? "");
+  const q = String(formData.get("q") ?? "");
+  const redirectTo = String(formData.get("redirectTo") ?? "/admin/users");
+
+  if (!(await isDatabaseReady())) {
+    redirect(buildUsersRedirectUrl(redirectTo, "error", "La base de datos no esta disponible.", q));
+  }
+
+  if (!userId) {
+    redirect(buildUsersRedirectUrl(redirectTo, "error", "Falta el usuario a eliminar.", q));
+  }
+
+  const permission = await ensureManagedUserMutationAllowed({
+    sessionUserId: session.user.id,
+    targetUserId: userId,
+    deleting: true
+  });
+
+  if (permission.error) {
+    redirect(buildUsersRedirectUrl(redirectTo, "error", permission.error, q));
+  }
+
+  const deletedUser = await prisma.user.delete({
+    where: { id: userId },
+    select: {
+      id: true,
+      email: true
+    }
+  });
+
+  await audit(`Usuario eliminado: ${deletedUser.email}`, "user.delete", "user", deletedUser.id);
+
+  revalidatePath("/admin");
+  revalidatePath("/admin/users");
+  revalidatePath("/admin/clients");
+
+  redirect(buildUsersRedirectUrl("/admin/users", "success", "Usuario eliminado correctamente.", q));
+}
+
 export async function saveCatalogCategoryAction(formData: FormData) {
+  await requireAdminSession();
+
   if (!(await isDatabaseReady())) {
     redirect("/admin/catalogo");
   }
@@ -331,6 +621,8 @@ export async function saveCatalogCategoryAction(formData: FormData) {
 }
 
 export async function saveCatalogModelAction(formData: FormData) {
+  await requireAdminSession();
+
   if (!(await isDatabaseReady())) {
     redirect("/admin/catalogo");
   }
@@ -363,6 +655,8 @@ export async function saveCatalogModelAction(formData: FormData) {
 }
 
 export async function saveDemoPageAction(formData: FormData) {
+  await requireAdminSession();
+
   if (!(await isDatabaseReady())) {
     redirect("/admin/demos");
   }
@@ -407,5 +701,10 @@ export async function saveDemoPageAction(formData: FormData) {
   await audit(`Demo creada: ${demo.slug}`, "demoPage.create", "demoPage", demo.id);
   revalidatePath("/admin/demos");
   revalidatePath(`/demo/${demo.slug}`);
+  revalidatePath(
+    buildCanonicalDemoPath(demo.slug, {
+      sector: demo.sector
+    })
+  );
   redirect("/admin/demos");
 }

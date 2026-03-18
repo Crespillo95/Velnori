@@ -1,4 +1,4 @@
-import { productSalesConfig } from "@/lib/demo/product-sales-demo";
+import { buildSimilarRequestHref } from "@/lib/marketing/similar-request";
 
 type TravelDemoPalette = {
   bg: string;
@@ -153,290 +153,295 @@ export type TravelPhotoDemoDefinition = {
   };
 };
 
+const heroImage =
+  "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1600&q=80";
+
 export const travelPhotoDemo: TravelPhotoDemoDefinition = {
   kind: "travel-photo-editorial",
   slug: "atlas-memoir-demo",
   identifier: "travel-photo-demo-atlas-memoir",
-  demoTitle: "Travel And Event Photo Demo",
+  demoTitle: "Premium Event And Experience Storytelling Demo",
   demoDescription:
-    "Demo editorial premium para estudios de fotografia, experiencias y eventos con hero inmersivo, galerias, comentarios y cierre comercial pensado para catalogo.",
-  categoryId: productSalesConfig.categoryId,
-  categorySlug: productSalesConfig.categorySlug,
+    "Demo premium para estudios visuales, wedding weekends, retreats y eventos de marca con direccion editorial, prueba social integrada y cierre comercial claro.",
+  categoryId: "cat-eventos",
+  categorySlug: "eventos",
   quoteHref: "/quote?demo=atlas-memoir-demo",
-  backHref: productSalesConfig.backHref,
+  backHref: "/catalogo",
   model: {
     id: "model-atlas-memoir",
     name: "Atlas Memoir",
     slug: "atlas-memoir",
-    subtitle: "Modelo para travel photography, eventos y experiencias con galeria editorial y comentarios integrados.",
+    subtitle: "Modelo premium para eventos, retreats y marcas experienciales con relato visual, prueba integrada y captacion de proyectos.",
     description:
-      "Pensado para estudios visuales, marcas de viaje, venues y negocios experienciales que necesitan vender atmosfera, recuerdos y calidad de cobertura.",
-    visualStyle: "Cinematic travel editorial",
+      "Pensado para estudios de fotografia, wedding weekends, venues, experiencias de viaje y marcas que necesitan vender atmosfera, criterio y confianza antes de la llamada.",
+    visualStyle: "Editorial event storytelling",
     thumbnailImage:
-      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1200&q=80",
-    coverImage:
-      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=80",
-    features: ["Galerias", "Experiencias", "Resenas", "Colecciones"],
+      "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1200&q=80",
+    coverImage: heroImage,
+    features: ["Hero editorial", "Coberturas", "Prueba social", "Solicitud de proyecto"],
     ctaLabel: "Ver demo"
   },
   pageMeta: {
-    businessName: "Atlas Memoir Studio",
-    sector: "Viajes y eventos",
-    styleVariant: "Editorial cinematic",
-    tagline: "Fotos, recuerdos y comentarios convertidos en una web que se siente viva.",
+    businessName: "Atlas Memoir Atelier",
+    sector: "Eventos y experiencias",
+    styleVariant: "Editorial event storytelling",
+    tagline: "Una demo pensada para vender atmosfera, cobertura y solicitud de proyecto con una presencia mucho mas premium.",
     intro:
-      "Una demo pensada para marcas y estudios que venden atmosfera, cobertura visual, colecciones y recuerdos compartidos.",
-    heroImage:
-      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=80",
+      "Atlas Memoir convierte fotografia, agenda, prueba social y consulta en una sola pieza comercial para negocios que venden experiencias vividas.",
+    heroImage,
     primaryCta: "Solicitar una web similar",
-    secondaryCta: "Explorar colecciones"
+    secondaryCta: "Explorar coberturas"
   },
   navigation: [
-    { label: "Galeria", href: "#galeria" },
-    { label: "Experiencias", href: "#experiencias" },
-    { label: "Resenas", href: "#resenas" },
-    { label: "Cierre", href: "#cierre" }
+    { label: "Coberturas", href: "#showcase" },
+    { label: "Formatos", href: "#formats" },
+    { label: "Prueba", href: "#proof" },
+    { label: "Proceso", href: "#process" },
+    { label: "Cierre", href: "#inquiry" }
   ],
   palette: {
-    bg: "#080d12",
-    bgSoft: "#0f1720",
-    panel: "rgba(13, 20, 29, 0.84)",
-    panelSoft: "rgba(18, 27, 39, 0.66)",
-    line: "rgba(232, 223, 210, 0.14)",
-    ink: "#f7f2eb",
-    muted: "rgba(236, 228, 217, 0.72)",
+    bg: "#070d12",
+    bgSoft: "#0e1620",
+    panel: "rgba(11, 18, 26, 0.86)",
+    panelSoft: "rgba(16, 25, 35, 0.72)",
+    line: "rgba(226, 216, 202, 0.14)",
+    ink: "#f6f1ea",
+    muted: "rgba(236, 228, 218, 0.72)",
     accent: "#efb06f",
-    accentStrong: "#ff7f5a",
+    accentStrong: "#ff8660",
     accentSoft: "rgba(239, 176, 111, 0.16)",
-    sand: "#d9c3a4",
-    coral: "#ff8f6a",
-    midnight: "#21344a",
-    glow: "rgba(239, 176, 111, 0.28)",
-    ctaInk: "#110f0d"
+    sand: "#d7c1a1",
+    coral: "#ff8f6f",
+    midnight: "#203347",
+    glow: "rgba(239, 176, 111, 0.3)",
+    ctaInk: "#120d0a"
   },
   demoMeta: {
-    title: "Una demo para fotografia de viaje, eventos y relatos visuales",
+    title: "Una demo premium para negocios que venden momentos, no solo imagenes",
     description:
-      "Muestra como una web puede mezclar galeria, storytelling, comentarios y cierre comercial sin caer en un blog generico.",
-    adaptableTo: ["Fotografos de viaje", "Eventos premium", "Retreats", "Wedding weekends", "Travel brands"],
-    modules: ["Hero inmersivo", "Galeria curada", "Comentarios", "Albums", "CTA comercial"]
+      "La estructura mezcla portada editorial, formatos de cobertura, prueba social y solicitud de proyecto para que la experiencia se vea deseable y comercial a la vez.",
+    adaptableTo: ["Wedding weekends", "Brand launches", "Luxury retreats", "Venues", "Studios de fotografia"],
+    modules: ["Hero inmersivo", "Coberturas destacadas", "Formatos vendibles", "Prueba social", "Cierre de proyecto"]
   },
   hero: {
-    eyebrow: "Travel memories and live moments",
-    title: "Where journeys become visual stories worth keeping.",
-    statement: "Una composicion viva para presentar fotos, eventos y recuerdos con presencia premium.",
+    eyebrow: "Editorial event storytelling",
+    title: "La web debe vender la atmosfera antes de que llegue la primera invitacion.",
+    statement:
+      "Atlas Memoir presenta eventos, retreats y experiencias como una marca premium: imagen dominante, lectura clara y una solicitud de proyecto que no parece un formulario generico.",
     description:
-      "La demo combina imagen dominante, capas editoriales, reseñas cortas y una lectura muy rapida para vender estilo, experiencia y calidad visual desde el primer scroll.",
-    badges: ["Travel editorials", "Event highlights", "Albums and guest notes"],
+      "La demo esta construida para estudios visuales y negocios experienciales que necesitan parecer mas caros, mas curados y mas serios desde el primer scroll. No funciona como una galeria suelta: funciona como una herramienta de venta.",
+    badges: ["Wedding weekends", "Brand dinners", "Retreat journals", "Venue launches"],
     stats: [
-      { label: "Colecciones destacadas", value: "12" },
-      { label: "Historias visuales", value: "36" },
-      { label: "Momentos guardados", value: "240+" }
+      { label: "Entrega editorial inicial", value: "72h" },
+      { label: "Capas de prueba", value: "3" },
+      { label: "Ritmo de cierre", value: "1 flujo claro" }
     ],
-    primaryImage:
-      "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1600&q=80",
+    primaryImage: heroImage,
     secondaryImage:
-      "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1400&q=80",
+      "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1400&q=80",
     tertiaryImage:
-      "https://images.unsplash.com/photo-1511795409834-ef04bbd61622?auto=format&fit=crop&w=1200&q=80",
+      "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1200&q=80",
     notes: [
       {
-        label: "Guest note",
-        title: "Mallorca weekend retreat",
-        body: "\"Cada foto nos devolvio la atmosfera real del viaje, no solo el lugar.\""
+        label: "Project filter",
+        title: "La demo no busca visitas vacias. Busca solicitudes mejor filtradas.",
+        body: "Direccion visual, agenda, prueba y CTA trabajan juntas para que el cliente entienda rapido si este nivel encaja con su evento."
       },
       {
-        label: "Editorial frame",
-        title: "Lisbon rooftop opening",
-        body: "Cobertura con luz calida, retratos espontaneos y escenas pensadas para social y web."
+        label: "Guest proof",
+        title: "Los comentarios viven dentro del recorrido, no aparcados al final.",
+        body: "La prueba social se integra como parte del ambiente y refuerza el valor sin romper la composicion premium."
       },
       {
-        label: "Collection",
-        title: "City, coast and afterglow",
-        body: "Albums que alternan destino, detalle y reaccion para una navegacion mucho mas aspiracional."
+        label: "Coverage logic",
+        title: "Cada bloque vende una clase concreta de proyecto.",
+        body: "Wedding weekends, brand launches y retreats aparecen como ofertas claras, no como una coleccion desordenada de albums."
       }
     ]
   },
   gallery: {
-    heading: "Featured photo gallery",
+    heading: "Coberturas que se sienten vivas, no subidas a una carpeta.",
     body:
-      "Un bloque visual con ritmo de portada editorial: imagen dominante, apoyos atmosfericos y captions cortos para leer valor sin friccion.",
+      "La seleccion visual esta ordenada para vender tipo de proyecto, tono y nivel de experiencia. Cada imagen actua como prueba de atmosfera y de direccion visual.",
     items: [
       {
-        title: "Golden route",
-        location: "Santorini sunrise session",
+        title: "Weekend story",
+        location: "Costa Brava wedding weekend",
         image:
-          "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1600&q=80",
-        mood: "Soft light / sea line / slow reveal",
+          "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1600&q=80",
+        mood: "Warm light / private celebration / editorial pace",
         span: "lg:col-span-7"
       },
       {
-        title: "After hours",
-        location: "Brand dinner launch",
+        title: "Launch dinner",
+        location: "Madrid brand gathering",
         image:
           "https://images.unsplash.com/photo-1492684223066-81342ee5ff30?auto=format&fit=crop&w=1400&q=80",
-        mood: "Urban light / live atmosphere",
+        mood: "Night energy / premium crowd / brand presence",
         span: "lg:col-span-5"
       },
       {
-        title: "Quiet detail",
-        location: "Editorial room notes",
+        title: "Quiet frame",
+        location: "Retreat details and room notes",
         image:
           "https://images.unsplash.com/photo-1517457373958-b7bdd4587205?auto=format&fit=crop&w=1400&q=80",
-        mood: "Objects / texture / memory cues",
+        mood: "Texture / pause / memory cues",
         span: "lg:col-span-4"
       },
       {
-        title: "Movement archive",
-        location: "Festival crowd and portraits",
+        title: "Afterglow archive",
+        location: "Multi-day retreat finale",
         image:
-          "https://images.unsplash.com/photo-1493225457124-a3eb161ffa5f?auto=format&fit=crop&w=1600&q=80",
-        mood: "Live energy / cinematic blur",
+          "https://images.unsplash.com/photo-1527631746610-bca00a040d60?auto=format&fit=crop&w=1600&q=80",
+        mood: "Sunset / shared moment / soft close",
         span: "lg:col-span-8"
       }
     ]
   },
   highlights: {
-    heading: "Highlighted events and experiences",
+    heading: "Formatos que si ayudan a vender este tipo de negocio.",
     body:
-      "Cada tarjeta presenta un tipo de cobertura o experiencia: destino, atmsofera, ritmo visual y el motivo por el que este formato funciona comercialmente.",
+      "La pagina no se apoya solo en fotos bonitas. Presenta formatos concretos para que wedding planners, venues, estudios y marcas sepan exactamente que clase de presencia pueden comprar.",
     items: [
       {
-        eyebrow: "Travel journal",
-        title: "Destination stories that feel curated, not uploaded.",
+        eyebrow: "Wedding weekends",
+        title: "Cobertura premium para celebraciones de varios dias con atmosfera, itinerario y detalle editorial.",
         body:
-          "Ideal para marcas de viaje, retreats y photographers que necesitan presentar cada jornada como una pieza aspiracional.",
-        metric: "Albums by route",
+          "Ideal para studios y planners que quieren mostrar mas que una boda aislada: welcome dinner, ceremony, afterparty y toda la capa emocional del fin de semana.",
+        metric: "3-day narrative flow",
         image:
-          "https://images.unsplash.com/photo-1469474968028-56623f02e42e?auto=format&fit=crop&w=1400&q=80"
+          "https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1400&q=80"
       },
       {
-        eyebrow: "Event coverage",
-        title: "Launches, dinners and gatherings with atmosphere first.",
+        eyebrow: "Brand launches",
+        title: "Una presencia mas afilada para cenas privadas, activaciones y eventos de marca.",
         body:
-          "La navegacion combina fotos hero, highlights y comentarios breves para que el visitante entienda energia y nivel de experiencia rapido.",
-        metric: "Highlights by moment",
+          "La lectura mezcla crowd energy, detalle de producto y direccion de marca para que el proyecto se perciba mas cuidado y mas vendible.",
+        metric: "Event recap with intent",
         image:
-          "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1400&q=80"
+          "https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1400&q=80"
       },
       {
-        eyebrow: "Editorial memories",
-        title: "A place for photos, reactions and short stories to live together.",
+        eyebrow: "Retreat journals",
+        title: "Retiros y experiencias guiadas con una capa visual que sostiene deseo y conversion.",
         body:
-          "No es un blog. Es una capa editorial ligera que convierte una galeria en una demo de valor mucho mas completa.",
-        metric: "Comments and notes",
+          "Sirve para experiencias wellness, viaje de autor o grupos privados donde el tono debe sentirse curado, calmado y claramente premium.",
+        metric: "Atmosphere-led inquiry",
         image:
-          "https://images.unsplash.com/photo-1527631746610-bca00a040d60?auto=format&fit=crop&w=1400&q=80"
+          "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?auto=format&fit=crop&w=1400&q=80"
       }
     ]
   },
   collections: {
-    heading: "Destinations, albums and memory collections",
+    heading: "Sistemas de pagina para vender mas valor por proyecto.",
     body:
-      "Las cards reemplazan producto por colecciones vivas: destinos, eventos, albums y escenas listas para explorar con una lectura rapida.",
+      "Estas piezas funcionan como formatos vendibles dentro del catalogo. No son albums neutrales: cada una responde a una necesidad comercial concreta.",
     items: [
       {
-        title: "Journeys",
-        body: "Bloques para destinos, rutas y weekend escapes con fotos hero, microcopy y CTA de reserva o contacto.",
+        title: "Destination weekends",
+        body:
+          "Portada cinematica, agenda ligera, cobertura por jornadas y cierre a consulta para planners, estudios y celebraciones privadas.",
         image:
           "https://images.unsplash.com/photo-1500534314209-a25ddb2bd429?auto=format&fit=crop&w=1400&q=80",
-        metric: "City, coast, desert",
-        tags: ["Travel brands", "Retreats", "Tours"]
+        metric: "Landing + journal + inquiry",
+        tags: ["Wedding weekends", "Private events", "Planners"]
       },
       {
-        title: "Events",
-        body: "Cards para highlights de lanzamiento, bodas, cenas privadas y encuentros con narrativa visual de alto impacto.",
+        title: "Brand gatherings",
+        body:
+          "Formato pensado para recaps de marca, openings, dinners y activaciones donde la energia del evento debe convertirse en reputacion y futuras solicitudes.",
         image:
-          "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=80",
-        metric: "Opening, wedding, summit",
-        tags: ["Venues", "Studios", "Event teams"]
+          "https://images.unsplash.com/photo-1519167758481-83f550bb49b3?auto=format&fit=crop&w=1400&q=80",
+        metric: "Showcase + highlights + proof",
+        tags: ["Launches", "Openings", "Brand teams"]
       },
       {
-        title: "Guest notes",
-        body: "Resenas cortas, avatares y contexto para integrar percepcion real dentro del recorrido sin romper la composicion.",
+        title: "Retreat editions",
+        body:
+          "Una lectura mas pausada para viajes curados, wellness escapes y experiencias multisesion con espacio para notas, fotos y cierre comercial.",
         image:
-          "https://images.unsplash.com/photo-1511632765486-a01980e01a18?auto=format&fit=crop&w=1400&q=80",
-        metric: "Quotes inside the flow",
-        tags: ["Comments", "Reviews", "Social proof layout"]
+          "https://images.unsplash.com/photo-1507525428034-b723cf961d3e?auto=format&fit=crop&w=1400&q=80",
+        metric: "Editorial diary + booking CTA",
+        tags: ["Retreats", "Travel brands", "Hosts"]
       }
     ]
   },
   reviews: {
-    heading: "Comments and experience reviews",
+    heading: "Prueba social integrada dentro del recorrido.",
     body:
-      "Una seccion de ejemplo para mostrar como este tipo de web puede presentar comentarios con una capa visual integrada y mucho mas elegante.",
+      "Los testimonios ayudan a vender confianza, pero aqui se presentan con contexto visual y tono premium para no parecer una seccion de plantilla.",
     items: [
       {
-        quote: "La seleccion de imagenes nos hizo revivir el viaje entero en menos de dos minutos.",
+        quote: "La web transmitia exactamente el nivel del fin de semana: intimo, cuidado y mucho mas premium de lo que suele verse en este sector.",
         name: "Emma Lewis",
-        role: "Travel diary client",
-        context: "Lisbon city escape",
+        role: "Wedding planner",
+        context: "Costa Brava weekend",
         avatar:
           "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=300&q=80"
       },
       {
-        quote: "No parecia una simple galeria. Se sentia como entrar otra vez en la noche del evento.",
+        quote: "Por fin teniamos una forma seria de presentar los eventos de marca sin reducirlo todo a una galeria suelta.",
         name: "Daniel Ross",
-        role: "Brand event attendee",
+        role: "Brand partnerships lead",
         context: "Madrid launch dinner",
         avatar:
           "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=300&q=80"
       },
       {
-        quote: "El ritmo entre fotos, frases y detalles hace que quieras seguir bajando y ver todo el album.",
+        quote: "Nos ayudo a vender la atmosfera del retreat antes de hablar de plazas, agenda o precios.",
         name: "Sofia Hart",
-        role: "Retreat organizer",
-        context: "Mallorca wellness retreat",
+        role: "Retreat host",
+        context: "Mallorca wellness edition",
         avatar:
           "https://images.unsplash.com/photo-1438761681033-6461ffad8d80?auto=format&fit=crop&w=300&q=80"
       }
     ]
   },
   story: {
-    eyebrow: "Editorial storytelling",
-    title: "From first frame to shared memory.",
+    eyebrow: "Commercial flow",
+    title: "De la primera imagen a la solicitud cualificada.",
     body:
-      "La narrativa se reparte en tres pasos simples para que el visitante entienda propuesta, cobertura y recuerdo sin perder el caracter visual de la demo.",
+      "El recorrido esta pensado para que un visitante vea nivel, entienda el formato de proyecto y llegue al contacto con una idea mas clara del encaje.",
     steps: [
       {
-        label: "01 / Arrival",
-        title: "Set the mood with a dominant image and precise copy.",
+        label: "01 / Positioning",
+        title: "Abrir con una portada que haga parecer el negocio mas curado y mas caro.",
         body:
-          "El hero vende aspiracion, atmosfera y calidad de mirada en pocos segundos. Es la entrada que hace que el resto se sienta deseable.",
+          "La primera escena no es decorativa. Marca nivel, tipo de cliente y tono de experiencia antes de entrar en albums, detalle o prueba social.",
         image:
           "https://images.unsplash.com/photo-1505764706515-aa95265c5abc?auto=format&fit=crop&w=1200&q=80"
       },
       {
-        label: "02 / Presence",
-        title: "Mix highlights, albums and guest comments in the same journey.",
+        label: "02 / Proof",
+        title: "Mostrar formatos reales de cobertura y dejar claro para que tipo de proyecto sirve.",
         body:
-          "Las capas editoriales permiten mostrar variedad sin saturar: fotos, reseñas, eventos y colecciones conviven en una misma lectura premium.",
+          "La demo no mezcla todo sin criterio. Organiza wedding weekends, launches y retreats como ofertas visuales separadas y mas faciles de comprar.",
         image:
           "https://images.unsplash.com/photo-1500534623283-312aade485b7?auto=format&fit=crop&w=1200&q=80"
       },
       {
-        label: "03 / Conversion",
-        title: "Close with a clear business angle for bookings or project requests.",
+        label: "03 / Inquiry",
+        title: "Cerrar con una llamada a proyecto que se siente premium y no administrativa.",
         body:
-          "La demo termina explicando de forma clara para quien sirve este enfoque y como convertir interes visual en una solicitud real.",
+          "El cierre traduce deseo en accion: deja claro quien deberia pedir este enfoque y como convertir interes visual en una consulta real.",
         image:
           "https://images.unsplash.com/photo-1516589091380-5d601c7b9d5f?auto=format&fit=crop&w=1200&q=80"
       }
     ]
   },
   finalCta: {
-    heading: "A premium demo for travel brands, photographers and event businesses.",
+    heading: "Una direccion premium para estudios, planners, venues y marcas experienciales.",
     body:
-      "Este cierre funciona como pieza comercial dentro del catalogo: enseña estilo, estructura, motion y una direccion clara para negocios que venden experiencias visuales.",
-    chips: ["Travel brands", "Photographers", "Venues", "Retreats", "Experience-led companies"],
+      "Atlas Memoir ya no funciona como una galeria bonita. Funciona como una web que vende atmosfera, prueba, formato de proyecto y siguiente paso con mucha mas claridad comercial.",
+    chips: ["Studios visuales", "Wedding weekends", "Retreat brands", "Venues", "Brand events"],
     note:
-      "Puede adaptarse como web de estudio, landing de evento, portfolio con comentarios o showroom para una marca de experiencias."
+      "Puede adaptarse como web de estudio, showcase de venue, recap de marca o landing editorial para experiencias de varios dias."
   },
   footer: {
-    tagline: "Editorial travel and event showcase demo for Velnori catalog.",
+    tagline: "Premium event and experience storytelling demo for Velnori catalog.",
     links: [
-      { label: "Back to category", href: productSalesConfig.backHref },
-      { label: "Request this direction", href: "/quote?demo=atlas-memoir-demo" }
+      { label: "Volver al sector", href: "/catalogo" },
+      { label: "Pedir algo similar", href: buildSimilarRequestHref({ demoSlug: "atlas-memoir-demo" }) }
     ]
   }
 };

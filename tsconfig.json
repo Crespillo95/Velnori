@@ -30,9 +30,11 @@
     }
   },
   "include": [
+    "*.ts",
     "next-env.d.ts",
-    "**/*.ts",
-    "**/*.tsx",
+    "prisma/**/*.ts",
+    "src/**/*.ts",
+    "src/**/*.tsx",
     ".next/types/**/*.ts"
   ],
   "exclude": [

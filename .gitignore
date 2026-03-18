@@ -9,3 +9,6 @@ build
 *.log
 .DS_Store
 .vercel
+SSH_*
+var/lead-capture
+var/uploads

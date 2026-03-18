@@ -1,3 +1,5 @@
+import { buildSimilarRequestHref } from "@/lib/marketing/similar-request";
+
 type GymDemoPalette = {
   bg: string;
   bgSoft: string;
@@ -222,7 +224,7 @@ export const forgeFitnessClubDemo: GymFitnessDemoDefinition = {
   categoryId: "cat-gimnasio",
   categorySlug: "gimnasio",
   quoteHref: "/quote?demo=forge-fitness-club-demo",
-  backHref: "/catalogo/gimnasio",
+  backHref: "/catalogo",
   model: {
     id: "model-forge-fitness-club",
     name: "Forge Fitness Club",
@@ -247,8 +249,8 @@ export const forgeFitnessClubDemo: GymFitnessDemoDefinition = {
       "A premium landing page for gyms that want to feel athletic, cinematic, and commercially sharp from the first frame to the final call to action.",
     heroImage:
       "https://images.unsplash.com/photo-1549476464-37392f717541?auto=format&fit=crop&w=1600&q=80",
-    primaryCta: "Book a tour",
-    secondaryCta: "View schedule"
+    primaryCta: "Reservar una visita",
+    secondaryCta: "Ver horarios"
   },
   navigation: [
     { label: "Programs", href: "#programs" },
@@ -645,7 +647,7 @@ export const forgeFitnessClubDemo: GymFitnessDemoDefinition = {
       { label: "Programs", href: "#programs" },
       { label: "Membership", href: "#membership" },
       { label: "Results", href: "#results" },
-      { label: "Request this demo", href: "/quote?demo=forge-fitness-club-demo" }
+      { label: "Pedir algo similar", href: buildSimilarRequestHref({ demoSlug: "forge-fitness-club-demo" }) }
     ]
   }
 };

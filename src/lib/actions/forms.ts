@@ -1,15 +1,42 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
+import { UserRole } from "@prisma/client";
+import { AuthError } from "next-auth";
+import { isRedirectError } from "next/dist/client/components/redirect-error";
+import { ZodError } from "zod";
 
 import { createCalendarEvent, getAvailableSlots } from "@/lib/calendar";
-import { loginAdmin, logoutAdmin } from "@/lib/auth";
+import { signIn, signOut } from "@/auth";
 import { isDatabaseReady } from "@/lib/database";
-import { sendNotificationEmail } from "@/lib/email";
+import {
+  buildEmailAttachments,
+  MailConfigurationError,
+  MailDeliveryError,
+  sendNotificationEmail
+} from "@/lib/email";
+import {
+  buildLeadNotification,
+  collectAdditionalFormFields,
+  parseLeadFormMeta
+} from "@/lib/email/lead-notification";
+import { persistLeadCaptureSubmission } from "@/lib/lead-capture/fallback";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit, getClientAddressFromHeaders } from "@/lib/security/rate-limit";
+import { isAllowedUploadType } from "@/lib/security/upload-policy";
 import { storeUploadedFile } from "@/lib/storage";
-import { bookingSchema, contactSchema, loginSchema, quoteSchema } from "@/lib/validation/forms";
+import {
+  bookingSchema,
+  callRequestSchema,
+  contactSchema,
+  eventRegistrationSchema,
+  lawyerDemoSchema,
+  loginSchema,
+  newsletterLeadSchema,
+  quoteSchema
+} from "@/lib/validation/forms";
 
 import type { ActionState } from "@/lib/actions/shared";
 
@@ -19,6 +46,7 @@ async function ensureLead(input: {
   phone?: string;
   company?: string;
   source: string;
+  privacyConsentAcceptedAt?: Date;
 }) {
   const existing = await prisma.lead.findFirst({
     where: {
@@ -35,7 +63,13 @@ async function ensureLead(input: {
         phone: input.phone,
         company: input.company,
         source: input.source,
-        lastActivityAt: new Date()
+        lastActivityAt: new Date(),
+        ...(input.privacyConsentAcceptedAt
+          ? {
+              privacyConsentAccepted: true,
+              privacyConsentAcceptedAt: input.privacyConsentAcceptedAt
+            }
+          : {})
       }
     });
   }
@@ -47,7 +81,9 @@ async function ensureLead(input: {
       phone: input.phone,
       company: input.company,
       source: input.source,
-      lastActivityAt: new Date()
+      lastActivityAt: new Date(),
+      privacyConsentAccepted: Boolean(input.privacyConsentAcceptedAt),
+      privacyConsentAcceptedAt: input.privacyConsentAcceptedAt
     }
   });
 }
@@ -94,18 +130,261 @@ function guardSpam(formData: FormData) {
   }
 }
 
+class PublicRateLimitError extends Error {
+  retryAfterSeconds: number;
+
+  constructor(retryAfterSeconds: number) {
+    super(`Rate limited. Retry after ${retryAfterSeconds} seconds.`);
+    this.name = "PublicRateLimitError";
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+async function enforcePublicRateLimit({
+  bucket,
+  identifier,
+  limit,
+  windowMs
+}: {
+  bucket: string;
+  identifier?: string | null;
+  limit: number;
+  windowMs: number;
+}) {
+  const headerStore = await headers();
+  const clientAddress = getClientAddressFromHeaders(headerStore);
+  const normalizedIdentifier = identifier?.trim().toLowerCase() || "anonymous";
+  const rateLimit = checkRateLimit({
+    bucket,
+    key: `${clientAddress}:${normalizedIdentifier}`,
+    limit,
+    windowMs
+  });
+
+  if (!rateLimit.allowed) {
+    throw new PublicRateLimitError(rateLimit.retryAfterSeconds);
+  }
+}
+
+async function sendLeadNotificationSafely({
+  input,
+  warningMessage
+}: {
+  input: Parameters<typeof sendLeadNotificationEmail>[0];
+  warningMessage: string;
+}) {
+  try {
+    await sendLeadNotificationEmail(input);
+    return null;
+  } catch (error) {
+    if (error instanceof MailConfigurationError || error instanceof MailDeliveryError) {
+      console.error("Lead notification email failed after submission persistence.", {
+        error: extractErrorMessage(error)
+      });
+      return warningMessage;
+    }
+
+    throw error;
+  }
+}
+
+const BOOKING_SLOT_UNAVAILABLE_MESSAGE =
+  "Ese horario ya no sigue libre. Elige otro o escríbenos directamente y te proponemos el siguiente paso.";
+const MAX_ATTACHMENT_BYTES = 5 * 1024 * 1024;
+const CONTACT_SUCCESS_MESSAGE =
+  "Mensaje enviado. Te responderemos por email en el siguiente tramo laborable con el siguiente paso más útil.";
+const QUOTE_SUCCESS_MESSAGE =
+  "Briefing recibido. Te responderemos por email en el siguiente tramo laborable con valoración, aclaración o propuesta según el caso.";
+const BOOKING_SUCCESS_MESSAGE =
+  "Solicitud recibida. Ese horario queda pendiente de confirmación manual y te responderemos por email en el siguiente tramo laborable.";
+const CALL_REQUEST_SUCCESS_MESSAGE =
+  "Solicitud recibida. Te responderemos por email con propuesta de franja, aclaración o siguiente paso útil en el siguiente tramo laborable.";
+const LAWYER_DEMO_SUCCESS_MESSAGE =
+  "Resumen recibido. Te llevamos al briefing completo y además te enviamos la entrada a tu buzón.";
+const EVENT_REGISTRATION_SUCCESS_MESSAGE =
+  "Solicitud de invitación enviada. Te escribiremos por email con el siguiente paso.";
+const NEWSLETTER_LEAD_SUCCESS_MESSAGE =
+  "Alta recibida. Te escribiremos por email cuando la captación real esté conectada a tu proyecto.";
+
+function buildFieldErrors(error: ZodError) {
+  return Object.entries(error.flatten().fieldErrors).reduce<Record<string, string[]>>(
+    (acc, [field, messages]) => {
+      if (messages && messages.length) {
+        acc[field] = messages;
+      }
+
+      return acc;
+    },
+    {}
+  );
+}
+
+function extractErrorMessage(error: unknown) {
+  return error instanceof Error ? error.message : "unknown-error";
+}
+
+function getPublicActionErrorMessage(
+  flow: "contact" | "quote" | "booking" | "call-request",
+  error: unknown
+) {
+  if (error instanceof ZodError) {
+    if (flow === "booking") {
+      return "Revisa tus datos y elige un horario válido antes de volver a intentarlo.";
+    }
+
+    if (flow === "call-request") {
+      return "Revisa los campos obligatorios y añade una disponibilidad válida antes de volver a intentarlo.";
+    }
+
+    return "Revisa los campos obligatorios y vuelve a intentarlo.";
+  }
+
+  if (error instanceof Error) {
+    if (error.message === "Spam detected.") {
+      return flow === "booking" || flow === "call-request"
+        ? "No se pudo registrar la solicitud por esta vía. Si lo prefieres, pídenos la llamada por contacto directo."
+        : "No se pudo enviar por esta vía. Si lo prefieres, escríbenos directamente.";
+    }
+
+    if (error instanceof PublicRateLimitError) {
+      return `Demasiados intentos. Espera ${error.retryAfterSeconds} segundos antes de volver a intentarlo.`;
+    }
+
+    if (flow === "booking" && error.message === BOOKING_SLOT_UNAVAILABLE_MESSAGE) {
+      return error.message;
+    }
+  }
+
+  if (error instanceof MailConfigurationError) {
+    return "No se pudo enviar porque faltan variables SMTP del servidor. Revisa SMTP_HOST, SMTP_PORT, SMTP_SECURE, SMTP_USER, SMTP_PASS, MAIL_FROM y MAIL_TO.";
+  }
+
+  if (error instanceof MailDeliveryError) {
+    switch (flow) {
+      case "contact":
+        return "No se pudo enviar el mensaje por correo. Revisa la configuración SMTP del servidor y vuelve a intentarlo.";
+      case "quote":
+        return "No se pudo enviar el briefing por correo. Revisa la configuración SMTP del servidor y vuelve a intentarlo.";
+      case "booking":
+      case "call-request":
+        return "No se pudo registrar la solicitud porque el envío por correo ha fallado. Revisa la configuración SMTP del servidor y vuelve a intentarlo.";
+    }
+  }
+
+  switch (flow) {
+    case "contact":
+      return "No se pudo enviar el mensaje por esta vía. Escríbenos directamente y seguimos desde ahí.";
+    case "quote":
+      return "No se pudo recibir el briefing por esta vía. Escríbenos directamente y te orientamos sobre el siguiente paso.";
+    case "booking":
+      return "No se pudo registrar la solicitud de llamada. Escríbenos directamente y coordinamos el siguiente paso.";
+    case "call-request":
+      return "No se pudo registrar la solicitud de llamada. Escríbenos directamente y coordinamos el siguiente paso.";
+  }
+}
+
+function getOptionalTextField(formData: FormData, key: string) {
+  const value = formData.get(key);
+  if (typeof value !== "string") {
+    return undefined;
+  }
+
+  const trimmed = value.trim();
+  return trimmed ? trimmed : undefined;
+}
+
+function getUploadedFiles(formData: FormData) {
+  return formData
+    .getAll("attachments")
+    .filter((item): item is File => item instanceof File && item.size > 0);
+}
+
+function validateUploadedFiles(files: File[]) {
+  for (const file of files) {
+    if (file.size > MAX_ATTACHMENT_BYTES) {
+      throw new Error("El archivo supera el limite de 5MB.");
+    }
+
+    if (!isAllowedUploadType(file.name, file.type)) {
+      throw new Error(
+        "Tipo de archivo no permitido. Usa PDF, Office, CSV, TXT, ZIP o imagenes PNG/JPG/WEBP."
+      );
+    }
+  }
+}
+
+function buildAdditionalFieldsFromFormData(formData: FormData, excludedKeys: string[]) {
+  return collectAdditionalFormFields(formData, [
+    ...excludedKeys,
+    "attachments",
+    "originPath",
+    "originQuery",
+    "originUrl",
+    "privacyConsent",
+    "source",
+    "website"
+  ]);
+}
+
+async function sendLeadNotificationEmail({
+  attachments,
+  excludedKeys,
+  fields,
+  formData,
+  metaDefaults,
+  replyTo,
+  subject,
+  title
+}: {
+  attachments?: Awaited<ReturnType<typeof buildEmailAttachments>>;
+  excludedKeys: string[];
+  fields: Array<{ label: string; preserveLineBreaks?: boolean; value?: string | null }>;
+  formData: FormData;
+  metaDefaults?: Parameters<typeof parseLeadFormMeta>[1];
+  replyTo?: string;
+  subject: string;
+  title: string;
+}) {
+  const meta = parseLeadFormMeta(formData, metaDefaults);
+  const message = buildLeadNotification({
+    additionalFields: buildAdditionalFieldsFromFormData(formData, excludedKeys),
+    attachments,
+    fields,
+    meta,
+    title
+  });
+
+  return sendNotificationEmail({
+    attachments,
+    html: message.html,
+    replyTo,
+    subject,
+    text: message.text
+  });
+}
+
+function buildCallRequestMessage(values: {
+  company?: string;
+  timezone: string;
+  availability: string;
+  notes: string;
+}) {
+  return [
+    values.company?.trim() ? `Negocio o proyecto: ${values.company.trim()}` : undefined,
+    `Zona horaria: ${values.timezone}`,
+    `Disponibilidad: ${values.availability}`,
+    "",
+    values.notes
+  ]
+    .filter(Boolean)
+    .join("\n");
+}
+
 export async function sendContactAction(
   _prevState: ActionState,
   formData: FormData
 ): Promise<ActionState> {
   try {
-    if (!(await isDatabaseReady())) {
-      return {
-        status: "error",
-        message: "La base de datos no está disponible. La web pública sigue operativa, pero este formulario está desactivado."
-      };
-    }
-
     guardSpam(formData);
 
     const values = contactSchema.parse({
@@ -113,51 +392,116 @@ export async function sendContactAction(
       email: formData.get("email"),
       phone: formData.get("phone"),
       subject: formData.get("subject"),
-      message: formData.get("message")
+      message: formData.get("message"),
+      privacyConsent: formData.get("privacyConsent")
     });
-
-    const lead = await ensureLead({
-      fullName: values.name,
-      email: values.email,
-      phone: values.phone,
-      source: "contact-form"
+    await enforcePublicRateLimit({
+      bucket: "public-contact",
+      identifier: values.email,
+      limit: 5,
+      windowMs: 10 * 60 * 1000
     });
+    const privacyConsentAcceptedAt = new Date();
+    const source = parseLeadFormMeta(formData, { source: "contact-page" }).source ?? "contact-page";
+    const files = getUploadedFiles(formData);
+    validateUploadedFiles(files);
+    const attachments = await buildEmailAttachments(files);
+    const databaseReady = await isDatabaseReady();
 
-    const message = await prisma.contactMessage.create({
-      data: {
-        leadId: lead.id,
-        name: values.name,
-        email: values.email,
-        phone: values.phone,
-        subject: values.subject,
-        message: values.message,
-        source: "contact-page"
+    if (!databaseReady) {
+      await persistLeadCaptureSubmission({
+        flow: "contact",
+        payload: {
+          ...values,
+          privacyConsentAcceptedAt: privacyConsentAcceptedAt.toISOString(),
+          source
+        },
+        files,
+        metadata: {
+          databaseReady: false
+        }
+      });
+    } else {
+      try {
+        const lead = await ensureLead({
+          fullName: values.name,
+          email: values.email,
+          phone: values.phone,
+          source: "contact-form",
+          privacyConsentAcceptedAt
+        });
+
+        const message = await prisma.contactMessage.create({
+          data: {
+            leadId: lead.id,
+            name: values.name,
+            email: values.email,
+            phone: values.phone,
+            subject: values.subject,
+            message: values.message,
+            source,
+            privacyConsentAccepted: true,
+            privacyConsentAcceptedAt
+          }
+        });
+
+        await persistUploads({
+          files,
+          owner: "CONTACT",
+          leadId: lead.id,
+          contactMessageId: message.id
+        });
+
+        await prisma.auditLog.create({
+          data: {
+            action: "contact.created",
+            entityType: "contactMessage",
+            entityId: message.id,
+            description: `Nuevo mensaje de contacto de ${values.name}.`
+          }
+        });
+      } catch (error) {
+        console.error("Primary contact persistence failed. Falling back to file capture.", {
+          error: extractErrorMessage(error)
+        });
+
+        await persistLeadCaptureSubmission({
+          flow: "contact",
+          payload: {
+            ...values,
+            privacyConsentAcceptedAt: privacyConsentAcceptedAt.toISOString(),
+            source
+          },
+          files,
+          metadata: {
+            databaseReady: true,
+            fallbackReason: extractErrorMessage(error)
+          }
+        });
       }
-    });
+    }
 
-    const files = formData
-      .getAll("attachments")
-      .filter((item): item is File => item instanceof File && item.size > 0);
-
-    await persistUploads({
-      files,
-      owner: "CONTACT",
-      leadId: lead.id,
-      contactMessageId: message.id
-    });
-
-    await prisma.auditLog.create({
-      data: {
-        action: "contact.created",
-        entityType: "contactMessage",
-        entityId: message.id,
-        description: `Nuevo mensaje de contacto de ${values.name}.`
-      }
-    });
-
-    await sendNotificationEmail({
-      subject: `Nuevo mensaje de contacto · ${values.subject}`,
-      html: `<p><strong>${values.name}</strong> ha enviado un nuevo mensaje.</p><p>${values.message}</p>`
+    const notificationWarning = await sendLeadNotificationSafely({
+      input: {
+        attachments,
+        excludedKeys: ["name", "email", "phone", "subject", "message"],
+        fields: [
+          { label: "Nombre", value: values.name },
+          { label: "Email", value: values.email },
+          { label: "Teléfono", value: values.phone },
+          { label: "Empresa", value: undefined },
+          { label: "Tipo de servicio", value: values.subject },
+          { label: "Consentimiento privacidad", value: "Aceptado" },
+          { label: "Mensaje", preserveLineBreaks: true, value: values.message }
+        ],
+        formData,
+        metaDefaults: { source },
+        replyTo: values.email,
+        subject: `Nuevo mensaje de contacto · ${values.subject}`,
+        title: "Nuevo mensaje de contacto"
+      },
+      warningMessage:
+        "Mensaje recibido y guardado correctamente. La notificación interna por email ha fallado, pero revisaremos tu solicitud igualmente."
     });
 
     revalidatePath("/admin/messages");
@@ -165,12 +509,20 @@ export async function sendContactAction(
 
     return {
       status: "success",
-      message: "Mensaje enviado. Te responderé con contexto y siguientes pasos."
+      message: notificationWarning ?? CONTACT_SUCCESS_MESSAGE
     };
   } catch (error) {
+    if (error instanceof ZodError) {
+      return {
+        status: "error",
+        message: getPublicActionErrorMessage("contact", error),
+        fieldErrors: buildFieldErrors(error)
+      };
+    }
+
     return {
       status: "error",
-      message: error instanceof Error ? error.message : "No se pudo enviar el mensaje."
+      message: getPublicActionErrorMessage("contact", error)
     };
   }
 }
@@ -180,13 +532,6 @@ export async function submitQuoteAction(
   formData: FormData
 ): Promise<ActionState> {
   try {
-    if (!(await isDatabaseReady())) {
-      return {
-        status: "error",
-        message: "La base de datos no está disponible. La solicitud de presupuesto está desactivada temporalmente."
-      };
-    }
-
     guardSpam(formData);
 
     const values = quoteSchema.parse({
@@ -199,56 +544,129 @@ export async function submitQuoteAction(
       timeline: formData.get("timeline"),
       objectives: formData.get("objectives"),
       references: formData.get("references"),
-      serviceId: formData.get("serviceId")
+      serviceId: getOptionalTextField(formData, "serviceId"),
+      privacyConsent: formData.get("privacyConsent")
     });
-
-    const lead = await ensureLead({
-      fullName: values.name,
-      email: values.email,
-      phone: values.phone,
-      company: values.company,
-      source: "quote-form"
+    await enforcePublicRateLimit({
+      bucket: "public-quote",
+      identifier: values.email,
+      limit: 4,
+      windowMs: 15 * 60 * 1000
     });
+    const privacyConsentAcceptedAt = new Date();
+    const files = getUploadedFiles(formData);
+    validateUploadedFiles(files);
+    const attachments = await buildEmailAttachments(files);
+    const databaseReady = await isDatabaseReady();
 
-    const quote = await prisma.quoteRequest.create({
-      data: {
-        leadId: lead.id,
-        serviceId: values.serviceId || undefined,
-        name: values.name,
-        email: values.email,
-        phone: values.phone,
-        company: values.company,
-        budgetRange: values.budgetRange,
-        timeline: values.timeline,
-        projectType: values.projectType,
-        objectives: values.objectives,
-        references: values.references
+    if (!databaseReady) {
+      await persistLeadCaptureSubmission({
+        flow: "quote",
+        payload: values,
+        files,
+        metadata: {
+          databaseReady: false,
+          privacyConsentAcceptedAt: privacyConsentAcceptedAt.toISOString()
+        }
+      });
+    } else {
+      try {
+        const lead = await ensureLead({
+          fullName: values.name,
+          email: values.email,
+          phone: values.phone,
+          company: values.company,
+          source: "quote-form",
+          privacyConsentAcceptedAt
+        });
+
+        const quote = await prisma.quoteRequest.create({
+          data: {
+            leadId: lead.id,
+            serviceId: values.serviceId || undefined,
+            name: values.name,
+            email: values.email,
+            phone: values.phone,
+            company: values.company,
+            budgetRange: values.budgetRange,
+            timeline: values.timeline,
+            projectType: values.projectType,
+            objectives: values.objectives,
+            references: values.references,
+            privacyConsentAccepted: true,
+            privacyConsentAcceptedAt
+          }
+        });
+
+        await persistUploads({
+          files,
+          owner: "QUOTE",
+          leadId: lead.id,
+          quoteRequestId: quote.id
+        });
+
+        await prisma.auditLog.create({
+          data: {
+            action: "quote.created",
+            entityType: "quoteRequest",
+            entityId: quote.id,
+            description: `Nueva solicitud de presupuesto de ${values.name}.`
+          }
+        });
+      } catch (error) {
+        console.error("Primary quote persistence failed. Falling back to file capture.", {
+          error: extractErrorMessage(error)
+        });
+
+        await persistLeadCaptureSubmission({
+          flow: "quote",
+          payload: values,
+          files,
+          metadata: {
+            databaseReady: true,
+            fallbackReason: extractErrorMessage(error),
+            privacyConsentAcceptedAt: privacyConsentAcceptedAt.toISOString()
+          }
+        });
       }
-    });
+    }
 
-    const files = formData
-      .getAll("attachments")
-      .filter((item): item is File => item instanceof File && item.size > 0);
-
-    await persistUploads({
-      files,
-      owner: "QUOTE",
-      leadId: lead.id,
-      quoteRequestId: quote.id
-    });
-
-    await prisma.auditLog.create({
-      data: {
-        action: "quote.created",
-        entityType: "quoteRequest",
-        entityId: quote.id,
-        description: `Nueva solicitud de presupuesto de ${values.name}.`
-      }
-    });
-
-    await sendNotificationEmail({
-      subject: `Nuevo presupuesto · ${values.projectType}`,
-      html: `<p><strong>${values.name}</strong> ha solicitado presupuesto.</p><p>${values.objectives}</p>`
+    const notificationWarning = await sendLeadNotificationSafely({
+      input: {
+        attachments,
+        excludedKeys: [
+          "name",
+          "email",
+          "phone",
+          "company",
+          "projectType",
+          "budgetRange",
+          "timeline",
+          "objectives",
+          "references",
+          "serviceId"
+        ],
+        fields: [
+          { label: "Nombre", value: values.name },
+          { label: "Email", value: values.email },
+          { label: "Teléfono", value: values.phone },
+          { label: "Empresa", value: values.company },
+          { label: "Tipo de servicio", value: values.serviceId ?? values.projectType },
+          { label: "Tipo de proyecto", value: values.projectType },
+          { label: "Presupuesto", value: values.budgetRange },
+          { label: "Timing", value: values.timeline },
+          { label: "Consentimiento privacidad", value: "Aceptado" },
+          { label: "Mensaje", preserveLineBreaks: true, value: values.objectives },
+          { label: "Referencias", preserveLineBreaks: true, value: values.references }
+        ],
+        formData,
+        metaDefaults: { source: "quote-page" },
+        replyTo: values.email,
+        subject: `Nuevo presupuesto · ${values.projectType}`,
+        title: "Nuevo briefing recibido"
+      },
+      warningMessage:
+        "Briefing recibido y guardado correctamente. La notificación interna por email ha fallado, pero revisaremos tu solicitud igualmente."
     });
 
     revalidatePath("/admin/quotes");
@@ -256,12 +674,149 @@ export async function submitQuoteAction(
 
     return {
       status: "success",
-      message: "Solicitud recibida. Revisaré el briefing y te responderé con una propuesta clara."
+      message: notificationWarning ?? QUOTE_SUCCESS_MESSAGE
     };
   } catch (error) {
+    if (error instanceof ZodError) {
+      return {
+        status: "error",
+        message: getPublicActionErrorMessage("quote", error),
+        fieldErrors: buildFieldErrors(error)
+      };
+    }
+
     return {
       status: "error",
-      message: error instanceof Error ? error.message : "No se pudo enviar la solicitud."
+      message: getPublicActionErrorMessage("quote", error)
+    };
+  }
+}
+
+export async function requestCallAction(
+  _prevState: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  try {
+    guardSpam(formData);
+
+    const values = callRequestSchema.parse({
+      name: formData.get("name"),
+      email: formData.get("email"),
+      company: formData.get("company"),
+      timezone: formData.get("timezone"),
+      availability: formData.get("availability"),
+      notes: formData.get("notes"),
+      privacyConsent: formData.get("privacyConsent")
+    });
+    await enforcePublicRateLimit({
+      bucket: "public-call-request",
+      identifier: values.email,
+      limit: 4,
+      windowMs: 15 * 60 * 1000
+    });
+    const privacyConsentAcceptedAt = new Date();
+    const databaseReady = await isDatabaseReady();
+
+    if (!databaseReady) {
+      await persistLeadCaptureSubmission({
+        flow: "call-request",
+        payload: values,
+        metadata: {
+          databaseReady: false,
+          privacyConsentAcceptedAt: privacyConsentAcceptedAt.toISOString()
+        }
+      });
+    } else {
+      try {
+        const lead = await ensureLead({
+          fullName: values.name,
+          email: values.email,
+          company: values.company,
+          source: "book-call-request",
+          privacyConsentAcceptedAt
+        });
+
+        const message = await prisma.contactMessage.create({
+          data: {
+            leadId: lead.id,
+            name: values.name,
+            email: values.email,
+            subject: "Solicitud de llamada desde /book",
+            message: buildCallRequestMessage(values),
+            source: "book-page-request",
+            privacyConsentAccepted: true,
+            privacyConsentAcceptedAt
+          }
+        });
+
+        await prisma.auditLog.create({
+          data: {
+            action: "contact.created",
+            entityType: "contactMessage",
+            entityId: message.id,
+            description: `Solicitud de llamada registrada para ${values.name}.`
+          }
+        });
+      } catch (error) {
+        console.error("Primary call-request persistence failed. Falling back to file capture.", {
+          error: extractErrorMessage(error)
+        });
+
+        await persistLeadCaptureSubmission({
+          flow: "call-request",
+          payload: values,
+          metadata: {
+            databaseReady: true,
+            fallbackReason: extractErrorMessage(error),
+            privacyConsentAcceptedAt: privacyConsentAcceptedAt.toISOString()
+          }
+        });
+      }
+    }
+
+    const notificationWarning = await sendLeadNotificationSafely({
+      input: {
+        excludedKeys: ["name", "email", "company", "timezone", "availability", "notes"],
+        fields: [
+          { label: "Nombre", value: values.name },
+          { label: "Email", value: values.email },
+          { label: "Teléfono", value: undefined },
+          { label: "Empresa", value: values.company },
+          { label: "Tipo de servicio", value: "Solicitud de llamada" },
+          { label: "Zona horaria", value: values.timezone },
+          { label: "Disponibilidad", preserveLineBreaks: true, value: values.availability },
+          { label: "Consentimiento privacidad", value: "Aceptado" },
+          { label: "Mensaje", preserveLineBreaks: true, value: values.notes }
+        ],
+        formData,
+        metaDefaults: { source: "book-call-request" },
+        replyTo: values.email,
+        subject: `Nueva solicitud de llamada · ${values.name}`,
+        title: "Nueva solicitud de llamada"
+      },
+      warningMessage:
+        "Solicitud recibida y guardada correctamente. La notificación interna por email ha fallado, pero revisaremos tu solicitud igualmente."
+    });
+
+    revalidatePath("/admin/messages");
+    revalidatePath("/admin/leads");
+
+    return {
+      status: "success",
+      message: notificationWarning ?? CALL_REQUEST_SUCCESS_MESSAGE
+    };
+  } catch (error) {
+    if (error instanceof ZodError) {
+      return {
+        status: "error",
+        message: getPublicActionErrorMessage("call-request", error),
+        fieldErrors: buildFieldErrors(error)
+      };
+    }
+
+    return {
+      status: "error",
+      message: getPublicActionErrorMessage("call-request", error)
     };
   }
 }
@@ -271,13 +826,6 @@ export async function bookMeetingAction(
   formData: FormData
 ): Promise<ActionState> {
   try {
-    if (!(await isDatabaseReady())) {
-      return {
-        status: "error",
-        message: "La agenda está desactivada mientras no haya conexión con la base de datos."
-      };
-    }
-
     guardSpam(formData);
 
     const values = bookingSchema.parse({
@@ -286,8 +834,58 @@ export async function bookMeetingAction(
       company: formData.get("company"),
       notes: formData.get("notes"),
       timezone: formData.get("timezone"),
-      startsAt: formData.get("startsAt")
+      startsAt: formData.get("startsAt"),
+      privacyConsent: formData.get("privacyConsent")
     });
+    await enforcePublicRateLimit({
+      bucket: "public-booking",
+      identifier: values.email,
+      limit: 4,
+      windowMs: 15 * 60 * 1000
+    });
+    const privacyConsentAcceptedAt = new Date();
+    const databaseReady = await isDatabaseReady();
+
+    if (!databaseReady) {
+      await persistLeadCaptureSubmission({
+        flow: "booking",
+        payload: values,
+        metadata: {
+          databaseReady: false,
+          mode: "manual-slot-review",
+          privacyConsentAcceptedAt: privacyConsentAcceptedAt.toISOString()
+        }
+      });
+
+      const notificationWarning = await sendLeadNotificationSafely({
+        input: {
+          excludedKeys: ["name", "email", "company", "notes", "timezone", "startsAt"],
+          fields: [
+            { label: "Nombre", value: values.name },
+            { label: "Email", value: values.email },
+            { label: "Teléfono", value: undefined },
+            { label: "Empresa", value: values.company },
+            { label: "Tipo de servicio", value: "Reserva de llamada" },
+            { label: "Zona horaria", value: values.timezone },
+            { label: "Franja solicitada", value: values.startsAt },
+            { label: "Consentimiento privacidad", value: "Aceptado" },
+            { label: "Mensaje", preserveLineBreaks: true, value: values.notes }
+          ],
+          formData,
+          metaDefaults: { source: "booking-form" },
+          replyTo: values.email,
+          subject: "Nueva solicitud de llamada",
+          title: "Nueva solicitud de llamada"
+        },
+        warningMessage:
+          "Solicitud recibida y guardada correctamente. La notificación interna por email ha fallado, pero revisaremos tu solicitud igualmente."
+      });
+
+      return {
+        status: "success",
+        message: notificationWarning ?? BOOKING_SUCCESS_MESSAGE
+      };
+    }
 
     const slots = await getAvailableSlots();
     const selectedSlot = slots.find(
@@ -297,51 +895,103 @@ export async function bookMeetingAction(
     if (!selectedSlot) {
       return {
         status: "error",
-        message: "Ese slot ya no esta disponible. Elige otro y vuelve a intentarlo."
+        message: BOOKING_SLOT_UNAVAILABLE_MESSAGE,
+        fieldErrors: {
+          startsAt: [BOOKING_SLOT_UNAVAILABLE_MESSAGE]
+        }
       };
     }
 
-    const lead = await ensureLead({
-      fullName: values.name,
-      email: values.email,
-      company: values.company,
-      source: "booking-form"
-    });
+    let calendarEvent: Awaited<ReturnType<typeof createCalendarEvent>> = {
+      eventId: undefined,
+      meetingUrl: undefined
+    };
 
-    const calendarEvent = await createCalendarEvent({
-      title: `Intro call · ${values.name}`,
-      startsAt: selectedSlot.startsAt,
-      endsAt: selectedSlot.endsAt
-    });
-
-    const meeting = await prisma.meetingBooking.create({
-      data: {
-        leadId: lead.id,
-        name: values.name,
+    try {
+      const lead = await ensureLead({
+        fullName: values.name,
         email: values.email,
         company: values.company,
-        notes: values.notes,
-        timezone: values.timezone,
+        source: "booking-form",
+        privacyConsentAcceptedAt
+      });
+
+      calendarEvent = await createCalendarEvent({
+        title: `Intro call · ${values.name}`,
         startsAt: selectedSlot.startsAt,
-        endsAt: selectedSlot.endsAt,
-        status: "CONFIRMED",
-        calendarEventId: calendarEvent.eventId,
-        meetingUrl: calendarEvent.meetingUrl
-      }
-    });
+        endsAt: selectedSlot.endsAt
+      });
 
-    await prisma.auditLog.create({
-      data: {
-        action: "meeting.booked",
-        entityType: "meetingBooking",
-        entityId: meeting.id,
-        description: `Reserva confirmada para ${values.name}.`
-      }
-    });
+      const meeting = await prisma.meetingBooking.create({
+        data: {
+          leadId: lead.id,
+          name: values.name,
+          email: values.email,
+          company: values.company,
+          notes: values.notes,
+          timezone: values.timezone,
+          startsAt: selectedSlot.startsAt,
+          endsAt: selectedSlot.endsAt,
+          status: calendarEvent.meetingUrl ? "CONFIRMED" : "PENDING",
+          calendarEventId: calendarEvent.eventId,
+          meetingUrl: calendarEvent.meetingUrl,
+          privacyConsentAccepted: true,
+          privacyConsentAcceptedAt
+        }
+      });
 
-    await sendNotificationEmail({
-      subject: "Nueva reunión reservada",
-      html: `<p>Se ha reservado una nueva reunión para ${selectedSlot.startsAt.toLocaleString("es-ES")}.</p>`
+      await prisma.auditLog.create({
+        data: {
+          action: "meeting.booked",
+          entityType: "meetingBooking",
+          entityId: meeting.id,
+          description: `Solicitud de llamada registrada para ${values.name}.`
+        }
+      });
+    } catch (error) {
+      console.error("Primary booking persistence failed. Falling back to file capture.", {
+        error: extractErrorMessage(error)
+      });
+
+      await persistLeadCaptureSubmission({
+        flow: "booking",
+        payload: values,
+        metadata: {
+          databaseReady: true,
+          fallbackReason: extractErrorMessage(error),
+          privacyConsentAcceptedAt: privacyConsentAcceptedAt.toISOString(),
+          selectedSlot: {
+            endsAt: selectedSlot.endsAt.toISOString(),
+            startsAt: selectedSlot.startsAt.toISOString()
+          }
+        }
+      });
+    }
+
+    const notificationWarning = await sendLeadNotificationSafely({
+      input: {
+        excludedKeys: ["name", "email", "company", "notes", "timezone", "startsAt"],
+        fields: [
+          { label: "Nombre", value: values.name },
+          { label: "Email", value: values.email },
+          { label: "Teléfono", value: undefined },
+          { label: "Empresa", value: values.company },
+          { label: "Tipo de servicio", value: "Reserva de llamada" },
+          { label: "Zona horaria", value: values.timezone },
+          { label: "Inicio", value: selectedSlot.startsAt.toISOString() },
+          { label: "Fin", value: selectedSlot.endsAt.toISOString() },
+          { label: "Enlace de reunión", value: calendarEvent.meetingUrl },
+          { label: "Consentimiento privacidad", value: "Aceptado" },
+          { label: "Mensaje", preserveLineBreaks: true, value: values.notes }
+        ],
+        formData,
+        metaDefaults: { source: "booking-form" },
+        replyTo: values.email,
+        subject: "Nueva solicitud de llamada",
+        title: "Nueva solicitud de llamada"
+      },
+      warningMessage:
+        "Solicitud recibida y guardada correctamente. La notificación interna por email ha fallado, pero revisaremos tu solicitud igualmente."
     });
 
     revalidatePath("/admin/meetings");
@@ -350,12 +1000,444 @@ export async function bookMeetingAction(
 
     return {
       status: "success",
-      message: `Reunión confirmada. ${calendarEvent.meetingUrl ? `Link: ${calendarEvent.meetingUrl}` : "Te enviaré los detalles por email."}`
+      message:
+        notificationWarning ??
+        (calendarEvent.meetingUrl
+          ? "Solicitud recibida. Ese horario queda reservado y te enviaremos por email la confirmación y el acceso a la llamada en el siguiente tramo laborable."
+          : BOOKING_SUCCESS_MESSAGE)
     };
   } catch (error) {
+    if (error instanceof ZodError) {
+      return {
+        status: "error",
+        message: getPublicActionErrorMessage("booking", error),
+        fieldErrors: buildFieldErrors(error)
+      };
+    }
+
     return {
       status: "error",
-      message: error instanceof Error ? error.message : "No se pudo reservar la reunión."
+      message: getPublicActionErrorMessage("booking", error)
+    };
+  }
+}
+
+export async function submitLawyerDemoLeadAction(
+  _prevState: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  try {
+    guardSpam(formData);
+
+    const values = lawyerDemoSchema.parse({
+      brief: formData.get("brief"),
+      company: formData.get("company"),
+      email: formData.get("email"),
+      name: formData.get("name"),
+      privacyConsent: formData.get("privacyConsent")
+    });
+    await enforcePublicRateLimit({
+      bucket: "public-demo-lawyer",
+      identifier: values.email,
+      limit: 3,
+      windowMs: 15 * 60 * 1000
+    });
+    const privacyConsentAcceptedAt = new Date();
+    const databaseReady = await isDatabaseReady();
+
+    if (!databaseReady) {
+      await persistLeadCaptureSubmission({
+        flow: "contact",
+        payload: {
+          ...values,
+          privacyConsentAcceptedAt: privacyConsentAcceptedAt.toISOString(),
+          source: "demo-lawyer-consultation"
+        },
+        metadata: {
+          databaseReady: false
+        }
+      });
+    } else {
+      try {
+        const lead = await ensureLead({
+          fullName: values.name,
+          email: values.email,
+          company: values.company,
+          source: "demo-lawyer-consultation",
+          privacyConsentAcceptedAt
+        });
+
+        const message = await prisma.contactMessage.create({
+          data: {
+            leadId: lead.id,
+            name: values.name,
+            email: values.email,
+            subject: "Lead desde demo legal premium",
+            message: values.brief,
+            source: "demo-lawyer-consultation",
+            privacyConsentAccepted: true,
+            privacyConsentAcceptedAt
+          }
+        });
+
+        await prisma.auditLog.create({
+          data: {
+            action: "contact.created",
+            entityType: "contactMessage",
+            entityId: message.id,
+            description: `Lead registrado desde demo legal para ${values.name}.`
+          }
+        });
+      } catch (error) {
+        console.error("Primary lawyer demo persistence failed. Falling back to file capture.", {
+          error: extractErrorMessage(error)
+        });
+
+        await persistLeadCaptureSubmission({
+          flow: "contact",
+          payload: {
+            ...values,
+            privacyConsentAcceptedAt: privacyConsentAcceptedAt.toISOString(),
+            source: "demo-lawyer-consultation"
+          },
+          metadata: {
+            databaseReady: true,
+            fallbackReason: extractErrorMessage(error)
+          }
+        });
+      }
+    }
+
+    const notificationWarning = await sendLeadNotificationSafely({
+      input: {
+        excludedKeys: ["name", "email", "company", "brief"],
+        fields: [
+          { label: "Nombre", value: values.name },
+          { label: "Email", value: values.email },
+          { label: "Teléfono", value: undefined },
+          { label: "Empresa", value: values.company },
+          { label: "Tipo de servicio", value: "Demo legal premium / briefing privado" },
+          { label: "Consentimiento privacidad", value: "Aceptado" },
+          { label: "Mensaje", preserveLineBreaks: true, value: values.brief }
+        ],
+        formData,
+        metaDefaults: { source: "demo-lawyer-consultation" },
+        replyTo: values.email,
+        subject: `Lead desde demo legal · ${values.name}`,
+        title: "Nuevo lead desde demo legal"
+      },
+      warningMessage:
+        "Resumen recibido y guardado correctamente. La notificación interna por email ha fallado, pero revisaremos tu solicitud igualmente."
+    });
+
+    revalidatePath("/admin/messages");
+    revalidatePath("/admin/leads");
+
+    return {
+      status: "success",
+      message: notificationWarning ?? LAWYER_DEMO_SUCCESS_MESSAGE
+    };
+  } catch (error) {
+    if (error instanceof ZodError) {
+      return {
+        status: "error",
+        message: "Revisa los campos obligatorios antes de continuar al briefing completo.",
+        fieldErrors: buildFieldErrors(error)
+      };
+    }
+
+    if (error instanceof PublicRateLimitError) {
+      return {
+        status: "error",
+        message: `Demasiados intentos. Espera ${error.retryAfterSeconds} segundos antes de volver a intentarlo.`
+      };
+    }
+
+    return {
+      status: "error",
+      message:
+        error instanceof MailConfigurationError || error instanceof MailDeliveryError
+          ? getPublicActionErrorMessage("quote", error)
+          : "No se pudo registrar el lead desde la demo legal. Revisa SMTP y vuelve a intentarlo."
+    };
+  }
+}
+
+export async function submitEventRegistrationLeadAction(
+  _prevState: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  try {
+    guardSpam(formData);
+
+    const values = eventRegistrationSchema.parse({
+      company: formData.get("company"),
+      email: formData.get("email"),
+      name: formData.get("name"),
+      privacyConsent: formData.get("privacyConsent")
+    });
+    await enforcePublicRateLimit({
+      bucket: "public-demo-event",
+      identifier: values.email,
+      limit: 3,
+      windowMs: 15 * 60 * 1000
+    });
+    const privacyConsentAcceptedAt = new Date();
+    const databaseReady = await isDatabaseReady();
+
+    if (!databaseReady) {
+      await persistLeadCaptureSubmission({
+        flow: "contact",
+        payload: {
+          ...values,
+          privacyConsentAcceptedAt: privacyConsentAcceptedAt.toISOString(),
+          source: "demo-event-registration"
+        },
+        metadata: {
+          databaseReady: false
+        }
+      });
+    } else {
+      try {
+        const lead = await ensureLead({
+          fullName: values.name,
+          email: values.email,
+          company: values.company,
+          source: "demo-event-registration",
+          privacyConsentAcceptedAt
+        });
+
+        const message = await prisma.contactMessage.create({
+          data: {
+            leadId: lead.id,
+            name: values.name,
+            email: values.email,
+            subject: "Solicitud de invitación desde demo de eventos",
+            message: values.company
+              ? `Empresa: ${values.company}`
+              : "Solicitud de invitación sin empresa informada.",
+            source: "demo-event-registration",
+            privacyConsentAccepted: true,
+            privacyConsentAcceptedAt
+          }
+        });
+
+        await prisma.auditLog.create({
+          data: {
+            action: "contact.created",
+            entityType: "contactMessage",
+            entityId: message.id,
+            description: `Lead registrado desde demo de eventos para ${values.name}.`
+          }
+        });
+      } catch (error) {
+        console.error("Primary event registration persistence failed. Falling back to file capture.", {
+          error: extractErrorMessage(error)
+        });
+
+        await persistLeadCaptureSubmission({
+          flow: "contact",
+          payload: {
+            ...values,
+            privacyConsentAcceptedAt: privacyConsentAcceptedAt.toISOString(),
+            source: "demo-event-registration"
+          },
+          metadata: {
+            databaseReady: true,
+            fallbackReason: extractErrorMessage(error)
+          }
+        });
+      }
+    }
+
+    const notificationWarning = await sendLeadNotificationSafely({
+      input: {
+        excludedKeys: ["name", "email", "company"],
+        fields: [
+          { label: "Nombre", value: values.name },
+          { label: "Email", value: values.email },
+          { label: "Teléfono", value: undefined },
+          { label: "Empresa", value: values.company },
+          { label: "Tipo de servicio", value: "Demo eventos / solicitud de invitación" },
+          { label: "Consentimiento privacidad", value: "Aceptado" },
+          { label: "Mensaje", value: "Solicitud de invitación desde la demo." }
+        ],
+        formData,
+        metaDefaults: { source: "demo-event-registration" },
+        replyTo: values.email,
+        subject: `Solicitud de invitación · ${values.name}`,
+        title: "Nueva solicitud de invitación"
+      },
+      warningMessage:
+        "Solicitud recibida y guardada correctamente. La notificación interna por email ha fallado, pero revisaremos tu solicitud igualmente."
+    });
+
+    revalidatePath("/admin/messages");
+    revalidatePath("/admin/leads");
+
+    return {
+      status: "success",
+      message: notificationWarning ?? EVENT_REGISTRATION_SUCCESS_MESSAGE
+    };
+  } catch (error) {
+    if (error instanceof ZodError) {
+      return {
+        status: "error",
+        message: "Revisa los campos obligatorios antes de solicitar la invitación.",
+        fieldErrors: buildFieldErrors(error)
+      };
+    }
+
+    if (error instanceof PublicRateLimitError) {
+      return {
+        status: "error",
+        message: `Demasiados intentos. Espera ${error.retryAfterSeconds} segundos antes de volver a intentarlo.`
+      };
+    }
+
+    return {
+      status: "error",
+      message:
+        error instanceof MailConfigurationError || error instanceof MailDeliveryError
+          ? getPublicActionErrorMessage("contact", error)
+          : "No se pudo registrar la invitación desde la demo. Revisa SMTP y vuelve a intentarlo."
+    };
+  }
+}
+
+export async function submitNewsletterLeadAction(
+  _prevState: ActionState,
+  formData: FormData
+): Promise<ActionState> {
+  try {
+    guardSpam(formData);
+
+    const values = newsletterLeadSchema.parse({
+      email: formData.get("email"),
+      privacyConsent: formData.get("privacyConsent")
+    });
+    await enforcePublicRateLimit({
+      bucket: "public-demo-newsletter",
+      identifier: values.email,
+      limit: 3,
+      windowMs: 15 * 60 * 1000
+    });
+    const privacyConsentAcceptedAt = new Date();
+    const databaseReady = await isDatabaseReady();
+
+    if (!databaseReady) {
+      await persistLeadCaptureSubmission({
+        flow: "contact",
+        payload: {
+          ...values,
+          privacyConsentAcceptedAt: privacyConsentAcceptedAt.toISOString(),
+          source: "demo-newsletter"
+        },
+        metadata: {
+          databaseReady: false
+        }
+      });
+    } else {
+      try {
+        const lead = await ensureLead({
+          fullName: values.email,
+          email: values.email,
+          source: "demo-newsletter",
+          privacyConsentAcceptedAt
+        });
+
+        const message = await prisma.contactMessage.create({
+          data: {
+            leadId: lead.id,
+            name: values.email,
+            email: values.email,
+            subject: "Lead newsletter desde demo ecommerce",
+            message: "Alta de newsletter desde la demo minimal shop.",
+            source: "demo-newsletter",
+            privacyConsentAccepted: true,
+            privacyConsentAcceptedAt
+          }
+        });
+
+        await prisma.auditLog.create({
+          data: {
+            action: "contact.created",
+            entityType: "contactMessage",
+            entityId: message.id,
+            description: `Lead newsletter registrado desde demo ecommerce para ${values.email}.`
+          }
+        });
+      } catch (error) {
+        console.error("Primary newsletter lead persistence failed. Falling back to file capture.", {
+          error: extractErrorMessage(error)
+        });
+
+        await persistLeadCaptureSubmission({
+          flow: "contact",
+          payload: {
+            ...values,
+            privacyConsentAcceptedAt: privacyConsentAcceptedAt.toISOString(),
+            source: "demo-newsletter"
+          },
+          metadata: {
+            databaseReady: true,
+            fallbackReason: extractErrorMessage(error)
+          }
+        });
+      }
+    }
+
+    const notificationWarning = await sendLeadNotificationSafely({
+      input: {
+        excludedKeys: ["email"],
+        fields: [
+          { label: "Nombre", value: undefined },
+          { label: "Email", value: values.email },
+          { label: "Teléfono", value: undefined },
+          { label: "Empresa", value: undefined },
+          { label: "Tipo de servicio", value: "Demo ecommerce / newsletter" },
+          { label: "Consentimiento privacidad", value: "Aceptado" },
+          { label: "Mensaje", value: "Alta de newsletter desde la demo minimal shop." }
+        ],
+        formData,
+        metaDefaults: { source: "demo-newsletter" },
+        replyTo: values.email,
+        subject: `Lead newsletter · ${values.email}`,
+        title: "Nuevo lead newsletter"
+      },
+      warningMessage:
+        "Alta recibida y guardada correctamente. La notificación interna por email ha fallado, pero revisaremos tu solicitud igualmente."
+    });
+
+    revalidatePath("/admin/messages");
+    revalidatePath("/admin/leads");
+
+    return {
+      status: "success",
+      message: notificationWarning ?? NEWSLETTER_LEAD_SUCCESS_MESSAGE
+    };
+  } catch (error) {
+    if (error instanceof ZodError) {
+      return {
+        status: "error",
+        message: "Indica un email válido antes de continuar.",
+        fieldErrors: buildFieldErrors(error)
+      };
+    }
+
+    if (error instanceof PublicRateLimitError) {
+      return {
+        status: "error",
+        message: `Demasiados intentos. Espera ${error.retryAfterSeconds} segundos antes de volver a intentarlo.`
+      };
+    }
+
+    return {
+      status: "error",
+      message:
+        error instanceof MailConfigurationError || error instanceof MailDeliveryError
+          ? getPublicActionErrorMessage("contact", error)
+          : "No se pudo registrar el lead de newsletter. Revisa SMTP y vuelve a intentarlo."
     };
   }
 }
@@ -377,15 +1459,57 @@ export async function loginAdminAction(
       password: formData.get("password")
     });
 
-    const user = await loginAdmin(values.email, values.password);
+    const headerStore = await headers();
+    const clientAddress = getClientAddressFromHeaders(headerStore);
+    const rateLimit = checkRateLimit({
+      bucket: "admin-login",
+      key: `${clientAddress}:${values.email}`,
+      limit: 5,
+      windowMs: 10 * 60 * 1000
+    });
 
-    if (!user) {
+    if (!rateLimit.allowed) {
+      return {
+        status: "error",
+        message: `Demasiados intentos. Espera ${rateLimit.retryAfterSeconds} segundos antes de volver a intentarlo.`
+      };
+    }
+
+    const adminUser = await prisma.user.findUnique({
+      where: { email: values.email },
+      select: {
+        passwordHash: true,
+        role: true
+      }
+    });
+
+    if (!adminUser?.passwordHash || adminUser.role !== UserRole.ADMIN) {
       return {
         status: "error",
         message: "Credenciales incorrectas."
       };
     }
+
+    await signIn("credentials", {
+      emailOrUsername: values.email,
+      password: values.password,
+      redirectTo: "/admin"
+    });
   } catch (error) {
+    if (isRedirectError(error)) {
+      throw error;
+    }
+
+    if (error instanceof AuthError) {
+      return {
+        status: "error",
+        message:
+          error.type === "CredentialsSignin" || error.type === "CallbackRouteError"
+            ? "Credenciales incorrectas."
+            : "No se pudo iniciar sesión."
+      };
+    }
+
     return {
       status: "error",
       message: error instanceof Error ? error.message : "No se pudo iniciar sesión."
@@ -396,6 +1520,7 @@ export async function loginAdminAction(
 }
 
 export async function logoutAdminAction() {
-  await logoutAdmin();
-  redirect("/admin/login");
+  await signOut({
+    redirectTo: "/admin/login"
+  });
 }

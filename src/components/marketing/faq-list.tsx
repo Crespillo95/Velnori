@@ -12,10 +12,27 @@ type FaqItem = { id: string; question: string; answer: string; topic: string };
 export function FaqList({ faqs }: { faqs: FaqItem[] }) {
   const [openId, setOpenId] = useState<string | null>(faqs[0]?.id ?? null);
 
+  if (faqs.length === 0) {
+    return (
+      <div className="rounded-[28px] border border-white/10 bg-[linear-gradient(180deg,rgba(11,22,35,0.86),rgba(8,16,26,0.8))] px-5 py-6 shadow-[0_26px_110px_rgba(3,8,15,0.28)] backdrop-blur-2xl sm:px-6 sm:py-7">
+        <p className="text-[10px] uppercase tracking-[0.24em] text-white/42">FAQ</p>
+        <h3 className="mt-4 font-display text-[clamp(1.65rem,4vw,2.2rem)] leading-[0.96] tracking-[-0.045em] text-white">
+          Ahora mismo no hay preguntas publicadas.
+        </h3>
+        <p className="mt-4 max-w-[56ch] text-sm leading-7 text-white/68">
+          Si necesitas resolver una duda concreta antes de pedir propuesta, usa el formulario de contacto o escríbenos
+          por WhatsApp.
+        </p>
+      </div>
+    );
+  }
+
   return (
     <RevealStagger className="grid gap-4" delay={0.06} stagger={0.06}>
       {faqs.map((faq, index) => {
         const open = openId === faq.id;
+        const buttonId = `faq-trigger-${faq.id}`;
+        const panelId = `faq-panel-${faq.id}`;
 
         return (
           <RevealStaggerItem key={faq.id} preset="card">
@@ -29,7 +46,10 @@ export function FaqList({ faqs }: { faqs: FaqItem[] }) {
               whileHover={{ y: open ? 0 : -2 }}
             >
               <button
+                aria-controls={panelId}
+                aria-label={faq.question}
                 aria-expanded={open}
+                id={buttonId}
                 className="flex w-full items-start justify-between gap-4 px-5 py-5 text-left sm:px-6 sm:py-6"
                 onClick={() => setOpenId(open ? null : faq.id)}
                 type="button"
@@ -64,9 +84,12 @@ export function FaqList({ faqs }: { faqs: FaqItem[] }) {
                 {open ? (
                   <motion.div
                     animate={{ height: "auto", opacity: 1 }}
+                    aria-labelledby={buttonId}
                     className="overflow-hidden"
                     exit={{ height: 0, opacity: 0 }}
+                    id={panelId}
                     initial={{ height: 0, opacity: 0 }}
+                    role="region"
                     transition={{ duration: 0.34, ease: [0.22, 1, 0.36, 1] }}
                   >
                     <div className="grid gap-4 border-t border-white/10 px-5 py-5 sm:grid-cols-[1fr_auto] sm:px-6 sm:py-6">

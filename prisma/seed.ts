@@ -1,9 +1,33 @@
-import { PrismaClient, RoleKey } from "@prisma/client";
+import {
+  InvoiceStatus,
+  PrismaClient,
+  ProjectFileType,
+  ProjectStatus,
+  SubscriptionStatus,
+  UserRole
+} from "@prisma/client";
 import bcrypt from "bcryptjs";
 
 const prisma = new PrismaClient();
 
 async function main() {
+  if (process.env.NODE_ENV === "production" && process.env.ALLOW_PRODUCTION_SEED !== "true") {
+    throw new Error(
+      "Refusing to run destructive seed in production without ALLOW_PRODUCTION_SEED=true."
+    );
+  }
+
+  await prisma.clientAccessInvite.deleteMany();
+  await prisma.clientInvoice.deleteMany();
+  await prisma.clientSubscription.deleteMany();
+  await prisma.projectFile.deleteMany();
+  await prisma.projectUpdate.deleteMany();
+  await prisma.project.deleteMany();
+  await prisma.clientProfile.deleteMany();
+  await prisma.session.deleteMany();
+  await prisma.account.deleteMany();
+  await prisma.verificationToken.deleteMany();
+  await prisma.user.deleteMany();
   await prisma.auditLog.deleteMany();
   await prisma.sEOEntry.deleteMany();
   await prisma.siteSetting.deleteMany();
@@ -25,35 +49,12 @@ async function main() {
   await prisma.adminUser.deleteMany();
   await prisma.role.deleteMany();
 
-  const [adminRole, editorRole] = await Promise.all([
-    prisma.role.create({
-      data: {
-        name: "Administrator",
-        key: RoleKey.ADMIN,
-        description: "Acceso total al backoffice."
-      }
-    }),
-    prisma.role.create({
-      data: {
-        name: "Editor",
-        key: RoleKey.EDITOR,
-        description: "Puede editar contenido y revisar leads."
-      }
-    })
-  ]);
-
-  const passwordHash = await bcrypt.hash("Monograma2026!", 10);
-
-  const admin = await prisma.adminUser.create({
-    data: {
-      name: "Ricardo Crespo",
-      email: "admin@monogramastudio.com",
-      passwordHash,
-      roleId: adminRole.id,
-      avatarUrl:
-        "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80"
-    }
-  });
+  const seededAdminPassword = process.env.SEED_ADMIN_PASSWORD?.trim();
+  const seededClientPassword = process.env.SEED_CLIENT_PASSWORD?.trim();
+  const passwordHash = seededAdminPassword ? await bcrypt.hash(seededAdminPassword, 10) : null;
+  const clientPasswordHash = seededClientPassword
+    ? await bcrypt.hash(seededClientPassword, 10)
+    : null;
 
   await prisma.publicPage.createMany({
     data: [
@@ -64,8 +65,7 @@ async function main() {
         heroTitle: "Webs premium que elevan posicionamiento, deseo y conversion.",
         heroBody:
           "Combinamos direccion de arte, arquitectura front-end y estrategia comercial para construir presencias digitales con impacto real.",
-        template: "home",
-        authorId: admin.id
+        template: "home"
       },
       {
         title: "Sobre el estudio",
@@ -74,8 +74,7 @@ async function main() {
         heroTitle: "Un estudio boutique para marcas que no quieren parecer una plantilla.",
         heroBody:
           "Diseñamos y desarrollamos experiencias web con criterio editorial, estructura comercial y ejecucion tecnica mantenible.",
-        template: "about",
-        authorId: admin.id
+        template: "about"
       },
       {
         title: "Proceso",
@@ -84,8 +83,7 @@ async function main() {
         heroTitle: "Un proceso claro para proyectos con ambicion.",
         heroBody:
           "Cada etapa esta pensada para alinear estrategia, narrativa visual, tecnologia y lanzamiento sin friccion.",
-        template: "process",
-        authorId: admin.id
+        template: "process"
       }
     ]
   });
@@ -1095,31 +1093,167 @@ async function main() {
     ]
   });
 
+  const clientUser = await prisma.user.create({
+    data: {
+      name: "Sofia Navarro",
+      username: "sofia.navarro",
+      email: "cliente@ateliernova.es",
+      ...(clientPasswordHash ? { passwordHash: clientPasswordHash } : {}),
+      ...(clientPasswordHash ? { passwordUpdatedAt: new Date() } : {}),
+      role: UserRole.CLIENT,
+      companyName: "Atelier Nova",
+      phone: "+34 611 223 344",
+      taxId: "B45893210",
+      clientProfile: {
+        create: {
+          billingAddress: "Calle Almagro 28, 3A, 28010 Madrid, Espana",
+          companyLegalName: "Atelier Nova Studio SL",
+          vatNumber: "ESB45893210",
+          stripeCustomerId: "cus_atelier_nova_mock"
+        }
+      }
+    }
+  });
+
+  const clientProject = await prisma.project.create({
+    data: {
+      userId: clientUser.id,
+      slug: "atelier-nova-web-corporativa",
+      name: "Web corporativa premium Atelier Nova",
+      serviceType: "Web corporativa premium",
+      status: ProjectStatus.IN_DEVELOPMENT,
+      progress: 72,
+      currentPhase: "Integracion final de contenidos y pulido responsive",
+      nextStep: "Revision interna final y entrega del staging para aprobacion",
+      lastUpdateAt: new Date("2026-03-15T10:30:00.000Z"),
+      stagingUrl: "https://staging.ateliernova.velnoriweb.com",
+      updates: {
+        create: [
+          {
+            title: "Arquitectura y direccion visual cerradas",
+            message:
+              "La estructura principal de la web ya esta aprobada y hemos consolidado el sistema visual para desktop y mobile.",
+            visibleToClient: true,
+            createdAt: new Date("2026-03-05T09:00:00.000Z")
+          },
+          {
+            title: "Integracion del contenido principal",
+            message:
+              "Ya estan integradas las paginas clave, formularios y primeras animaciones. Estamos ajustando espaciado, copys y calidad final.",
+            visibleToClient: true,
+            createdAt: new Date("2026-03-15T10:30:00.000Z")
+          }
+        ]
+      },
+      files: {
+        create: [
+          {
+            name: "Propuesta visual inicial",
+            url: "/demos/premium-lawyer-demo-cover.svg",
+            type: ProjectFileType.DELIVERABLE,
+            visibleToClient: true
+          },
+          {
+            name: "Moodboard de referencias",
+            url: "/demos/serein-atelier-closeup.svg",
+            type: ProjectFileType.DOCUMENT,
+            visibleToClient: true
+          },
+          {
+            name: "Recursos aprobados",
+            url: "/demos/serein-atelier-scene.svg",
+            type: ProjectFileType.ASSET,
+            visibleToClient: true
+          }
+        ]
+      }
+    }
+  });
+
+  const subscription = await prisma.clientSubscription.create({
+    data: {
+      userId: clientUser.id,
+      planName: "Web Care Retainer",
+      status: SubscriptionStatus.ACTIVE,
+      billingInterval: "Mensual",
+      nextBillingDate: new Date("2026-04-01T00:00:00.000Z"),
+      manageBillingUrl: "https://billing.velnoriweb.com/mock/atelier-nova",
+      stripeCustomerId: "cus_atelier_nova_mock",
+      stripeSubscriptionId: "sub_atelier_nova_mock"
+    }
+  });
+
+  await prisma.clientInvoice.createMany({
+    data: [
+      {
+        userId: clientUser.id,
+        subscriptionId: subscription.id,
+        invoiceNumber: "VEL-2026-001",
+        status: InvoiceStatus.PAID,
+        amountCents: 180000,
+        currency: "EUR",
+        issuedAt: new Date("2026-02-01T00:00:00.000Z"),
+        paidAt: new Date("2026-02-03T00:00:00.000Z"),
+        hostedInvoiceUrl: "https://billing.velnoriweb.com/mock/VEL-2026-001",
+        invoicePdfUrl: "/logo.png"
+      },
+      {
+        userId: clientUser.id,
+        subscriptionId: subscription.id,
+        invoiceNumber: "VEL-2026-002",
+        status: InvoiceStatus.OPEN,
+        amountCents: 180000,
+        currency: "EUR",
+        issuedAt: new Date("2026-03-01T00:00:00.000Z"),
+        dueAt: new Date("2026-03-20T00:00:00.000Z"),
+        hostedInvoiceUrl: "https://billing.velnoriweb.com/mock/VEL-2026-002",
+        invoicePdfUrl: "/logo.png"
+      }
+    ]
+  });
+
   await prisma.auditLog.createMany({
     data: [
       {
-        actorId: admin.id,
         action: "seed",
         entityType: "system",
         description: "Initial premium demo content generated."
       },
       {
-        actorId: admin.id,
         action: "publish",
         entityType: "service",
         description: "Seeded core catalog services."
+      },
+      {
+        action: "portal_seed",
+        entityType: "project",
+        entityId: clientProject.id,
+        description: "Seeded example client portal project."
       }
     ]
   });
 
-  await prisma.adminUser.create({
-    data: {
-      name: "Clara Editor",
-      email: "editor@monogramastudio.com",
-      passwordHash,
-      roleId: editorRole.id
-    }
-  });
+  if (passwordHash) {
+    await prisma.user.create({
+      data: {
+        name: process.env.SEED_ADMIN_NAME?.trim() || "Administrador",
+        email: process.env.SEED_ADMIN_EMAIL?.trim() || "admin@example.com",
+        passwordHash,
+        passwordUpdatedAt: new Date(),
+        role: UserRole.ADMIN
+      }
+    });
+  } else {
+    console.warn(
+      "Skipping seeded admin creation because SEED_ADMIN_PASSWORD is not configured."
+    );
+  }
+
+  if (!clientPasswordHash) {
+    console.warn(
+      "Seeded client user created without local password because SEED_CLIENT_PASSWORD is not configured."
+    );
+  }
 }
 
 main()

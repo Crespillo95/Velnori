@@ -323,7 +323,7 @@ export const productSalesConfig = {
   categoryShortDescription: "Producto premium con storytelling, variantes y compra clara.",
   coverImage: "/demos/product-sales-demo-cover.svg",
   quoteHref: "/quote?demo=vanta-pulse-demo",
-  backHref: "/catalogo/producto-ecommerce",
+  backHref: "/catalogo",
   navigation: [
     { label: "Beneficios", href: "#benefits" },
     { label: "Highlights", href: "#highlights" },
@@ -340,7 +340,7 @@ export const productSalesConfig = {
     "Accesorio lifestyle",
     "Producto gourmet"
   ],
-  integrations: ["CMS-ready", "Product DB-ready", "Cart-ready", "Bundles-ready", "Subscriptions-ready"]
+  integrations: ["Contenido editable", "Catalogo conectado", "Compra directa", "Bundles", "Suscripciones"]
 } as const;
 
 export const productSalesData = {
@@ -423,9 +423,9 @@ export const productSalesData = {
       },
       {
         eyebrow: "Escala real",
-        title: "Bloques listos para CMS, base de datos y motor e-commerce.",
-        body: "Todo el contenido vive en objetos reutilizables y puede conectarse despues a producto real.",
-        stat: "CMS-ready"
+        title: "Bloques pensados para contenido vivo y una tienda mas seria.",
+        body: "La estructura esta planteada para crecer con catalogo real, variantes y una operativa de compra mas completa.",
+        stat: "Contenido editable"
       }
     ]
   },
@@ -600,7 +600,7 @@ export const productSalesData = {
     {
       question: "Se puede conectar despues a un CMS o a un backend de producto real?",
       answer:
-        "Si. La demo esta separada en objetos de configuracion y contenido para poder alimentar variantes, reviews, FAQ o CTA desde CMS, base de datos o un backend e-commerce mas adelante."
+        "Si. La estructura esta planteada para crecer despues con catalogo real, contenido editable y una capa e-commerce mas completa sin rehacer la experiencia."
     },
     {
       question: "Esta estructura sirve solo para suplementos o bebidas?",
@@ -627,7 +627,7 @@ export const productSalesData = {
     heading: "Compra el starter drop o usa esta demo como base para tu marca.",
     body:
       "La pagina ya tiene lugar para producto protagonista, comparacion, prueba social, FAQ y cierre comercial. Solo queda conectar los datos reales y afinar la direccion de arte de la marca.",
-    chips: ["Compra directa", "Bundles", "Suscripcion", "CMS content", "Checkout ready"],
+    chips: ["Compra directa", "Bundles", "Suscripcion", "Contenido editable", "Checkout claro"],
     included: [
       "Selector de variante preparado",
       "Panel final de compra y resumen",
@@ -641,7 +641,7 @@ export const productSalesData = {
     links: [
       { label: "Catalogo", href: "/catalogo" },
       { label: "Presupuesto", href: "/quote" },
-      { label: "Reservar llamada", href: "/book" }
+      { label: "Solicitar llamada", href: "/book" }
     ]
   }
 } as const;

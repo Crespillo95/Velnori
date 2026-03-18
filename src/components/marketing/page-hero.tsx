@@ -1,12 +1,19 @@
-"use client";
-
-import { ArrowUpRight, Layers3 } from "lucide-react";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import { useRef } from "react";
+import { Layers3 } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Reveal, RevealText } from "@/components/motion/reveal";
+import { cn } from "@/lib/utils";
+
+type HeroCta = {
+  href: string;
+  label: string;
+  target?: string;
+  rel?: string;
+  ariaLabel?: string;
+  className?: string;
+  variant?: "primary" | "secondary" | "ghost" | "inverted";
+};
 
 export function PageHero({
   eyebrow,
@@ -24,17 +31,14 @@ export function PageHero({
   supportLabel?: string;
   supportTitle?: string;
   supportPoints?: string[];
-  primaryCta?: { href: string; label: string };
-  secondaryCta?: { href: string; label: string };
+  primaryCta?: HeroCta;
+  secondaryCta?: HeroCta;
 }) {
-  const ref = useRef<HTMLElement | null>(null);
-  const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: ref,
-    offset: ["start start", "end start"]
-  });
-  const y = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : 72]);
-  const ySecondary = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : -44]);
+  const hasBothCtas = Boolean(primaryCta && secondaryCta);
+  const ctaSizeClassName = cn(
+    "min-h-[3.35rem] px-6 text-[15px] sm:min-h-[3.6rem] sm:px-7 sm:text-base",
+    hasBothCtas ? "w-full justify-center" : ""
+  );
   const defaultPoints = supportPoints.length
     ? supportPoints
     : [
@@ -44,17 +48,11 @@ export function PageHero({
       ];
 
   return (
-    <section className="section-space pb-6 pt-6 sm:pt-8" ref={ref}>
+    <section className="section-space pb-6 pt-6 sm:pt-8">
       <div className="container-shell">
         <div className="dark-panel relative overflow-hidden px-5 py-9 sm:px-8 sm:py-12 lg:px-10 lg:py-14 xl:px-12 xl:py-16 2xl:px-14 2xl:py-18">
-          <motion.div
-            className="absolute -right-14 top-0 h-[16rem] w-[16rem] rounded-full bg-[radial-gradient(circle,rgba(21,157,176,0.24),transparent_62%)] sm:h-[22rem] sm:w-[22rem]"
-            style={{ y }}
-          />
-          <motion.div
-            className="absolute bottom-[-7rem] left-[-3rem] h-[14rem] w-[14rem] rounded-full bg-[radial-gradient(circle,rgba(97,196,187,0.2),transparent_62%)] sm:h-[18rem] sm:w-[18rem]"
-            style={{ y: ySecondary }}
-          />
+          <div className="absolute -right-14 top-0 h-[16rem] w-[16rem] rounded-full bg-[radial-gradient(circle,rgba(21,157,176,0.24),transparent_62%)] sm:h-[22rem] sm:w-[22rem]" />
+          <div className="absolute bottom-[-7rem] left-[-3rem] h-[14rem] w-[14rem] rounded-full bg-[radial-gradient(circle,rgba(97,196,187,0.2),transparent_62%)] sm:h-[18rem] sm:w-[18rem]" />
           <div className="relative grid gap-8 xl:grid-cols-12 xl:gap-8 2xl:gap-10">
             <div className="space-y-6 sm:space-y-7 xl:col-span-7 xl:pr-6">
               <Reveal preset="metric">
@@ -76,10 +74,36 @@ export function PageHero({
                 {description}
               </Reveal>
               {(primaryCta || secondaryCta) ? (
-                <Reveal className="flex flex-wrap gap-3" delay={0.14} preset="card">
-                  {primaryCta ? <Button href={primaryCta.href}>{primaryCta.label}</Button> : null}
+                <Reveal
+                  className={cn(
+                    "gap-3",
+                    hasBothCtas ? "grid max-w-[44rem] grid-cols-1 sm:grid-cols-2" : "flex flex-wrap"
+                  )}
+                  delay={0.14}
+                  preset="card"
+                >
+                  {primaryCta ? (
+                    <Button
+                      aria-label={primaryCta.ariaLabel}
+                      className={cn(ctaSizeClassName, primaryCta.className)}
+                      data-cta="primary-next-step"
+                      href={primaryCta.href}
+                      rel={primaryCta.rel}
+                      target={primaryCta.target}
+                      variant={primaryCta.variant ?? "primary"}
+                    >
+                      {primaryCta.label}
+                    </Button>
+                  ) : null}
                   {secondaryCta ? (
-                    <Button href={secondaryCta.href} variant="inverted">
+                    <Button
+                      aria-label={secondaryCta.ariaLabel}
+                      className={cn(ctaSizeClassName, secondaryCta.className)}
+                      href={secondaryCta.href}
+                      rel={secondaryCta.rel}
+                      target={secondaryCta.target}
+                      variant={secondaryCta.variant ?? "secondary"}
+                    >
                       {secondaryCta.label}
                     </Button>
                   ) : null}
@@ -87,9 +111,9 @@ export function PageHero({
               ) : null}
             </div>
 
-            <div className="grid gap-5 xl:col-span-5 xl:grid-cols-5 xl:grid-rows-[minmax(16rem,auto)_minmax(11rem,auto)] 2xl:gap-6">
+            <div className="xl:col-span-5">
               <Reveal
-                className="relative overflow-hidden rounded-[30px] border border-white/12 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.04))] p-5 backdrop-blur-xl sm:p-6 xl:col-span-3 xl:row-span-2 2xl:p-7"
+                className="relative overflow-hidden rounded-[30px] border border-white/12 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.04))] p-5 backdrop-blur-xl sm:p-6 2xl:p-7"
                 delay={0.08}
                 preset="card"
               >
@@ -113,34 +137,6 @@ export function PageHero({
                     ))}
                   </div>
                 </div>
-              </Reveal>
-
-              <Reveal
-                className="rounded-[28px] border border-white/10 bg-white/7 p-5 backdrop-blur-xl xl:col-span-2 2xl:p-6"
-                delay={0.12}
-                preset="card"
-              >
-                <p className="text-[11px] uppercase tracking-[0.28em] text-white/44">Enfoque</p>
-                <p className="mt-4 text-safe font-display text-[clamp(2rem,2.2vw,2.7rem)] leading-[0.96] tracking-[-0.05em] text-white">
-                  Menos relleno y más claridad de servicio.
-                </p>
-                <p className="mt-4 text-sm leading-7 text-white/72">
-                  La página se entiende rápido y conduce hacia catálogo, propuesta o contacto sin piezas ambiguas.
-                </p>
-              </Reveal>
-
-              <Reveal
-                className="rounded-[28px] border border-white/10 bg-[linear-gradient(180deg,rgba(13,20,28,0.84),rgba(9,14,19,0.76))] p-5 backdrop-blur-xl xl:col-span-2 2xl:p-6"
-                delay={0.16}
-                preset="card"
-              >
-                <div className="inline-flex items-center gap-2 text-[11px] uppercase tracking-[0.24em] text-[#dff7fb]">
-                  <ArrowUpRight className="h-4 w-4" />
-                  Producto real
-                </div>
-                <p className="mt-4 text-sm leading-7 text-white/74">
-                  Diseño, estructura comercial y desarrollo dentro del mismo sistema para que la web no se quede en una portada bonita.
-                </p>
               </Reveal>
             </div>
           </div>

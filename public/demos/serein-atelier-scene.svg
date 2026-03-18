@@ -1,0 +1,101 @@
+<svg width="1600" height="1200" viewBox="0 0 1600 1200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1600" height="1200" fill="#F6F1E9"/>
+  <rect width="1600" height="1200" fill="url(#bg)"/>
+  <g opacity="0.36">
+    <circle cx="162" cy="152" r="3" fill="#C7B8A8"/>
+    <circle cx="284" cy="1028" r="2.5" fill="#B7AA9C"/>
+    <circle cx="1286" cy="210" r="3" fill="#C7B8A8"/>
+    <circle cx="1420" cy="960" r="2.5" fill="#B7AA9C"/>
+    <circle cx="1048" cy="1084" r="2.5" fill="#C7B8A8"/>
+  </g>
+  <ellipse cx="944" cy="250" rx="290" ry="176" fill="url(#haloRight)"/>
+  <ellipse cx="380" cy="304" rx="248" ry="166" fill="url(#haloLeft)"/>
+  <ellipse cx="818" cy="1004" rx="420" ry="92" fill="#D8CABC" fill-opacity="0.72"/>
+  <path d="M188 884H1412" stroke="#B9AA99" stroke-opacity="0.28"/>
+  <path d="M246 934H1354" stroke="#B9AA99" stroke-opacity="0.16"/>
+  <rect x="274" y="756" width="1052" height="86" rx="43" fill="url(#plinth)"/>
+  <rect x="274" y="756" width="1052" height="86" rx="43" stroke="#B5A795" stroke-opacity="0.24"/>
+
+  <g filter="url(#shadowSoft)">
+    <rect x="444" y="444" width="248" height="330" rx="118" fill="#F6F1EA"/>
+    <rect x="444" y="444" width="248" height="330" rx="118" fill="url(#creamBottle)"/>
+    <rect x="482" y="386" width="172" height="92" rx="46" fill="#B7A38C"/>
+    <rect x="482" y="386" width="172" height="92" rx="46" fill="url(#capWarm)"/>
+    <rect x="488" y="536" width="160" height="86" rx="24" fill="#FFFBF7" fill-opacity="0.86"/>
+    <path d="M520 576H618" stroke="#8A7560" stroke-width="3" stroke-linecap="round"/>
+    <path d="M520 594H590" stroke="#8A7560" stroke-opacity="0.58" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <g filter="url(#shadowSoft)">
+    <rect x="708" y="304" width="364" height="470" rx="156" fill="#F9F6F0"/>
+    <rect x="708" y="304" width="364" height="470" rx="156" fill="url(#heroBottle)"/>
+    <rect x="782" y="232" width="216" height="126" rx="54" fill="#D5DDC8"/>
+    <rect x="782" y="232" width="216" height="126" rx="54" fill="url(#capSage)"/>
+    <rect x="770" y="466" width="240" height="124" rx="28" fill="#FCFAF5" fill-opacity="0.9"/>
+    <path d="M818 518H960" stroke="#6F765F" stroke-width="4" stroke-linecap="round"/>
+    <path d="M818 544H922" stroke="#6F765F" stroke-opacity="0.58" stroke-width="4" stroke-linecap="round"/>
+    <path d="M818 568H900" stroke="#6F765F" stroke-opacity="0.4" stroke-width="4" stroke-linecap="round"/>
+  </g>
+
+  <g filter="url(#shadowSoft)">
+    <rect x="1096" y="498" width="170" height="276" rx="82" fill="#E7D8C9"/>
+    <rect x="1096" y="498" width="170" height="276" rx="82" fill="url(#glassBottle)"/>
+    <rect x="1142" y="410" width="78" height="108" rx="39" fill="#7D6654"/>
+    <rect x="1142" y="410" width="78" height="108" rx="39" fill="url(#dropperCap)"/>
+    <rect x="1124" y="616" width="114" height="74" rx="18" fill="#FCF8F2" fill-opacity="0.84"/>
+    <path d="M1150 652H1212" stroke="#7D6654" stroke-width="3" stroke-linecap="round"/>
+    <path d="M1150 672H1192" stroke="#7D6654" stroke-opacity="0.54" stroke-width="3" stroke-linecap="round"/>
+  </g>
+
+  <defs>
+    <linearGradient id="bg" x1="800" y1="0" x2="800" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FBF7F2"/>
+      <stop offset="1" stop-color="#F2EBE1"/>
+    </linearGradient>
+    <radialGradient id="haloRight" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(944 250) rotate(90) scale(176 290)">
+      <stop stop-color="#D8E0CD"/>
+      <stop offset="1" stop-color="#D8E0CD" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="haloLeft" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(380 304) rotate(90) scale(166 248)">
+      <stop stop-color="#E7D5C7"/>
+      <stop offset="1" stop-color="#E7D5C7" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="plinth" x1="800" y1="756" x2="800" y2="842" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EEE4D9"/>
+      <stop offset="1" stop-color="#D8CABC"/>
+    </linearGradient>
+    <linearGradient id="creamBottle" x1="568" y1="444" x2="568" y2="774" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FAF5EF"/>
+      <stop offset="1" stop-color="#E5D9CC"/>
+    </linearGradient>
+    <linearGradient id="heroBottle" x1="890" y1="304" x2="890" y2="774" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F7FAF2"/>
+      <stop offset="1" stop-color="#CCD5BE"/>
+    </linearGradient>
+    <linearGradient id="glassBottle" x1="1181" y1="498" x2="1181" y2="774" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F2E6DB"/>
+      <stop offset="1" stop-color="#D8C3B2"/>
+    </linearGradient>
+    <linearGradient id="capWarm" x1="568" y1="386" x2="568" y2="478" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C9B6A1"/>
+      <stop offset="1" stop-color="#A68F78"/>
+    </linearGradient>
+    <linearGradient id="capSage" x1="890" y1="232" x2="890" y2="358" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E4EAD9"/>
+      <stop offset="1" stop-color="#B8C1A8"/>
+    </linearGradient>
+    <linearGradient id="dropperCap" x1="1181" y1="410" x2="1181" y2="518" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#957B67"/>
+      <stop offset="1" stop-color="#6D5646"/>
+    </linearGradient>
+    <filter id="shadowSoft" x="374" y="184" width="962" height="668" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="24"/>
+      <feGaussianBlur stdDeviation="28"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.53 0 0 0 0 0.45 0 0 0 0 0.39 0 0 0 0.18 0"/>
+      <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1_1"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1_1" result="shape"/>
+    </filter>
+  </defs>
+</svg>

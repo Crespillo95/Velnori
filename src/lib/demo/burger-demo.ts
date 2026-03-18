@@ -202,7 +202,7 @@ export const burgerRestaurantDemo: BurgerDemoDefinition = {
   categoryId: "cat-restaurante",
   categorySlug: "restaurante",
   quoteHref: "/quote?demo=ember-stack-demo",
-  backHref: "/catalogo/restaurante",
+  backHref: "/catalogo",
   model: {
     id: "model-ember-stack",
     name: "Ember Stack",
@@ -711,7 +711,7 @@ export const burgerRestaurantDemo: BurgerDemoDefinition = {
       "Los datos están estructurados para convertirse después en contenido administrable, integraciones de mapas, badges de plataformas o routing por ciudad.",
     address: "Calle Fuencarral 128, Madrid",
     phone: "+34 910 45 21 88",
-    email: "hola@emberstack-demo.com",
+    email: "hello@velnoriweb.com",
     hours: [
       { day: "Lun - Jue", value: "13:00 - 00:00" },
       { day: "Vie", value: "13:00 - 01:30" },

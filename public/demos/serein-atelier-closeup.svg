@@ -1,0 +1,59 @@
+<svg width="1200" height="1600" viewBox="0 0 1200 1600" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1200" height="1600" fill="#F7F2EB"/>
+  <rect width="1200" height="1600" fill="url(#bg)"/>
+  <ellipse cx="820" cy="282" rx="264" ry="188" fill="url(#haloTop)"/>
+  <ellipse cx="306" cy="1328" rx="286" ry="170" fill="url(#haloBottom)"/>
+
+  <path d="M96 1142C220 1090 332 1076 452 1086C580 1098 720 1166 868 1156C988 1148 1082 1078 1200 1036V1600H0V1262C40 1224 58 1188 96 1142Z" fill="url(#fabric)"/>
+  <path d="M0 1294C118 1238 244 1216 392 1244C504 1266 632 1328 790 1312C936 1298 1056 1218 1200 1176V1600H0V1294Z" fill="#E8DDD1" fill-opacity="0.84"/>
+
+  <g filter="url(#shadowSoft)">
+    <rect x="406" y="272" width="396" height="934" rx="182" fill="url(#bottle)"/>
+    <rect x="468" y="160" width="272" height="184" rx="84" fill="url(#cap)"/>
+    <rect x="470" y="568" width="268" height="168" rx="34" fill="#FCFAF6" fill-opacity="0.92"/>
+    <path d="M534 640H674" stroke="#667156" stroke-width="5" stroke-linecap="round"/>
+    <path d="M534 680H646" stroke="#667156" stroke-opacity="0.58" stroke-width="5" stroke-linecap="round"/>
+    <path d="M534 718H626" stroke="#667156" stroke-opacity="0.36" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <rect x="178" y="930" width="234" height="184" rx="32" fill="rgba(255,255,255,0.42)" stroke="#C1B3A3" stroke-opacity="0.28"/>
+  <text x="222" y="992" fill="#7D6654" font-family="'Avenir Next', 'Segoe UI', sans-serif" font-size="18" letter-spacing="4">QUIET DROP</text>
+  <text x="222" y="1060" fill="#1B1713" font-family="Georgia, 'Times New Roman', serif" font-size="52" letter-spacing="-2">Barrier</text>
+  <text x="222" y="1118" fill="#1B1713" font-family="Georgia, 'Times New Roman', serif" font-size="52" letter-spacing="-2">first</text>
+
+  <defs>
+    <linearGradient id="bg" x1="600" y1="0" x2="600" y2="1600" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#FBF7F2"/>
+      <stop offset="1" stop-color="#EEE6DD"/>
+    </linearGradient>
+    <radialGradient id="haloTop" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(820 282) rotate(90) scale(188 264)">
+      <stop stop-color="#D6E0CA"/>
+      <stop offset="1" stop-color="#D6E0CA" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="haloBottom" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(306 1328) rotate(90) scale(170 286)">
+      <stop stop-color="#E7D6C8"/>
+      <stop offset="1" stop-color="#E7D6C8" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="fabric" x1="600" y1="1036" x2="600" y2="1600" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F0E6DB"/>
+      <stop offset="1" stop-color="#D9CCBE"/>
+    </linearGradient>
+    <linearGradient id="bottle" x1="604" y1="272" x2="604" y2="1206" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6FAF1"/>
+      <stop offset="1" stop-color="#CDD5C1"/>
+    </linearGradient>
+    <linearGradient id="cap" x1="604" y1="160" x2="604" y2="344" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#E1E8D7"/>
+      <stop offset="1" stop-color="#B6BFA7"/>
+    </linearGradient>
+    <filter id="shadowSoft" x="330" y="110" width="548" height="1172" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="28"/>
+      <feGaussianBlur stdDeviation="38"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.49 0 0 0 0 0.41 0 0 0 0 0.35 0 0 0 0.18 0"/>
+      <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_1_1"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_1_1" result="shape"/>
+    </filter>
+  </defs>
+</svg>

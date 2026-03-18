@@ -107,16 +107,16 @@ function SushiBuffetPreviewContent({
             src={item.image}
           />
           <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,12,16,0.04),rgba(8,12,16,0.1)_42%,rgba(8,12,16,0.42)_100%)]" />
-          <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-4">
-            <div className="rounded-[22px] border border-white/18 bg-[rgba(15,21,26,0.56)] px-4 py-3 text-sm text-white/88 backdrop-blur-md">
-              Pídelo como <span className="font-semibold text-white">{item.number}</span>
-            </div>
-            {item.portionNote ? (
-              <div className="rounded-full border border-white/18 bg-[rgba(15,21,26,0.56)] px-4 py-2 text-[11px] uppercase tracking-[0.22em] text-white/82 backdrop-blur-md">
-                {item.portionNote}
-              </div>
-            ) : null}
+        <div className="absolute inset-x-4 bottom-4 flex items-end justify-between gap-4">
+          <div className="rounded-[22px] border border-white/18 bg-[rgba(15,21,26,0.72)] px-4 py-3 text-sm text-white shadow-[0_8px_24px_rgba(0,0,0,0.22)] backdrop-blur-xl">
+            Pídelo como <span className="font-semibold text-white">{item.number}</span>
           </div>
+          {item.portionNote ? (
+            <div className="rounded-full border border-white/18 bg-[rgba(15,21,26,0.72)] px-4 py-2 text-[11px] uppercase tracking-[0.22em] text-white shadow-[0_8px_24px_rgba(0,0,0,0.22)] backdrop-blur-xl">
+              {item.portionNote}
+            </div>
+          ) : null}
+        </div>
         </div>
 
         <div className="grid gap-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">

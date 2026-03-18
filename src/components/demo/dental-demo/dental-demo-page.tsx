@@ -15,9 +15,14 @@ import {
   Sparkles
 } from "lucide-react";
 
+import { CatalogDemoBridge } from "@/components/demo/catalog-demo-bridge";
 import { Reveal, RevealCta, RevealMetric, RevealText, premiumEase } from "@/components/motion/reveal";
 import { AnimatedGrid } from "@/components/motion/stagger";
 import { dentalClinicDemo, type DentalClinicDemoDefinition } from "@/lib/demo/dental-demo";
+import {
+  getSimilarRequestHrefFromQuoteHref,
+  shouldUseDocumentNavigationHref
+} from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
 
 type DentalDemoPageProps = {
@@ -85,24 +90,29 @@ function DemoButton({
 }) {
   const isPrimary = variant === "primary";
 
-  return (
-    <Link
-      className={cn(
-        "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium tracking-[0.04em] transition duration-300 hover:-translate-y-0.5",
-        isPrimary
-          ? "text-[color:var(--dental-cta-ink)] shadow-[0_22px_60px_var(--dental-glow)]"
-          : "border border-[color:var(--dental-line)] bg-white/50 text-[color:var(--dental-ink)] hover:bg-white/80",
-        className
-      )}
-      href={href}
-      style={
-        isPrimary
-          ? {
-              background: "linear-gradient(135deg, var(--dental-accent-strong), var(--dental-accent))"
-            }
-          : undefined
+  const classes = cn(
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium tracking-[0.04em] transition duration-300 hover:-translate-y-0.5",
+    isPrimary
+      ? "text-[color:var(--dental-cta-ink)] shadow-[0_22px_60px_var(--dental-glow)]"
+      : "border border-[color:var(--dental-line)] bg-white/50 text-[color:var(--dental-ink)] hover:bg-white/80",
+    className
+  );
+  const style = isPrimary
+    ? {
+        background: "linear-gradient(135deg, var(--dental-accent-strong), var(--dental-accent))"
       }
-    >
+    : undefined;
+
+  if (shouldUseDocumentNavigationHref(href)) {
+    return (
+      <a className={classes} href={href} style={style}>
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <Link className={classes} href={href} style={style}>
       {children}
     </Link>
   );
@@ -327,7 +337,7 @@ export function DentalDemoPage({ demo = dentalClinicDemo }: DentalDemoPageProps)
             href={demo.backHref}
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to sector
+            Volver al catalogo
           </Link>
 
           <div className="flex items-center gap-3">
@@ -344,9 +354,9 @@ export function DentalDemoPage({ demo = dentalClinicDemo }: DentalDemoPageProps)
             </div>
             <Link
               className="inline-flex items-center gap-2 rounded-full border border-[color:var(--dental-line)] bg-white/60 px-4 py-2.5 text-[11px] uppercase tracking-[0.24em] text-[color:var(--dental-ink)] backdrop-blur-2xl transition duration-300 hover:-translate-y-0.5"
-              href={demo.quoteHref}
+              href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}
             >
-              Request this demo
+              Pedir algo similar
               <ArrowUpRight className="h-3.5 w-3.5" />
             </Link>
           </div>
@@ -490,7 +500,7 @@ export function DentalDemoPage({ demo = dentalClinicDemo }: DentalDemoPageProps)
 
                 <div className="grid gap-4 sm:grid-cols-2">
                   <div className={cn(softPanelClass, "p-5 sm:p-6")}>
-                    <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--dental-muted)]">Adaptable to</p>
+                    <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--dental-muted)]">Adaptable a</p>
                     <div className="mt-4 flex flex-wrap gap-2">
                       {demo.demoMeta.adaptableTo.map((item) => (
                         <span
@@ -779,7 +789,7 @@ export function DentalDemoPage({ demo = dentalClinicDemo }: DentalDemoPageProps)
                       <ArrowUpRight className="h-4 w-4" />
                     </DemoButton>
                     <DemoButton href="/book" variant="secondary">
-                      Book strategy call
+                      Solicitar llamada estrategica
                     </DemoButton>
                   </div>
 
@@ -807,23 +817,33 @@ export function DentalDemoPage({ demo = dentalClinicDemo }: DentalDemoPageProps)
                 <div className="space-y-5">
                   <div className="flex flex-wrap gap-2">
                     {demo.footer.links.map((item) => (
-                      <Link
-                        className="rounded-full border border-[color:var(--dental-line)] bg-white/55 px-3.5 py-2 text-[10px] uppercase tracking-[0.22em] text-[color:var(--dental-muted)] transition duration-300 hover:bg-white/80 hover:text-[color:var(--dental-ink)]"
-                        href={item.href}
-                        key={item.label}
-                      >
-                        {item.label}
-                      </Link>
+                      shouldUseDocumentNavigationHref(item.href) ? (
+                        <a
+                          className="rounded-full border border-[color:var(--dental-line)] bg-white/55 px-3.5 py-2 text-[10px] uppercase tracking-[0.22em] text-[color:var(--dental-muted)] transition duration-300 hover:bg-white/80 hover:text-[color:var(--dental-ink)]"
+                          href={item.href}
+                          key={item.label}
+                        >
+                          {item.label}
+                        </a>
+                      ) : (
+                        <Link
+                          className="rounded-full border border-[color:var(--dental-line)] bg-white/55 px-3.5 py-2 text-[10px] uppercase tracking-[0.22em] text-[color:var(--dental-muted)] transition duration-300 hover:bg-white/80 hover:text-[color:var(--dental-ink)]"
+                          href={item.href}
+                          key={item.label}
+                        >
+                          {item.label}
+                        </Link>
+                      )
                     ))}
                   </div>
 
                   <div className="flex flex-wrap gap-3">
-                    <DemoButton href={demo.quoteHref}>
-                      Request this concept
+                    <DemoButton href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}>
+                      Pedir algo similar
                       <ArrowUpRight className="h-4 w-4" />
                     </DemoButton>
                     <DemoButton href={demo.backHref} variant="secondary">
-                      Return to dental sector
+                      Volver al catalogo
                     </DemoButton>
                   </div>
                 </div>
@@ -832,6 +852,7 @@ export function DentalDemoPage({ demo = dentalClinicDemo }: DentalDemoPageProps)
           </RevealCta>
         </div>
       </section>
+      <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
   );
 }

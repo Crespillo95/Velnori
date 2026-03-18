@@ -159,7 +159,7 @@ export const premiumLawyerDemo: LawyerDemoDefinition = {
   categoryId: "cat-abogado",
   categorySlug: "abogado",
   quoteHref: "/quote?demo=premium-lawyer-demo",
-  backHref: "/catalogo/abogado",
+  backHref: "/catalogo",
   model: {
     id: "model-premium-lawyer",
     name: "Premium Lawyer Demo",
@@ -182,8 +182,8 @@ export const premiumLawyerDemo: LawyerDemoDefinition = {
       "A premium law firm demo for boutique practices advising companies, investors, and private clients on high-value corporate, tax, wealth, and dispute matters.",
     heroImage:
       "https://images.unsplash.com/photo-1497366754035-f200968a6e72?auto=format&fit=crop&w=1600&q=80",
-    primaryCta: "Request a confidential consultation",
-    secondaryCta: "Review practice areas"
+    primaryCta: "Solicitar una consulta confidencial",
+    secondaryCta: "Ver areas de practica"
   },
   navigation: [
     { label: "Practice Areas", href: "#practice-areas" },
@@ -426,8 +426,8 @@ export const premiumLawyerDemo: LawyerDemoDefinition = {
     details: [
       {
         label: "Email",
-        value: "confidential@aurelinecounsel.com",
-        href: "mailto:confidential@aurelinecounsel.com"
+        value: "hello@velnoriweb.com",
+        href: "mailto:hello@velnoriweb.com"
       },
       {
         label: "Phone",
@@ -443,15 +443,15 @@ export const premiumLawyerDemo: LawyerDemoDefinition = {
   footer: {
     tagline: "Boutique legal counsel for corporate decisions, private wealth, and complex disputes.",
     address: "Paseo de la Castellana 00, Madrid · Meeting by appointment",
-    email: "confidential@aurelinecounsel.com",
+    email: "hello@velnoriweb.com",
     phone: "+34 91 000 00 00",
     links: [
       { label: "Practice Areas", href: "#practice-areas" },
       { label: "Approach", href: "#approach" },
       { label: "Experience", href: "#experience" },
       { label: "Consultation", href: "#consultation" },
-      { label: "Privacy", href: "/legal/privacy" },
-      { label: "Legal Notice", href: "/legal/legal-notice" }
+      { label: "Privacy", href: "/politica-de-privacidad" },
+      { label: "Legal Notice", href: "/aviso-legal" }
     ]
   }
 };

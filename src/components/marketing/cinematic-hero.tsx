@@ -7,6 +7,7 @@ import { useEffect, useRef, useState } from "react";
 
 import { CountUp } from "@/components/motion/count-up";
 import { Magnetic } from "@/components/motion/magnetic";
+import { ProposalCtaGroup } from "@/components/marketing/proposal-cta-group";
 import { Reveal, RevealCta, RevealImage, RevealMetric, RevealText } from "@/components/motion/reveal";
 import { RevealStagger, RevealStaggerItem } from "@/components/motion/stagger";
 import { Button } from "@/components/ui/button";
@@ -27,6 +28,15 @@ export function CinematicHero({ title, subtitle, stats }: HeroProps) {
   const ref = useRef<HTMLElement | null>(null);
   const reduceMotion = useReducedMotion();
   const [isDesktop, setIsDesktop] = useState(false);
+  const safeStats = stats
+    .map((stat) => {
+      const parsed = parseStatValue(stat.value);
+      return {
+        ...stat,
+        parsed
+      };
+    })
+    .filter((stat) => stat.parsed.numeric > 0);
   const { scrollYProgress } = useScroll({
     target: ref,
     offset: ["start start", "end start"]
@@ -82,31 +92,28 @@ export function CinematicHero({ title, subtitle, stats }: HeroProps) {
               >
                 {subtitle}
               </Reveal>
+              <Reveal className="mt-7 text-[11px] uppercase tracking-[0.28em] text-white/44" delay={0.12} preset="metric">
+                Siguiente paso recomendado
+              </Reveal>
               <RevealCta className="mt-8 flex flex-wrap gap-3" delay={0.14}>
                 <Magnetic className="inline-flex">
-                  <Button href="/quote">Pedir solución personalizada</Button>
-                </Magnetic>
-                <Magnetic className="inline-flex">
-                  <Button href="/book" variant="inverted">
-                    Reservar reunión
-                  </Button>
+                  <ProposalCtaGroup />
                 </Magnetic>
               </RevealCta>
-              <RevealStagger className="mt-8 grid max-w-[54rem] gap-4 sm:grid-cols-3 xl:max-w-[48rem]" delay={0.18}>
-                {stats.map((stat) => {
-                  const parsed = parseStatValue(stat.value);
-                  return (
+              {safeStats.length ? (
+                <RevealStagger className="mt-8 grid max-w-[54rem] gap-4 sm:grid-cols-3 xl:max-w-[48rem]" delay={0.18}>
+                  {safeStats.map((stat) => (
                     <RevealStaggerItem key={stat.label} preset="metric">
                       <div className="rounded-[24px] border border-white/10 bg-white/8 px-5 py-5 backdrop-blur-xl">
                         <p className="text-[11px] uppercase tracking-[0.28em] text-white/45">{stat.label}</p>
                         <p className="mt-3 font-display text-4xl text-white">
-                          <CountUp suffix={parsed.suffix} value={parsed.numeric} />
+                          <CountUp suffix={stat.parsed.suffix} value={stat.parsed.numeric} />
                         </p>
                       </div>
                     </RevealStaggerItem>
-                  );
-                })}
-              </RevealStagger>
+                  ))}
+                </RevealStagger>
+              ) : null}
             </motion.div>
 
             <motion.div className="relative xl:col-span-6 xl:pt-4 2xl:col-span-7" style={isDesktop ? { y: collageY } : undefined}>
@@ -126,13 +133,13 @@ export function CinematicHero({ title, subtitle, stats }: HeroProps) {
                   <RevealMetric className="rounded-[24px] border border-white/10 bg-black/34 p-5 backdrop-blur-xl">
                     <p className="text-[11px] uppercase tracking-[0.28em] text-white/48">Qué resolvemos</p>
                     <p className="mt-3 max-w-[10ch] font-display text-[clamp(2rem,10vw,2.9rem)] leading-[0.92] text-white">
-                      Web, IA y operativa digital para negocio real.
+                      Web profesional para captar mejor y transmitir más nivel.
                     </p>
                   </RevealMetric>
                   <RevealMetric className="rounded-[24px] border border-white/10 bg-black/34 p-5 backdrop-blur-xl" delay={0.05}>
                     <p className="text-[11px] uppercase tracking-[0.28em] text-white/48">Cómo se conecta</p>
                     <p className="mt-3 max-w-[10ch] font-display text-[clamp(2rem,10vw,2.9rem)] leading-[0.92] text-white">
-                      Captación, atención y procesos dentro del mismo sistema.
+                      Diseño, contenido y recorridos comerciales dentro de una misma base.
                     </p>
                   </RevealMetric>
                 </div>
@@ -171,17 +178,17 @@ export function CinematicHero({ title, subtitle, stats }: HeroProps) {
                         <div>
                           <p className="text-[11px] uppercase tracking-[0.28em] text-white/62">Qué ofrecemos</p>
                           <p className="mt-3 max-w-[16ch] font-display text-[2.45rem] leading-[0.92] tracking-[-0.05em] text-white 2xl:max-w-[15ch]">
-                            Sistemas digitales que combinan web, automatización y herramientas a medida.
+                            Webs premium con la estructura y el nivel que un negocio serio necesita para vender mejor.
                           </p>
                           <p className="mt-4 max-w-[34rem] text-base leading-8 text-white/82">
-                            Diseñamos la parte visible y también la operativa para que el negocio se presente mejor y funcione con menos fricción.
+                            Diseñamos la parte visible, ordenamos el recorrido comercial y añadimos solo las conexiones que realmente mejoran el proyecto.
                           </p>
                         </div>
                         <div className="grid gap-3">
                           {[
-                            "Web comercial, catálogo o e-commerce según el caso",
-                            "Chat con IA y automatizaciones conectadas al flujo real",
-                            "Bases de datos, paneles o apps internas cuando hacen falta"
+                            "Web corporativa, catálogo o e-commerce según el caso",
+                            "Estructura comercial clara, responsive serio y buena lectura en móvil",
+                            "Formularios, agenda o integraciones útiles cuando de verdad aportan valor"
                           ].map((item) => (
                             <div
                               className="rounded-[20px] border border-white/12 bg-[linear-gradient(180deg,rgba(10,14,19,0.64),rgba(10,14,19,0.38))] px-5 py-4 text-sm leading-7 text-white/92 shadow-[inset_0_1px_0_rgba(255,255,255,0.04)] backdrop-blur-xl"
@@ -204,7 +211,7 @@ export function CinematicHero({ title, subtitle, stats }: HeroProps) {
                       <div>
                         <p className="text-[11px] uppercase tracking-[0.28em] text-white/42">Cómo se plantea</p>
                         <p className="mt-3 text-safe font-display text-[2rem] leading-[0.95] text-white 2xl:text-[2.2rem]">
-                          Capa visible, automatización y sistema a medida dentro de un mismo planteamiento.
+                          Dirección visual, estructura comercial y desarrollo dentro de un mismo planteamiento.
                         </p>
                       </div>
                       <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full border border-white/10 bg-white/10 text-white">
@@ -215,8 +222,8 @@ export function CinematicHero({ title, subtitle, stats }: HeroProps) {
                       {[
                         ["01", "Entendemos el negocio"],
                         ["02", "Definimos la capa visible"],
-                        ["03", "Conectamos procesos e IA"],
-                        ["04", "Entregamos un sistema útil"]
+                        ["03", "Ordenamos mensajes y recorridos"],
+                        ["04", "Entregamos una web útil y sólida"]
                       ].map(([step, label]) => (
                         <div
                           className="flex items-center justify-between gap-4 rounded-[18px] border border-white/10 bg-black/18 px-4 py-3 text-sm text-white/72"
@@ -242,14 +249,14 @@ export function CinematicHero({ title, subtitle, stats }: HeroProps) {
                           </div>
                           <div>
                             <p className="text-[11px] uppercase tracking-[0.28em] text-white/42">Base técnica</p>
-                            <p className="mt-1 text-sm leading-6 text-white/74">Rápida, sólida y preparada para captar, operar y crecer.</p>
+                            <p className="mt-1 text-sm leading-6 text-white/74">Rápida, sólida y preparada para captar, mantener y crecer.</p>
                           </div>
                         </div>
                         <p className="mt-5 max-w-[18rem] font-display text-[clamp(2rem,2.4vw,2.7rem)] leading-[0.94] tracking-[-0.05em] text-white">
-                          Diseño, lógica, datos y automatización dentro del mismo sistema.
+                          Diseño, estructura y desarrollo dentro de una misma base técnica seria.
                         </p>
                         <p className="mt-4 max-w-[24rem] text-sm leading-7 text-white/72">
-                          La portada ya deja claro que Velnori-Web puede resolver desde la web hasta la infraestructura digital que la acompaña.
+                          La portada ya deja claro que Velnori-Web puede resolver la web con una base técnica suficientemente sólida para crecer después.
                         </p>
                       </div>
                       <div className="grid gap-3 sm:grid-cols-3">
@@ -258,12 +265,12 @@ export function CinematicHero({ title, subtitle, stats }: HeroProps) {
                           <p className="mt-2 text-sm leading-6 text-white/74">Interfaz clara, comercial y visualmente potente.</p>
                         </div>
                         <div className="rounded-[18px] border border-white/10 bg-white/6 px-4 py-4">
-                          <p className="text-[11px] uppercase tracking-[0.24em] text-white/42">IA y automatización</p>
-                          <p className="mt-2 text-sm leading-6 text-white/74">Flujos conectados para atención, gestión y soporte.</p>
+                          <p className="text-[11px] uppercase tracking-[0.24em] text-white/42">Captación</p>
+                          <p className="mt-2 text-sm leading-6 text-white/74">CTA, formularios y recorridos pensados para convertir mejor.</p>
                         </div>
                         <div className="rounded-[18px] border border-white/10 bg-white/6 px-4 py-4">
-                          <p className="text-[11px] uppercase tracking-[0.24em] text-white/42">Apps y datos</p>
-                          <p className="mt-2 text-sm leading-6 text-white/74">Bases de datos, paneles y módulos adaptados al negocio.</p>
+                          <p className="text-[11px] uppercase tracking-[0.24em] text-white/42">Base</p>
+                          <p className="mt-2 text-sm leading-6 text-white/74">Estructura seria para mantener, editar y seguir mejorando.</p>
                         </div>
                       </div>
                     </div>

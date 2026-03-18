@@ -1,0 +1,104 @@
+<svg width="1600" height="1200" viewBox="0 0 1600 1200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1600" height="1200" fill="#F5F1EA"/>
+  <rect width="1600" height="1200" fill="url(#sky)"/>
+  <ellipse cx="1120" cy="220" rx="280" ry="172" fill="url(#sun)"/>
+  <path d="M0 768C160 724 302 704 452 710C648 718 782 778 952 786C1134 794 1308 714 1600 730V1200H0V768Z" fill="url(#duneBack)"/>
+  <path d="M0 882C158 822 292 786 476 800C644 812 796 884 976 890C1176 896 1292 806 1600 830V1200H0V882Z" fill="url(#duneFront)"/>
+  <path d="M120 874C278 842 404 838 554 858C690 876 824 938 958 944C1080 950 1216 900 1450 908V1200H120V874Z" fill="url(#water)"/>
+  <path d="M112 920C276 884 388 884 526 902C670 922 790 992 928 1000C1078 1008 1216 960 1422 972V1200H112V920Z" fill="url(#reflectionFade)"/>
+
+  <g filter="url(#frameShadow)">
+    <rect x="378" y="254" width="854" height="480" rx="10" fill="url(#shell)"/>
+    <rect x="438" y="314" width="734" height="360" rx="6" fill="url(#innerPanel)"/>
+    <rect x="524" y="356" width="562" height="278" rx="4" fill="url(#veilBase)" fill-opacity="0.9"/>
+    <path d="M524 356H1086V634H524V356Z" fill="url(#veilLines)" fill-opacity="0.84"/>
+    <path d="M616 376H1012V604H616V376Z" fill="url(#interiorGlow)" opacity="0.34"/>
+    <path d="M412 286H1188V702H412V286Z" stroke="url(#shellEdge)" stroke-width="10" stroke-opacity="0.46"/>
+  </g>
+
+  <path d="M414 726H1188L1266 846H332L414 726Z" fill="url(#slab)"/>
+  <path d="M414 726H1188" stroke="#201B18" stroke-opacity="0.14" stroke-width="8"/>
+
+  <g opacity="0.72">
+    <path d="M94 788C156 730 224 706 312 710C256 758 252 844 182 918C138 886 118 848 94 788Z" fill="url(#grassLeft)"/>
+    <path d="M1490 786C1440 736 1366 710 1276 714C1340 770 1348 844 1414 916C1452 886 1474 846 1490 786Z" fill="url(#grassRight)"/>
+  </g>
+
+  <path d="M554 900C650 914 764 920 866 914C956 908 1032 886 1112 882V898C1028 918 944 936 856 940C744 946 648 936 554 916V900Z" fill="#C68152" fill-opacity="0.36"/>
+
+  <defs>
+    <linearGradient id="sky" x1="800" y1="0" x2="800" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F8F6F1"/>
+      <stop offset="0.48" stop-color="#EBE6DE"/>
+      <stop offset="1" stop-color="#DAD4CB"/>
+    </linearGradient>
+    <radialGradient id="sun" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1120 220) rotate(90) scale(172 280)">
+      <stop stop-color="#F3D6AD"/>
+      <stop offset="1" stop-color="#F3D6AD" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="duneBack" x1="800" y1="710" x2="800" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#A59A87"/>
+      <stop offset="1" stop-color="#7A7267"/>
+    </linearGradient>
+    <linearGradient id="duneFront" x1="800" y1="800" x2="800" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#756F61"/>
+      <stop offset="1" stop-color="#4D4B45"/>
+    </linearGradient>
+    <linearGradient id="water" x1="785" y1="858" x2="802" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7A8DA2" stop-opacity="0.92"/>
+      <stop offset="0.52" stop-color="#3B4550"/>
+      <stop offset="1" stop-color="#1E242A"/>
+    </linearGradient>
+    <linearGradient id="reflectionFade" x1="767" y1="920" x2="767" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#B8C7D8" stop-opacity="0.15"/>
+      <stop offset="1" stop-color="#B8C7D8" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="shell" x1="378" y1="254" x2="1232" y2="734" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#C77443"/>
+      <stop offset="0.52" stop-color="#8B4728"/>
+      <stop offset="1" stop-color="#592E1C"/>
+    </linearGradient>
+    <linearGradient id="innerPanel" x1="438" y1="314" x2="1172" y2="674" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#291E1A"/>
+      <stop offset="1" stop-color="#0E0F11"/>
+    </linearGradient>
+    <linearGradient id="veilBase" x1="805" y1="356" x2="805" y2="634" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#76818B"/>
+      <stop offset="1" stop-color="#3D4348"/>
+    </linearGradient>
+    <pattern id="veilLines" width="14" height="14" patternUnits="userSpaceOnUse">
+      <rect width="14" height="14" fill="transparent"/>
+      <rect x="0" width="4" height="14" fill="#DEE5EC" fill-opacity="0.42"/>
+      <rect x="6" width="2" height="14" fill="#919AA1" fill-opacity="0.36"/>
+    </pattern>
+    <radialGradient id="interiorGlow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(814 482) rotate(90) scale(198 282)">
+      <stop stop-color="#F8FBFF"/>
+      <stop offset="1" stop-color="#F8FBFF" stop-opacity="0"/>
+    </radialGradient>
+    <linearGradient id="shellEdge" x1="800" y1="286" x2="800" y2="702" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F6CAA3"/>
+      <stop offset="1" stop-color="#3B1F15"/>
+    </linearGradient>
+    <linearGradient id="slab" x1="799" y1="726" x2="799" y2="846" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DAD4CC"/>
+      <stop offset="1" stop-color="#ACA59A"/>
+    </linearGradient>
+    <linearGradient id="grassLeft" x1="203" y1="710" x2="203" y2="918" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#7A7B5A"/>
+      <stop offset="1" stop-color="#44483D"/>
+    </linearGradient>
+    <linearGradient id="grassRight" x1="1383" y1="714" x2="1383" y2="916" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#74795E"/>
+      <stop offset="1" stop-color="#3F453E"/>
+    </linearGradient>
+    <filter id="frameShadow" x="274" y="194" width="1062" height="640" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+      <feFlood flood-opacity="0" result="BackgroundImageFix"/>
+      <feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+      <feOffset dy="26"/>
+      <feGaussianBlur stdDeviation="52"/>
+      <feColorMatrix type="matrix" values="0 0 0 0 0.109804 0 0 0 0 0.0901961 0 0 0 0 0.0823529 0 0 0 0.3 0"/>
+      <feBlend mode="normal" in2="BackgroundImageFix" result="effect1_dropShadow_0_1"/>
+      <feBlend mode="normal" in="SourceGraphic" in2="effect1_dropShadow_0_1" result="shape"/>
+    </filter>
+  </defs>
+</svg>

@@ -1,6 +1,7 @@
 "use client";
 
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties, FormEvent, ReactNode } from "react";
+import { useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion } from "framer-motion";
@@ -21,6 +22,11 @@ import { BarberHeroStage } from "@/components/demo/barber-demo/barber-hero-stage
 import { Reveal } from "@/components/motion/reveal";
 import { AnimatedGrid } from "@/components/motion/stagger";
 import type { BarberDemoDefinition, BarberThemePresetKey } from "@/lib/demo/barber-demo";
+import {
+  getSimilarRequestHrefFromQuoteHref,
+  shouldUseDocumentNavigationHref
+} from "@/lib/marketing/similar-request";
+import { buildCanonicalDemoPath } from "@/lib/seo/demo-routes";
 import { cn } from "@/lib/utils";
 
 const containerClass = "mx-auto w-full max-w-[1540px] px-4 sm:px-6 lg:px-8";
@@ -117,9 +123,15 @@ function DemoButton({
 }) {
   const classes = cn(variant === "primary" ? primaryButtonClass : secondaryButtonClass, className);
 
-  if (external) {
+  if (external || shouldUseDocumentNavigationHref(href)) {
     return (
-      <a className={classes} href={href} rel="noreferrer" style={style} target="_blank">
+      <a
+        className={classes}
+        href={href}
+        rel={external ? "noreferrer" : undefined}
+        style={style}
+        target={external ? "_blank" : undefined}
+      >
         {children}
       </a>
     );
@@ -330,7 +342,10 @@ function ThemePresetCard({
           ? "border-transparent"
           : "border-[color:var(--barber-line)] bg-white/[0.03]"
       )}
-      href={`/demo/${demo.slug}?theme=${presetKey}`}
+      href={`${buildCanonicalDemoPath(demo.slug, {
+        categorySlug: demo.categorySlug,
+        sector: demo.pageMeta.sector
+      })}?theme=${presetKey}`}
       scroll={false}
       style={
         active
@@ -351,11 +366,17 @@ function ThemePresetCard({
 
 export function BarberDemoPage({ demo }: { demo: BarberDemoDefinition }) {
   const reduceMotion = useReducedMotion();
+  const [bookingPreviewSubmitted, setBookingPreviewSubmitted] = useState(false);
   const themeStyle = getThemeStyle(demo);
   const [heroLead, heroAccent] = splitHeadline(demo.hero.title);
   const [featuredLook, ...supportingLooks] = demo.lookbook.items;
   const activeTheme = demo.themePresets[demo.activeTheme];
   const themeKeys = Object.keys(demo.themePresets) as BarberThemePresetKey[];
+
+  function handleBookingPreviewSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setBookingPreviewSubmitted(true);
+  }
 
   return (
     <main
@@ -419,8 +440,12 @@ export function BarberDemoPage({ demo }: { demo: BarberDemoDefinition }) {
           </nav>
 
           <div className="flex items-center gap-2">
-            <DemoButton className="hidden md:inline-flex" href={demo.quoteHref} variant="secondary">
-              Solicitar demo
+            <DemoButton
+              className="hidden md:inline-flex"
+              href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}
+              variant="secondary"
+            >
+              Pedir algo similar
             </DemoButton>
             <DemoButton href="#booking">Reservar ahora</DemoButton>
           </div>
@@ -731,7 +756,14 @@ export function BarberDemoPage({ demo }: { demo: BarberDemoDefinition }) {
               </div>
 
               <div className="px-6 py-10 sm:px-8 lg:py-12 xl:px-10">
-                <form className="grid gap-4 md:grid-cols-2">
+                <div className="mb-4 rounded-[22px] border border-[color:var(--barber-line)] bg-white/[0.03] px-4 py-4 text-sm leading-7 text-[color:var(--barber-muted)]">
+                  <p className="text-[11px] uppercase tracking-[0.24em] text-[color:var(--barber-accent)]">Demo interactiva</p>
+                  <p className="mt-2">
+                    Esta reserva es una vista de catálogo. No confirma citas reales desde la demo:
+                    al continuar validas el flujo y después puedes pedir una versión conectada a tu negocio.
+                  </p>
+                </div>
+                <form className="grid gap-4 md:grid-cols-2" onSubmit={handleBookingPreviewSubmit}>
                   <label className="space-y-2 text-sm text-[color:var(--barber-muted)]">
                     <span>Servicio</span>
                     <select className={inputClass} defaultValue={demo.booking.preview.services[0]} name="service">
@@ -802,6 +834,19 @@ export function BarberDemoPage({ demo }: { demo: BarberDemoDefinition }) {
                     </button>
                   </div>
                 </form>
+                {bookingPreviewSubmitted ? (
+                  <div
+                    aria-live="polite"
+                    className="mt-4 rounded-[22px] border border-[color:var(--barber-accent)]/30 bg-[color:var(--barber-accent)]/10 px-4 py-4 text-sm leading-7 text-[color:var(--barber-ink)]"
+                    role="status"
+                  >
+                    <p className="text-[11px] uppercase tracking-[0.24em] text-[color:var(--barber-accent)]">Reserva de demo completada</p>
+                    <p className="mt-2">
+                      La demo no bloquea huecos reales. Si te interesa una experiencia de reserva
+                      como esta, pide una versión conectada a tu agenda y confirmación real.
+                    </p>
+                  </div>
+                ) : null}
               </div>
             </div>
           </Surface>
@@ -915,7 +960,7 @@ export function BarberDemoPage({ demo }: { demo: BarberDemoDefinition }) {
           <Surface className="p-6 sm:p-7">
             <div className="mb-6 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
               <div className="max-w-2xl space-y-3">
-                <p className="text-[10px] uppercase tracking-[0.3em] text-[color:var(--barber-muted)]">Theme / config presets</p>
+                <p className="text-[10px] uppercase tracking-[0.3em] text-[color:var(--barber-muted)]">Direcciones de marca</p>
                 <h3 className={cn(displayFontClass, "text-3xl tracking-[-0.04em] text-[color:var(--barber-ink)]")}>
                   Un mismo demo, cinco direcciones de marca listas para barberías distintas.
                 </h3>

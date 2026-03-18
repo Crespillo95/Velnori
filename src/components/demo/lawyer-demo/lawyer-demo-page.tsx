@@ -1,18 +1,28 @@
 "use client";
 
 import type { CSSProperties, ReactNode } from "react";
-import { useRef } from "react";
+import { useActionState, useEffect, useRef } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { ArrowLeft, ArrowUpRight, Check, Mail, MapPin, Phone, ShieldCheck } from "lucide-react";
+import { useFormStatus } from "react-dom";
 
+import { CatalogDemoBridge } from "@/components/demo/catalog-demo-bridge";
+import { FormRuntimeMetadataFields } from "@/components/marketing/form-runtime-metadata-fields";
 import { Reveal, RevealCta, RevealText } from "@/components/motion/reveal";
 import { AnimatedGrid } from "@/components/motion/stagger";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { submitLawyerDemoLeadAction } from "@/lib/actions/forms";
+import { idleActionState } from "@/lib/actions/shared";
 import type { LawyerDemoDefinition } from "@/lib/demo/lawyer-demo";
 import { premiumLawyerDemo } from "@/lib/demo/lawyer-demo";
+import { legalRoutes } from "@/lib/legal/config";
+import {
+  getSimilarRequestHrefFromQuoteHref,
+  shouldUseDocumentNavigationHref
+} from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
 
 type LawyerDemoPageProps = {
@@ -84,22 +94,27 @@ function DemoButton({
         ? "border border-[color:var(--law-line)] bg-white/[0.05] text-[color:var(--law-ink)] hover:bg-white/[0.08]"
         : "border border-transparent bg-transparent text-[color:var(--law-muted)] hover:bg-white/[0.06] hover:text-[color:var(--law-ink)]";
 
-  return (
-    <Link
-      className={cn(
-        "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium tracking-[0.04em] transition duration-300 hover:-translate-y-0.5",
-        classNames,
-        className
-      )}
-      href={href}
-      style={
-        isPrimary
-          ? {
-              background: "linear-gradient(135deg, var(--law-accent), var(--law-accent-strong))"
-            }
-          : undefined
+  const classes = cn(
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium tracking-[0.04em] transition duration-300 hover:-translate-y-0.5",
+    classNames,
+    className
+  );
+  const style = isPrimary
+    ? {
+        background: "linear-gradient(135deg, var(--law-accent), var(--law-accent-strong))"
       }
-    >
+    : undefined;
+
+  if (shouldUseDocumentNavigationHref(href)) {
+    return (
+      <a className={classes} href={href} style={style}>
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <Link className={classes} href={href} style={style}>
       {children}
     </Link>
   );
@@ -262,15 +277,65 @@ function TestimonialCard({
   );
 }
 
+function LawyerDemoSubmitButton() {
+  const { pending } = useFormStatus();
+
+  return (
+    <button
+      className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium tracking-[0.04em] text-[color:var(--law-cta-ink)] shadow-[0_22px_60px_var(--law-accent-glow)] transition duration-300 hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-70"
+      disabled={pending}
+      style={{
+        background: "linear-gradient(135deg, var(--law-accent), var(--law-accent-strong))"
+      }}
+      type="submit"
+    >
+      {pending ? "Enviando..." : "Continue to private briefing"}
+      {!pending ? <ArrowUpRight className="h-4 w-4" /> : null}
+    </button>
+  );
+}
+
 export function LawyerDemoPage({ demo = premiumLawyerDemo }: LawyerDemoPageProps) {
   const reduceMotion = useReducedMotion();
   const heroRef = useRef<HTMLElement | null>(null);
+  const draftRef = useRef<{
+    company: string;
+    email: string;
+    name: string;
+    objectives: string;
+  } | null>(null);
+  const [state, formAction] = useActionState(submitLawyerDemoLeadAction, idleActionState);
   const { scrollYProgress } = useScroll({
     target: heroRef,
     offset: ["start start", "end start"]
   });
   const heroImageY = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [0, 28]);
   const heroGlowY = useTransform(scrollYProgress, [0, 1], reduceMotion ? [0, 0] : [0, -40]);
+  const fieldErrors = state.fieldErrors ?? {};
+
+  useEffect(() => {
+    if (state.status !== "success" || !draftRef.current) {
+      return;
+    }
+
+    try {
+      window.sessionStorage.setItem(
+        "velnori:lawyer-intake-draft",
+        JSON.stringify({
+          budgetRange: "A definir tras revisión inicial",
+          company: draftRef.current.company,
+          email: draftRef.current.email,
+          name: draftRef.current.name,
+          objectives: draftRef.current.objectives,
+          projectType: "Asunto legal premium / despacho"
+        })
+      );
+    } catch (error) {
+      console.error("Unable to persist lawyer intake draft in session storage.", error);
+    }
+
+    window.location.assign(demo.quoteHref);
+  }, [demo.quoteHref, state.status]);
 
   return (
     <main
@@ -288,7 +353,7 @@ export function LawyerDemoPage({ demo = premiumLawyerDemo }: LawyerDemoPageProps
             href={demo.backHref}
           >
             <ArrowLeft className="h-3.5 w-3.5" />
-            Back to catalog
+            Volver al catalogo
           </Link>
 
           <nav className="hidden items-center gap-1 lg:flex">
@@ -303,8 +368,12 @@ export function LawyerDemoPage({ demo = premiumLawyerDemo }: LawyerDemoPageProps
             ))}
           </nav>
 
-          <DemoButton className="min-h-10 px-4 text-[11px] uppercase tracking-[0.24em]" href={demo.quoteHref} variant="secondary">
-            Request this style
+          <DemoButton
+            className="min-h-10 px-4 text-[11px] uppercase tracking-[0.24em]"
+            href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}
+            variant="secondary"
+          >
+            Pedir algo similar
             <ArrowUpRight className="h-3.5 w-3.5" />
           </DemoButton>
         </div>
@@ -566,8 +635,21 @@ export function LawyerDemoPage({ demo = premiumLawyerDemo }: LawyerDemoPageProps
 
             <Reveal className={cn(panelClass, "p-6 sm:p-8")} delay={0.12} preset="card">
               <div className="grid gap-8 lg:grid-cols-[minmax(0,0.95fr)_minmax(0,0.8fr)]">
-                <form action="/quote" className="grid gap-4" method="get">
-                  <input name="demo" type="hidden" value={demo.slug} />
+                <form
+                  action={formAction}
+                  className="grid gap-4"
+                  onSubmitCapture={(event) => {
+                    const formData = new FormData(event.currentTarget);
+                    draftRef.current = {
+                      company: String(formData.get("company") ?? ""),
+                      email: String(formData.get("email") ?? ""),
+                      name: String(formData.get("name") ?? ""),
+                      objectives: String(formData.get("brief") ?? "")
+                    };
+                  }}
+                >
+                  <FormRuntimeMetadataFields source="demo-lawyer-consultation" />
+                  <input autoComplete="off" className="hidden" name="website" tabIndex={-1} type="text" />
                   <div className="grid gap-4 sm:grid-cols-2">
                     <label className="grid gap-2 text-sm text-[color:var(--law-muted)]">
                       Name
@@ -578,6 +660,9 @@ export function LawyerDemoPage({ demo = premiumLawyerDemo }: LawyerDemoPageProps
                         required
                         type="text"
                       />
+                      {fieldErrors.name?.[0] ? (
+                        <span className="text-sm text-[#f3b4b4]">{fieldErrors.name[0]}</span>
+                      ) : null}
                     </label>
                     <label className="grid gap-2 text-sm text-[color:var(--law-muted)]">
                       Work email
@@ -588,6 +673,9 @@ export function LawyerDemoPage({ demo = premiumLawyerDemo }: LawyerDemoPageProps
                         required
                         type="email"
                       />
+                      {fieldErrors.email?.[0] ? (
+                        <span className="text-sm text-[#f3b4b4]">{fieldErrors.email[0]}</span>
+                      ) : null}
                     </label>
                   </div>
                   <label className="grid gap-2 text-sm text-[color:var(--law-muted)]">
@@ -598,6 +686,9 @@ export function LawyerDemoPage({ demo = premiumLawyerDemo }: LawyerDemoPageProps
                       placeholder="Optional"
                       type="text"
                     />
+                    {fieldErrors.company?.[0] ? (
+                      <span className="text-sm text-[#f3b4b4]">{fieldErrors.company[0]}</span>
+                    ) : null}
                   </label>
                   <label className="grid gap-2 text-sm text-[color:var(--law-muted)]">
                     Matter summary
@@ -607,17 +698,58 @@ export function LawyerDemoPage({ demo = premiumLawyerDemo }: LawyerDemoPageProps
                       placeholder="Briefly describe the matter, timing, and any immediate priorities."
                       required
                     />
+                    {fieldErrors.brief?.[0] ? (
+                      <span className="text-sm text-[#f3b4b4]">{fieldErrors.brief[0]}</span>
+                    ) : null}
                   </label>
-                  <button
-                    className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium tracking-[0.04em] text-[color:var(--law-cta-ink)] shadow-[0_22px_60px_var(--law-accent-glow)] transition duration-300 hover:-translate-y-0.5"
-                    style={{
-                      background: "linear-gradient(135deg, var(--law-accent), var(--law-accent-strong))"
-                    }}
-                    type="submit"
-                  >
-                    Continue to confidential intake
-                    <ArrowUpRight className="h-4 w-4" />
-                  </button>
+                  <div className="rounded-[22px] border border-[color:var(--law-line)] bg-white/[0.04] px-4 py-4 text-sm leading-7 text-[color:var(--law-muted)]">
+                    <label className="flex items-start gap-3" htmlFor="lawyer-privacy-consent">
+                      <input
+                        aria-invalid={Boolean(fieldErrors.privacyConsent?.[0])}
+                        className="consent-checkbox mt-1"
+                        id="lawyer-privacy-consent"
+                        name="privacyConsent"
+                        required
+                        type="checkbox"
+                        value="accepted"
+                      />
+                      <span>
+                        He leído y acepto la{" "}
+                        <Link
+                          className="text-[color:var(--law-accent)] underline underline-offset-4"
+                          href={legalRoutes.privacy}
+                          rel="noopener noreferrer"
+                          target="_blank"
+                        >
+                          Política de Privacidad
+                        </Link>
+                        .
+                      </span>
+                    </label>
+                    <p className="mt-2 text-xs leading-6 text-[color:var(--law-muted)]">
+                      Necesario para tratar el resumen enviado y responderte con el siguiente paso.
+                    </p>
+                    {fieldErrors.privacyConsent?.[0] ? (
+                      <span className="mt-2 block text-sm text-[#f3b4b4]">
+                        {fieldErrors.privacyConsent[0]}
+                      </span>
+                    ) : null}
+                  </div>
+                  <LawyerDemoSubmitButton />
+                  {state.status === "error" && state.message ? (
+                    <p className="rounded-[18px] border border-[#b45d5d]/35 bg-[#3f151a]/40 px-4 py-3 text-sm leading-7 text-[#f3dede]">
+                      {state.message}
+                    </p>
+                  ) : null}
+                  {state.status === "success" ? (
+                    <p className="rounded-[18px] border border-[color:var(--law-accent)]/25 bg-[color:var(--law-accent-soft)]/20 px-4 py-3 text-sm leading-7 text-[color:var(--law-ink)]">
+                      {state.message}
+                    </p>
+                  ) : null}
+                  <p className="text-sm leading-7 text-[color:var(--law-muted)]">
+                    This handoff keeps your summary inside this browser session and never places
+                    names, email or matter notes in the address bar.
+                  </p>
                 </form>
 
                 <div className="space-y-4">
@@ -685,6 +817,7 @@ export function LawyerDemoPage({ demo = premiumLawyerDemo }: LawyerDemoPageProps
           </div>
         </div>
       </footer>
+      <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
   );
 }

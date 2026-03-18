@@ -1,15 +1,14 @@
 "use client";
 
 import { BriefcaseBusiness, ClipboardList, Code2, Compass, Rocket, SearchCheck } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
+import { useMemo, useRef } from "react";
 import { motion } from "framer-motion";
 
+import { useActiveScrollTarget } from "@/hooks/use-active-scroll-target";
 import { Reveal, RevealCta, RevealText } from "@/components/motion/reveal";
+import { Button } from "@/components/ui/button";
+import { ctaLabels } from "@/lib/marketing/cta";
 import { cn } from "@/lib/utils";
-
-gsap.registerPlugin(ScrollTrigger);
 
 type ProcessStep = {
   title: string;
@@ -23,24 +22,14 @@ const stepIcons = [BriefcaseBusiness, Compass, ClipboardList, Code2, SearchCheck
 
 export function ProcessWalkthrough({ steps }: { steps: ProcessStep[] }) {
   const rootRef = useRef<HTMLDivElement | null>(null);
-  const [activeIndex, setActiveIndex] = useState(0);
+  const stepIndexes = useMemo(() => steps.map((_, index) => index), [steps]);
+  const [activeIndex = 0, setActiveIndex] = useActiveScrollTarget({
+    items: stepIndexes,
+    attribute: "data-process",
+    initialActiveId: 0,
+    rootMargin: "-34% 0px -34% 0px"
+  });
   const activeStep = steps[activeIndex] ?? steps[0];
-
-  useEffect(() => {
-    const ctx = gsap.context(() => {
-      steps.forEach((step, index) => {
-        ScrollTrigger.create({
-          trigger: `[data-process='${index}']`,
-          start: "top center+=6%",
-          end: "bottom center",
-          onEnter: () => setActiveIndex(index),
-          onEnterBack: () => setActiveIndex(index)
-        });
-      });
-    }, rootRef);
-
-    return () => ctx.revert();
-  }, [steps]);
 
   return (
     <section className="section-space ambient-divider" ref={rootRef}>
@@ -103,6 +92,7 @@ export function ProcessWalkthrough({ steps }: { steps: ProcessStep[] }) {
               <div className="mt-4 flex flex-wrap gap-2">
                 {steps.map((step, index) => (
                   <button
+                    aria-label={`Ir al paso ${index + 1}: ${step.title}`}
                     className={cn(
                       "rounded-full border px-3 py-2 text-[11px] uppercase tracking-[0.22em] transition",
                       activeIndex === index
@@ -123,18 +113,9 @@ export function ProcessWalkthrough({ steps }: { steps: ProcessStep[] }) {
             </div>
 
             <RevealCta className="mt-6 flex flex-wrap gap-3">
-              <a
-                className="inline-flex min-h-11 items-center rounded-full border border-[#6fc8da]/18 bg-[#16a3bf]/16 px-5 text-sm text-[#dff7fb] transition duration-300 hover:-translate-y-0.5 hover:bg-[#16a3bf]/22"
-                href="/book"
-              >
-                Reservar reunión
-              </a>
-              <a
-                className="inline-flex min-h-11 items-center rounded-full border border-white/10 px-5 text-sm text-white/66 transition duration-300 hover:-translate-y-0.5 hover:bg-white/8 hover:text-white"
-                href="/quote"
-              >
-                Pedir propuesta
-              </a>
+              <Button className="min-h-11 px-5 text-sm" href="/book" variant="ghost">
+                {ctaLabels.book}
+              </Button>
             </RevealCta>
           </div>
         </div>

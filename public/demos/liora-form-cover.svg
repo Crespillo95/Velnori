@@ -1,0 +1,46 @@
+<svg width="1600" height="1200" viewBox="0 0 1600 1200" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <rect width="1600" height="1200" fill="#ECE5DB"/>
+  <rect width="492" height="1200" fill="#F7F3EC"/>
+  <rect x="492" width="1108" height="1200" fill="url(#stage)"/>
+  <rect x="620" y="70" width="188" height="48" rx="24" fill="rgba(255,255,255,0.5)" stroke="rgba(24,20,17,0.16)"/>
+  <text x="662" y="100" fill="#5D584F" font-family="Arial, sans-serif" font-size="24" letter-spacing="1.5">LATEST DROP</text>
+  <text x="82" y="126" fill="#181411" font-family="Arial, sans-serif" font-size="74" font-weight="700">LIORA FORM</text>
+  <text x="82" y="250" fill="#181411" font-family="Arial, sans-serif" font-size="28" font-style="italic">Quiet design. Clear buying signals.</text>
+  <text x="82" y="314" fill="#181411" font-family="Arial, sans-serif" font-size="30">Furniture for calmer rooms, staged</text>
+  <text x="82" y="354" fill="#181411" font-family="Arial, sans-serif" font-size="30">with the polish of a premium</text>
+  <text x="82" y="394" fill="#181411" font-family="Arial, sans-serif" font-size="30">Shopify storefront.</text>
+  <text x="82" y="822" fill="#181411" font-family="Arial, sans-serif" font-size="40" font-weight="700">Shop</text>
+  <text x="82" y="886" fill="#181411" font-family="Arial, sans-serif" font-size="32">New arrivals</text>
+  <text x="82" y="932" fill="#181411" font-family="Arial, sans-serif" font-size="32">Lounge chairs</text>
+  <text x="82" y="978" fill="#181411" font-family="Arial, sans-serif" font-size="32">Lighting</text>
+  <text x="82" y="1024" fill="#181411" font-family="Arial, sans-serif" font-size="32">Storage</text>
+  <text x="1182" y="104" fill="#181411" font-family="Arial, sans-serif" font-size="24" font-weight="700">HOME</text>
+  <text x="1280" y="104" fill="#615A53" font-family="Arial, sans-serif" font-size="24" font-weight="700">FEATURED</text>
+  <text x="1416" y="104" fill="#615A53" font-family="Arial, sans-serif" font-size="24" font-weight="700">SHOP ALL</text>
+  <rect x="1460" y="54" width="110" height="50" rx="12" fill="#181411"/>
+  <text x="1491" y="86" fill="#F7F3EC" font-family="Arial, sans-serif" font-size="24" font-weight="700">CART</text>
+  <ellipse cx="1008" cy="948" rx="312" ry="48" fill="rgba(24,20,17,0.16)"/>
+  <g transform="translate(960 340)">
+    <rect x="-142" y="392" width="284" height="44" rx="22" fill="#2F3428"/>
+    <rect x="-180" y="120" width="160" height="196" rx="80" transform="rotate(-18 -180 120)" fill="#4A5740"/>
+    <rect x="-32" y="110" width="224" height="220" rx="98" transform="rotate(9 -32 110)" fill="#556248"/>
+    <rect x="-74" y="260" width="272" height="108" rx="54" fill="#5D6C4F"/>
+    <path d="M-18 350H8L-38 476H-72L-18 350Z" fill="#353A2E"/>
+    <path d="M124 350H154L206 476H170L124 350Z" fill="#353A2E"/>
+    <rect x="-46" y="350" width="188" height="26" rx="13" fill="#49533E"/>
+  </g>
+  <rect x="916" y="844" width="586" height="320" rx="22" fill="rgba(255,255,255,0.82)" stroke="rgba(24,20,17,0.08)"/>
+  <rect x="940" y="872" width="122" height="34" rx="17" fill="#181411"/>
+  <text x="968" y="894" fill="#F7F3EC" font-family="Arial, sans-serif" font-size="18" font-weight="700">BEST SELLER</text>
+  <text x="940" y="978" fill="#181411" font-family="Arial, sans-serif" font-size="54" font-weight="700">Ridge Lounge Chair</text>
+  <text x="940" y="1060" fill="#524B43" font-family="Arial, sans-serif" font-size="28">Leather shell, oak frame, quiet premium comfort.</text>
+  <text x="940" y="1126" fill="#181411" font-family="Arial, sans-serif" font-size="52" font-weight="700">EUR 860</text>
+  <rect x="1234" y="1060" width="230" height="74" rx="16" fill="#181411"/>
+  <text x="1292" y="1106" fill="#F7F3EC" font-family="Arial, sans-serif" font-size="30" font-weight="700">ADD TO CART</text>
+  <defs>
+    <linearGradient id="stage" x1="492" y1="0" x2="1600" y2="1200" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#DDD6CD"/>
+      <stop offset="1" stop-color="#D3CBC1"/>
+    </linearGradient>
+  </defs>
+</svg>

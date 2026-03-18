@@ -55,6 +55,49 @@ enum RoleKey {
   EDITOR
 }
 
+enum UserRole {
+  ADMIN
+  CLIENT
+}
+
+enum ProjectStatus {
+  PENDING_BRIEFING
+  BRIEFING_RECEIVED
+  IN_DESIGN
+  IN_DEVELOPMENT
+  INTERNAL_REVIEW
+  CLIENT_REVIEW
+  CHANGES_REQUESTED
+  READY_TO_PUBLISH
+  PUBLISHED
+  MAINTENANCE_ACTIVE
+}
+
+enum SubscriptionStatus {
+  INACTIVE
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  PAUSED
+}
+
+enum InvoiceStatus {
+  DRAFT
+  OPEN
+  PAID
+  VOID
+  UNCOLLECTIBLE
+}
+
+enum ProjectFileType {
+  DELIVERABLE
+  DOCUMENT
+  ASSET
+  CONTRACT
+  OTHER
+}
+
 model Role {
   id          String      @id @default(cuid())
   name        String
@@ -196,6 +239,7 @@ model DemoPage {
   sortOrder      Int          @default(0)
   seoTitle       String?
   seoDescription String?
+  projects       Project[]    @relation("ProjectAssignedDemo")
   createdAt      DateTime     @default(now())
   updatedAt      DateTime     @updatedAt
   deletedAt      DateTime?
@@ -292,6 +336,8 @@ model Lead {
   source          String?
   status          LeadStatus       @default(NEW)
   notes           String?
+  privacyConsentAccepted   Boolean  @default(false)
+  privacyConsentAcceptedAt DateTime?
   lastActivityAt  DateTime?
   contactMessages ContactMessage[]
   quoteRequests   QuoteRequest[]
@@ -311,6 +357,8 @@ model ContactMessage {
   phone       String?
   subject     String
   message     String
+  privacyConsentAccepted   Boolean  @default(false)
+  privacyConsentAcceptedAt DateTime?
   status      ContactStatus  @default(NEW)
   source      String?
   uploads     UploadedFile[]
@@ -333,6 +381,8 @@ model QuoteRequest {
   projectType       String
   objectives        String
   references        String?
+  privacyConsentAccepted   Boolean  @default(false)
+  privacyConsentAcceptedAt DateTime?
   status            QuoteStatus    @default(NEW)
   internalNotes     String?
   uploads           UploadedFile[]
@@ -355,6 +405,8 @@ model MeetingBooking {
   calendarEventId    String?
   meetingUrl         String?
   internalNotes      String?
+  privacyConsentAccepted   Boolean  @default(false)
+  privacyConsentAcceptedAt DateTime?
   uploads            UploadedFile[]
   createdAt          DateTime       @default(now())
   updatedAt          DateTime       @updatedAt
@@ -435,4 +487,195 @@ model AuditLog {
   description String
   metadata    Json?
   createdAt   DateTime    @default(now())
+}
+
+model User {
+  id            String               @id @default(cuid())
+  name          String
+  username      String?              @unique
+  email         String               @unique
+  emailVerified DateTime?
+  passwordHash  String?
+  passwordUpdatedAt DateTime?
+  image         String?
+  role          UserRole             @default(CLIENT)
+  companyName   String?
+  phone         String?
+  taxId         String?
+  clientProfile ClientProfile?
+  projects      Project[]
+  subscriptions ClientSubscription[]
+  invoices      ClientInvoice[]
+  accessInvites ClientAccessInvite[]
+  accounts      Account[]
+  sessions      Session[]
+  createdAt     DateTime             @default(now())
+  updatedAt     DateTime             @updatedAt
+}
+
+model ClientAccessInvite {
+  id         String   @id @default(cuid())
+  userId     String
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  email      String
+  tokenHash  String   @unique
+  expiresAt  DateTime
+  acceptedAt DateTime?
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([userId, createdAt])
+  @@index([email, createdAt])
+  @@map("client_access_invites")
+}
+
+model ClientProfile {
+  id               String   @id @default(cuid())
+  userId           String   @unique
+  user             User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  billingAddress   String?
+  companyLegalName String?
+  vatNumber        String?
+  stripeCustomerId String?
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@map("client_profiles")
+}
+
+model Project {
+  id           String          @id @default(cuid())
+  userId       String
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  demoPageId   String?
+  demoPage     DemoPage?       @relation("ProjectAssignedDemo", fields: [demoPageId], references: [id], onDelete: SetNull)
+  slug         String          @unique
+  name         String
+  serviceType  String
+  status       ProjectStatus   @default(PENDING_BRIEFING)
+  progress     Int             @default(0)
+  currentPhase String?
+  nextStep     String?
+  lastUpdateAt DateTime?
+  launchUrl    String?
+  stagingUrl   String?
+  updates      ProjectUpdate[]
+  files        ProjectFile[]
+  createdAt    DateTime        @default(now())
+  updatedAt    DateTime        @updatedAt
+
+  @@index([userId])
+  @@index([demoPageId])
+  @@map("projects")
+}
+
+model ProjectUpdate {
+  id              String   @id @default(cuid())
+  projectId       String
+  project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  title           String
+  message         String
+  visibleToClient Boolean  @default(true)
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([projectId, createdAt])
+  @@map("project_updates")
+}
+
+model ProjectFile {
+  id              String          @id @default(cuid())
+  projectId       String
+  project         Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  name            String
+  url             String
+  type            ProjectFileType @default(OTHER)
+  visibleToClient Boolean         @default(true)
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([projectId, createdAt])
+  @@map("files")
+}
+
+model ClientSubscription {
+  id                   String             @id @default(cuid())
+  userId               String
+  user                 User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  planName             String
+  status               SubscriptionStatus @default(INACTIVE)
+  billingInterval      String?
+  nextBillingDate      DateTime?
+  manageBillingUrl     String?
+  stripeCustomerId     String?
+  stripeSubscriptionId String?
+  invoices             ClientInvoice[]
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+
+  @@index([userId, status])
+  @@map("client_subscriptions")
+}
+
+model ClientInvoice {
+  id              String             @id @default(cuid())
+  userId          String
+  user            User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+  subscriptionId  String?
+  subscription    ClientSubscription? @relation(fields: [subscriptionId], references: [id], onDelete: SetNull)
+  invoiceNumber   String
+  status          InvoiceStatus      @default(OPEN)
+  amountCents     Int
+  currency        String             @default("EUR")
+  issuedAt        DateTime
+  dueAt           DateTime?
+  paidAt          DateTime?
+  hostedInvoiceUrl String?
+  invoicePdfUrl   String?
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+
+  @@index([userId, issuedAt])
+  @@map("invoices")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String
+  type              String
+  provider          String
+  providerAccountId String
+  refresh_token     String?
+  access_token      String?
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String?
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([provider, providerAccountId])
+  @@index([userId])
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique
+  userId       String
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([userId])
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
 }

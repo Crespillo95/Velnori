@@ -1,17 +1,19 @@
 import Link from "next/link";
 
+import { auth } from "@/auth";
+import { LogoutForm } from "@/components/auth/logout-form";
 import { logoutAdminAction } from "@/lib/actions/forms";
 import { siteConfig } from "@/lib/constants/site";
 
 const adminNavigation = [
   { href: "/admin", label: "Dashboard" },
+  { href: "/admin/users", label: "Usuarios" },
   { href: "/admin/catalogo", label: "Catalogo sectores" },
   { href: "/admin/services", label: "Servicios" },
   { href: "/admin/categories", label: "Categorias" },
-  { href: "/admin/portfolio", label: "Portfolio" },
-  { href: "/admin/testimonials", label: "Testimonios" },
   { href: "/admin/faqs", label: "FAQs" },
   { href: "/admin/leads", label: "Leads" },
+  { href: "/admin/clients", label: "Clientes" },
   { href: "/admin/messages", label: "Mensajes" },
   { href: "/admin/quotes", label: "Presupuestos" },
   { href: "/admin/meetings", label: "Reuniones" },
@@ -19,11 +21,10 @@ const adminNavigation = [
   { href: "/admin/demos", label: "Demos" },
   { href: "/admin/seo", label: "SEO" },
   { href: "/admin/settings", label: "Ajustes" },
-  { href: "/admin/admins", label: "Admins" },
   { href: "/admin/audit", label: "Auditoria" }
 ];
 
-export function AdminShell({
+export async function AdminShell({
   children,
   title,
   description
@@ -32,6 +33,8 @@ export function AdminShell({
   title: string;
   description: string;
 }) {
+  const session = await auth();
+
   return (
     <div className="min-h-screen bg-[#F7F5F1]">
       <div className="container-shell grid min-h-screen gap-6 py-6 lg:admin-grid">
@@ -56,24 +59,23 @@ export function AdminShell({
         <main className="space-y-6">
           <div className="glass-panel p-8">
             <p className="text-xs uppercase tracking-[0.28em] text-black/45">Administracion</p>
-          <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <h2 className="font-display text-5xl leading-none">{title}</h2>
-              <p className="mt-3 max-w-2xl text-sm leading-7 text-black/60">{description}</p>
-            </div>
-            <div className="flex items-center gap-4">
-              <Link className="text-sm text-black/50 transition hover:text-ink" href="/">
-                Ver sitio publico
-              </Link>
-              <form action={logoutAdminAction}>
-                <button className="text-sm text-black/50 transition hover:text-ink" type="submit">
-                  Cerrar sesión
-                </button>
-              </form>
+            <div className="mt-4 flex flex-col gap-4 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <h2 className="font-display text-5xl leading-none">{title}</h2>
+                <p className="mt-3 max-w-2xl text-sm leading-7 text-black/60">{description}</p>
+              </div>
+              <div className="flex flex-col gap-3 lg:items-end">
+                <p className="text-sm text-black/50">{session?.user?.email ?? "Sesion admin"}</p>
+                <div className="flex flex-wrap items-center gap-3">
+                  <Link className="text-sm text-black/50 transition hover:text-ink" href="/">
+                    Ver sitio publico
+                  </Link>
+                  <LogoutForm action={logoutAdminAction} />
+                </div>
+              </div>
             </div>
           </div>
-        </div>
-        {children}
+          {children}
         </main>
       </div>
     </div>

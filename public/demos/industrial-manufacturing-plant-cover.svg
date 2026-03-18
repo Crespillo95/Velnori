@@ -1,0 +1,132 @@
+<svg width="1600" height="1000" viewBox="0 0 1600 1000" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="bg" x1="180" y1="80" x2="1400" y2="920" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#142231"/>
+      <stop offset="1" stop-color="#0A121B"/>
+    </linearGradient>
+    <linearGradient id="panel" x1="935" y1="212" x2="1408" y2="706" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#F4F2EC"/>
+      <stop offset="0.55" stop-color="#BFC8D0"/>
+      <stop offset="1" stop-color="#0F1B27"/>
+    </linearGradient>
+    <linearGradient id="steel" x1="932" y1="456" x2="1266" y2="546" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#EFF5FB"/>
+      <stop offset="0.5" stop-color="#98A8B8"/>
+      <stop offset="1" stop-color="#D6DEE6"/>
+    </linearGradient>
+    <linearGradient id="arm" x1="1160" y1="250" x2="1372" y2="420" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#2A3948"/>
+      <stop offset="1" stop-color="#0A1118"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1180 356) rotate(90) scale(260 260)">
+      <stop stop-color="#F7C572" stop-opacity="0.58"/>
+      <stop offset="1" stop-color="#F7C572" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="amber" cx="0" cy="0" r="1" gradientUnits="userSpaceOnUse" gradientTransform="translate(1280 196) rotate(90) scale(260 320)">
+      <stop stop-color="#E39A21" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#E39A21" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+
+  <rect width="1600" height="1000" rx="40" fill="url(#bg)"/>
+  <rect x="0.5" y="0.5" width="1599" height="999" rx="39.5" stroke="white" stroke-opacity="0.06"/>
+
+  <g opacity="0.12">
+    <path d="M0 90H1600" stroke="#D6E0EA"/>
+    <path d="M0 170H1600" stroke="#D6E0EA"/>
+    <path d="M0 250H1600" stroke="#D6E0EA"/>
+    <path d="M0 330H1600" stroke="#D6E0EA"/>
+    <path d="M0 410H1600" stroke="#D6E0EA"/>
+    <path d="M0 490H1600" stroke="#D6E0EA"/>
+    <path d="M0 570H1600" stroke="#D6E0EA"/>
+    <path d="M0 650H1600" stroke="#D6E0EA"/>
+    <path d="M0 730H1600" stroke="#D6E0EA"/>
+    <path d="M0 810H1600" stroke="#D6E0EA"/>
+    <path d="M0 890H1600" stroke="#D6E0EA"/>
+    <path d="M92 0V1000" stroke="#D6E0EA"/>
+    <path d="M172 0V1000" stroke="#D6E0EA"/>
+    <path d="M252 0V1000" stroke="#D6E0EA"/>
+    <path d="M332 0V1000" stroke="#D6E0EA"/>
+    <path d="M412 0V1000" stroke="#D6E0EA"/>
+    <path d="M492 0V1000" stroke="#D6E0EA"/>
+    <path d="M572 0V1000" stroke="#D6E0EA"/>
+    <path d="M652 0V1000" stroke="#D6E0EA"/>
+    <path d="M732 0V1000" stroke="#D6E0EA"/>
+    <path d="M812 0V1000" stroke="#D6E0EA"/>
+    <path d="M892 0V1000" stroke="#D6E0EA"/>
+    <path d="M972 0V1000" stroke="#D6E0EA"/>
+    <path d="M1052 0V1000" stroke="#D6E0EA"/>
+    <path d="M1132 0V1000" stroke="#D6E0EA"/>
+    <path d="M1212 0V1000" stroke="#D6E0EA"/>
+    <path d="M1292 0V1000" stroke="#D6E0EA"/>
+    <path d="M1372 0V1000" stroke="#D6E0EA"/>
+    <path d="M1452 0V1000" stroke="#D6E0EA"/>
+  </g>
+
+  <ellipse cx="1226" cy="192" rx="320" ry="250" fill="url(#amber)"/>
+  <ellipse cx="1160" cy="358" rx="250" ry="250" fill="url(#glow)"/>
+
+  <rect x="848" y="182" width="660" height="560" rx="28" fill="#0B1621" stroke="white" stroke-opacity="0.08"/>
+  <rect x="886" y="212" width="584" height="484" rx="22" fill="url(#panel)"/>
+  <rect x="886" y="212" width="584" height="484" rx="22" fill="url(#glow)" opacity="0.3"/>
+  <rect x="886" y="212" width="584" height="484" rx="22" stroke="#E3EBF3" stroke-opacity="0.14"/>
+
+  <ellipse cx="1212" cy="338" rx="92" ry="92" fill="#081018"/>
+  <ellipse cx="1212" cy="338" rx="56" ry="56" fill="#162430"/>
+  <ellipse cx="1212" cy="338" rx="26" ry="26" fill="#E8EFF5"/>
+  <circle cx="1212" cy="338" r="128" stroke="#F2F6FA" stroke-opacity="0.3" stroke-width="16"/>
+
+  <rect x="966" y="448" width="370" height="64" rx="32" fill="url(#steel)"/>
+  <rect x="1012" y="462" width="114" height="36" rx="18" fill="#6F5633" fill-opacity="0.82"/>
+  <rect x="1114" y="455" width="94" height="50" rx="25" fill="#C7D3DE"/>
+  <rect x="1188" y="455" width="126" height="50" rx="25" fill="#8D9CAB"/>
+  <rect x="1288" y="453" width="48" height="54" rx="24" fill="#0E151D"/>
+
+  <path d="M1150 246L1382 182V398L1298 430L1150 246Z" fill="url(#arm)"/>
+  <path d="M1128 238L1188 214L1346 350L1288 372L1128 238Z" fill="#11202E" fill-opacity="0.76"/>
+  <circle cx="1262" cy="444" r="40" fill="#C15A25"/>
+  <circle cx="1262" cy="444" r="16" fill="#F6E3C5"/>
+
+  <g opacity="0.3">
+    <path d="M928 254H1440" stroke="#152534"/>
+    <path d="M928 312H1440" stroke="#152534"/>
+    <path d="M928 370H1440" stroke="#152534"/>
+    <path d="M928 428H1440" stroke="#152534"/>
+    <path d="M928 486H1440" stroke="#152534"/>
+    <path d="M928 544H1440" stroke="#152534"/>
+    <path d="M928 602H1440" stroke="#152534"/>
+    <path d="M964 228V682" stroke="#152534"/>
+    <path d="M1030 228V682" stroke="#152534"/>
+    <path d="M1096 228V682" stroke="#152534"/>
+    <path d="M1162 228V682" stroke="#152534"/>
+    <path d="M1228 228V682" stroke="#152534"/>
+    <path d="M1294 228V682" stroke="#152534"/>
+    <path d="M1360 228V682" stroke="#152534"/>
+  </g>
+
+  <rect x="84" y="252" width="364" height="46" rx="23" fill="#3E3926"/>
+  <circle cx="118" cy="275" r="8" fill="#E39A21"/>
+  <text x="142" y="282" fill="#D6B06A" font-family="Arial, Helvetica, sans-serif" font-size="21" letter-spacing="1.6">ENGINEERED FOR SERIAL PRODUCTION</text>
+
+  <text x="86" y="406" fill="#F5F0E5" font-family="Georgia, Times New Roman, serif" font-size="86" font-weight="700">Precision</text>
+  <text x="86" y="510" fill="#F5F0E5" font-family="Georgia, Times New Roman, serif" font-size="86" font-weight="700">Manufacturing</text>
+  <text x="86" y="614" fill="#F5F0E5" font-family="Georgia, Times New Roman, serif" font-size="86" font-weight="700">For Industrial</text>
+  <text x="86" y="718" fill="#F5F0E5" font-family="Georgia, Times New Roman, serif" font-size="86" font-weight="700">Programs</text>
+
+  <text x="88" y="794" fill="#B9C6D3" font-family="Arial, Helvetica, sans-serif" font-size="29">
+    Integrated machining, forming, finishing and quality control
+  </text>
+  <text x="88" y="836" fill="#B9C6D3" font-family="Arial, Helvetica, sans-serif" font-size="29">
+    for OEM, equipment and infrastructure supply chains.
+  </text>
+
+  <rect x="898" y="666" width="538" height="134" rx="26" fill="#F7F4EE"/>
+  <path d="M1077 698V770" stroke="#D4D7DB"/>
+  <path d="M1256 698V770" stroke="#D4D7DB"/>
+  <text x="975" y="728" fill="#0E1620" font-family="Georgia, Times New Roman, serif" font-size="54" font-weight="700">42</text>
+  <text x="940" y="766" fill="#657180" font-family="Arial, Helvetica, sans-serif" font-size="24">Production cells</text>
+  <text x="1140" y="728" fill="#0E1620" font-family="Georgia, Times New Roman, serif" font-size="54" font-weight="700">18.5k</text>
+  <text x="1112" y="766" fill="#657180" font-family="Arial, Helvetica, sans-serif" font-size="24">sqm footprint</text>
+  <text x="1310" y="728" fill="#0E1620" font-family="Georgia, Times New Roman, serif" font-size="54" font-weight="700">96h</text>
+  <text x="1282" y="766" fill="#657180" font-family="Arial, Helvetica, sans-serif" font-size="24">Pilot samples</text>
+</svg>

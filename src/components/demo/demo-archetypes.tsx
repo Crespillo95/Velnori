@@ -1,9 +1,16 @@
 "use client";
 
 import Image from "next/image";
+import Link from "next/link";
+import type { ReactNode } from "react";
 import { motion } from "framer-motion";
+import { ArrowUpRight } from "lucide-react";
 
 import type { DemoPageRecord } from "@/lib/demo/types";
+import {
+  getSimilarRequestHrefFromQuoteHref,
+  shouldUseDocumentNavigationHref
+} from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
 
 type ThemeTokens = {
@@ -16,11 +23,62 @@ type ThemeTokens = {
 
 export function DemoHero({
   demo,
-  theme
+  theme,
+  quoteHref,
+  contentHref
 }: {
   demo: DemoPageRecord;
   theme: ThemeTokens;
+  quoteHref: string;
+  contentHref: string;
 }) {
+  const demoBadge = (
+    <div className={cn("mt-6 inline-flex flex-wrap items-center gap-2 rounded-full border px-4 py-2 text-[11px] uppercase tracking-[0.22em]", theme.softPanel, theme.edge)}>
+      <span className={theme.accent}>Demo del catalogo de Velnori</span>
+      <span className={cn("h-1 w-1 rounded-full bg-current opacity-30", theme.textMuted)} />
+      <span className={theme.textMuted}>Negocio tipo: {demo.sector}</span>
+    </div>
+  );
+
+  const primaryLinkClass = cn(
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-full border px-6 py-3 text-sm font-medium backdrop-blur-xl transition hover:-translate-y-0.5",
+    theme.softPanel,
+    theme.edge
+  );
+  const contactHref = getSimilarRequestHrefFromQuoteHref(quoteHref, {
+    modelName: demo.model?.name ?? demo.businessName,
+    modelDescription: demo.intro ?? demo.tagline
+  });
+  const useDocumentNavigationForContact = shouldUseDocumentNavigationHref(contactHref);
+  const primaryLabel = "Pedir propuesta";
+  const secondaryLinkClass = cn(
+    "inline-flex min-h-12 items-center justify-center rounded-full border px-6 py-3 text-sm backdrop-blur-xl transition hover:-translate-y-0.5",
+    theme.panel,
+    theme.edge
+  );
+
+  function ContactLink({
+    className,
+    children
+  }: {
+    className: string;
+    children: ReactNode;
+  }) {
+    if (useDocumentNavigationForContact) {
+      return (
+        <a className={className} href={contactHref}>
+          {children}
+        </a>
+      );
+    }
+
+    return (
+      <Link className={className} href={contactHref}>
+        {children}
+      </Link>
+    );
+  }
+
   switch (demo.layoutArchetype) {
     case "editorial-luxury":
       return (
@@ -34,15 +92,13 @@ export function DemoHero({
               </h1>
               <p className={cn("mt-5 max-w-xl text-lg leading-8", theme.textMuted)}>{demo.tagline}</p>
               <p className={cn("mt-4 max-w-2xl text-sm leading-8", theme.textMuted)}>{demo.intro}</p>
+              {demoBadge}
               <div className="mt-8 flex flex-wrap gap-3">
-                <div className={cn("rounded-full border px-6 py-3 text-sm backdrop-blur-xl", theme.softPanel, theme.edge)}>
-                  {demo.primaryCta}
-                </div>
-                {demo.secondaryCta ? (
-                  <div className={cn("rounded-full border px-6 py-3 text-sm backdrop-blur-xl", theme.panel, theme.edge)}>
-                    {demo.secondaryCta}
-                  </div>
-                ) : null}
+                <Link className={primaryLinkClass} href={quoteHref}>
+                  {primaryLabel}
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+                <ContactLink className={secondaryLinkClass}>Contacto</ContactLink>
               </div>
             </div>
 
@@ -82,19 +138,13 @@ export function DemoHero({
                 {demo.businessName}
               </h1>
               <p className={cn("mt-5 max-w-xl text-base leading-8", theme.textMuted)}>{demo.tagline}</p>
+              {demoBadge}
               <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                <button className={cn("rounded-full border px-6 py-3 text-sm backdrop-blur-xl", theme.softPanel, theme.edge)}>
-                  {demo.primaryCta}
-                </button>
-                {demo.secondaryCta ? (
-                  <button className={cn("rounded-full border px-6 py-3 text-sm backdrop-blur-xl", theme.panel, theme.edge)}>
-                    {demo.secondaryCta}
-                  </button>
-                ) : (
-                  <div className={cn("rounded-full border px-6 py-3 text-sm backdrop-blur-xl", theme.panel, theme.edge)}>
-                    Respuesta en menos de 30 min
-                  </div>
-                )}
+                <Link className={primaryLinkClass} href={quoteHref}>
+                  {primaryLabel}
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+                <ContactLink className={secondaryLinkClass}>Contacto</ContactLink>
               </div>
               <div className="mt-8 grid gap-3 sm:grid-cols-3">
                 <div className={cn("rounded-[20px] border px-4 py-4 text-sm", theme.softPanel, theme.edge)}>Urgencias 24/7</div>
@@ -128,11 +178,13 @@ export function DemoHero({
               </h1>
               <p className={cn("mt-5 max-w-2xl text-base leading-8", theme.textMuted)}>{demo.tagline}</p>
               <p className={cn("mt-4 max-w-2xl text-sm leading-8", theme.textMuted)}>{demo.intro}</p>
+              {demoBadge}
               <div className="mt-8 grid gap-3 sm:grid-cols-2">
-                <div className={cn("rounded-[20px] border px-5 py-4 text-sm", theme.softPanel, theme.edge)}>{demo.primaryCta}</div>
-                <div className={cn("rounded-[20px] border px-5 py-4 text-sm", theme.panel, theme.edge)}>
-                  Tono de interacción: {demo.interactionProfile}
-                </div>
+                <Link className={cn(primaryLinkClass, "rounded-[20px] px-5 py-4")} href={quoteHref}>
+                  {primaryLabel}
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+                <ContactLink className={secondaryLinkClass}>Contacto</ContactLink>
               </div>
             </div>
 
@@ -177,11 +229,13 @@ export function DemoHero({
               <p className={cn("text-[11px] uppercase tracking-[0.3em]", theme.accent)}>{demo.styleVariant}</p>
               <p className={cn("mt-6 text-base leading-8", theme.textMuted)}>{demo.tagline}</p>
               <p className={cn("mt-4 text-sm leading-8", theme.textMuted)}>{demo.intro}</p>
+              {demoBadge}
               <div className="mt-8 flex flex-wrap gap-3">
-                <div className={cn("rounded-full border px-6 py-3 text-sm", theme.softPanel, theme.edge)}>{demo.primaryCta}</div>
-                {demo.secondaryCta ? (
-                  <div className={cn("rounded-full border px-6 py-3 text-sm", theme.panel, theme.edge)}>{demo.secondaryCta}</div>
-                ) : null}
+                <Link className={primaryLinkClass} href={quoteHref}>
+                  {primaryLabel}
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+                <ContactLink className={secondaryLinkClass}>Contacto</ContactLink>
               </div>
               <div className={cn("mt-8 rounded-[26px] border p-5 text-sm leading-7", theme.softPanel, theme.edge)}>
                 Demo pensada para portfolio, proyectos y captación cualificada con ritmo más pausado y más imagen.
@@ -203,11 +257,13 @@ export function DemoHero({
               </h1>
               <p className={cn("mt-5 max-w-xl text-lg leading-8", theme.textMuted)}>{demo.tagline}</p>
               <p className={cn("mt-4 max-w-2xl text-sm leading-8", theme.textMuted)}>{demo.intro}</p>
+              {demoBadge}
               <div className="mt-8 flex flex-wrap gap-3">
-                <div className={cn("rounded-full border px-6 py-3 text-sm", theme.softPanel, theme.edge)}>{demo.primaryCta}</div>
-                {demo.secondaryCta ? (
-                  <div className={cn("rounded-full border px-6 py-3 text-sm", theme.panel, theme.edge)}>{demo.secondaryCta}</div>
-                ) : null}
+                <Link className={primaryLinkClass} href={quoteHref}>
+                  {primaryLabel}
+                  <ArrowUpRight className="h-4 w-4" />
+                </Link>
+                <ContactLink className={secondaryLinkClass}>Contacto</ContactLink>
               </div>
             </div>
             <div className="grid gap-4 lg:grid-cols-[1fr_0.56fr]">

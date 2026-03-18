@@ -4,7 +4,9 @@ import Image from "next/image";
 import { MapPin, PhoneCall } from "lucide-react";
 
 import { RevealImage } from "@/components/motion/reveal";
+import { Button } from "@/components/ui/button";
 import type { DemoBlock } from "@/lib/demo/types";
+import { getSimilarRequestHrefFromQuoteHref } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
 
 type ThemeTokens = {
@@ -18,12 +20,16 @@ type ThemeTokens = {
 export function DemoBlockRenderer({
   block,
   theme,
-  archetype
+  archetype,
+  quoteHref
 }: {
   block: DemoBlock;
   theme: ThemeTokens;
   archetype: string;
+  quoteHref: string;
 }) {
+  const similarRequestHref = getSimilarRequestHrefFromQuoteHref(quoteHref);
+
   switch (block.type) {
     case "trust-bar":
       return (
@@ -44,7 +50,7 @@ export function DemoBlockRenderer({
             {block.items.map((item) => (
               <div className="grid gap-2 border-b border-current/10 pb-4 last:border-b-0 last:pb-0" key={item.name}>
                 <div>
-                  <h3 className="text-safe font-display text-[2rem] leading-[0.95] tracking-[-0.04em]">{item.name}</h3>
+                  <h3 className="text-safe font-display text-[1.8rem] leading-[0.95] tracking-[-0.04em] sm:text-[2rem]">{item.name}</h3>
                   <p className={cn("mt-2 text-sm leading-7", theme.textMuted)}>{item.detail}</p>
                 </div>
               </div>
@@ -60,7 +66,7 @@ export function DemoBlockRenderer({
           <div className="mt-6 grid gap-4 lg:grid-cols-2">
             {block.profiles.map((profile) => (
               <div className={cn("rounded-[24px] border p-5", theme.softPanel, theme.edge)} key={profile.name}>
-                <h3 className="text-safe font-display text-[2rem] leading-[0.96] tracking-[-0.04em]">{profile.name}</h3>
+                <h3 className="text-safe font-display text-[1.8rem] leading-[0.96] tracking-[-0.04em] sm:text-[2rem]">{profile.name}</h3>
                 <p className={cn("mt-2 text-sm uppercase tracking-[0.22em]", theme.accent)}>{profile.role}</p>
                 <p className={cn("mt-4 text-sm leading-7", theme.textMuted)}>{profile.blurb}</p>
               </div>
@@ -102,7 +108,10 @@ export function DemoBlockRenderer({
           <div className={cn("mt-6 grid gap-4", archetype === "visual-showcase" ? "md:grid-cols-[0.9fr_1.1fr]" : "md:grid-cols-3")}>
             {block.images.map((image, index) => (
               <RevealImage
-                className={cn("relative overflow-hidden rounded-[26px]", index === 0 && archetype === "visual-showcase" ? "md:row-span-2 min-h-[28rem]" : "min-h-[16rem]")}
+                className={cn(
+                  "relative overflow-hidden rounded-[26px]",
+                  index === 0 && archetype === "visual-showcase" ? "min-h-[22rem] md:row-span-2 md:min-h-[28rem]" : "min-h-[16rem]"
+                )}
                 key={image.src}
                 delay={index * 0.04}
               >
@@ -129,7 +138,7 @@ export function DemoBlockRenderer({
             {block.steps.map((step, index) => (
               <div className={cn("rounded-[30px] border p-6 sm:p-8", theme.panel, theme.edge)} key={step.title}>
                 <p className={cn("text-[11px] uppercase tracking-[0.28em]", theme.accent)}>{`0${index + 1}`}</p>
-                <h3 className="mt-4 text-safe font-display text-[2.4rem] leading-[0.95] tracking-[-0.04em]">{step.title}</h3>
+                <h3 className="mt-4 text-safe font-display text-[2rem] leading-[0.95] tracking-[-0.04em] sm:text-[2.4rem]">{step.title}</h3>
                 <p className={cn("mt-4 text-sm leading-7", theme.textMuted)}>{step.body}</p>
               </div>
             ))}
@@ -142,10 +151,10 @@ export function DemoBlockRenderer({
       return (
         <section className={cn("rounded-[34px] border p-6 sm:p-8", theme.panel, theme.edge)}>
           <p className={cn("text-[11px] uppercase tracking-[0.28em]", theme.accent)}>{block.title}</p>
-          <div className="mt-6 grid gap-4 lg:grid-cols-3">
+          <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {block.items.map((item) => (
               <div className={cn("rounded-[24px] border p-5", theme.softPanel, theme.edge)} key={item.name}>
-                <h3 className="text-safe font-display text-[2rem] leading-[0.95] tracking-[-0.04em]">{item.name}</h3>
+                <h3 className="text-safe font-display text-[1.8rem] leading-[0.95] tracking-[-0.04em] sm:text-[2rem]">{item.name}</h3>
                 <p className={cn("mt-4 text-sm leading-7", theme.textMuted)}>{item.body}</p>
               </div>
             ))}
@@ -157,7 +166,7 @@ export function DemoBlockRenderer({
       return (
         <section className={cn("rounded-[34px] border p-6 sm:p-8", theme.panel, theme.edge)}>
           <p className={cn("text-[11px] uppercase tracking-[0.28em]", theme.accent)}>{block.title}</p>
-          <div className="mt-6 grid gap-4 lg:grid-cols-3">
+          <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {block.items.map((item) => (
               <div className={cn("rounded-[24px] border p-5", theme.softPanel, theme.edge)} key={item.caption}>
                 <p className={cn("text-xs uppercase tracking-[0.24em]", theme.accent)}>Before</p>
@@ -209,14 +218,16 @@ export function DemoBlockRenderer({
               <p className={cn("text-[11px] uppercase tracking-[0.28em]", theme.accent)}>{block.title}</p>
               <p className={cn("mt-4 text-sm leading-7", theme.textMuted)}>{block.body}</p>
             </div>
-            <button className={cn("rounded-full border px-6 py-3 text-sm backdrop-blur-xl", theme.softPanel, theme.edge)}>{block.cta}</button>
+            <Button className={cn("self-start", theme.softPanel, theme.edge)} href={similarRequestHref} variant="secondary">
+              Pedir algo similar
+            </Button>
           </div>
         </section>
       );
 
     case "metrics-band":
       return (
-        <section className="grid gap-3 md:grid-cols-3">
+        <section className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
           {block.items.map((item) => (
             <div className={cn("rounded-[24px] border px-5 py-5 text-sm", theme.panel, theme.edge)} key={item}>
               {item}

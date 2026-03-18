@@ -1,36 +1,22 @@
 import { ArrowUpRight } from "lucide-react";
 
-import { CatalogCategoryCard } from "@/components/marketing/catalog-category-card";
-import { BusinessSystemsShowcase } from "@/components/marketing/business-systems-showcase";
 import { CinematicHero } from "@/components/marketing/cinematic-hero";
 import { FaqList } from "@/components/marketing/faq-list";
 import { FinalCta } from "@/components/marketing/final-cta";
-import { HomeCatalogShowcase } from "@/components/marketing/home-catalog-showcase";
+import { HomeDemoShowcase } from "@/components/marketing/home-demo-showcase";
+import { ProposalCtaGroup } from "@/components/marketing/proposal-cta-group";
 import { ProcessWalkthrough } from "@/components/marketing/process-walkthrough";
-import { ServicesImmersive } from "@/components/marketing/services-immersive";
 import { TechnicalCredibility } from "@/components/marketing/technical-credibility";
 import { Reveal } from "@/components/motion/reveal";
-import { Stagger, StaggerItem } from "@/components/motion/stagger";
-import { Button } from "@/components/ui/button";
-import { Card } from "@/components/ui/card";
 import { SectionHeading } from "@/components/ui/section-heading";
-import { getCatalogCategories, getFeaturedFaqs, getHomePageData, getServices } from "@/lib/data/queries";
-import { cn } from "@/lib/utils";
-
-const productHighlights = [
-  {
-    title: "Cara visible",
-    body: "Web corporativa, comercial, catálogo digital o e-commerce con una dirección visual premium y una estructura clara para captar y vender."
-  },
-  {
-    title: "Operativa",
-    body: "Automatizaciones, agenda, formularios, facturación y flujos internos para que el negocio no dependa de tareas manuales."
-  },
-  {
-    title: "Sistema",
-    body: "Chat con IA, base de datos y aplicaciones a medida cuando el proyecto necesita más que una web bien diseñada."
-  }
-];
+import {
+  getCatalogCategories,
+  getFeaturedFaqs,
+  getHomeDemoShowcaseItems,
+  getHomePageData
+} from "@/lib/data/queries";
+import { buildPageMetadata } from "@/lib/marketing/metadata";
+import { buildPublicMetric, hasMeaningfulPublicCount, type PublicMetric } from "@/lib/marketing/public-state";
 
 const processSteps = [
   {
@@ -43,9 +29,9 @@ const processSteps = [
   {
     phase: "Paso 02",
     title: "Arquitectura de solución",
-    body: "Definimos si el proyecto necesita solo una web, una capa comercial más automatización o un sistema digital más amplio.",
-    support: "Aquí se decide la combinación adecuada entre web, IA, procesos, datos, integraciones y herramientas internas.",
-    deliverable: "Un enfoque modular y claro para avanzar sin improvisación."
+    body: "Definimos qué tipo de web conviene, qué páginas necesita y qué integraciones sí aportan valor al negocio.",
+    support: "Primero se ordena la parte comercial y la estructura visible. Después se decide qué conexiones reales merece la pena añadir.",
+    deliverable: "Un enfoque claro para avanzar sin inflar el alcance."
   },
   {
     phase: "Paso 03",
@@ -57,9 +43,9 @@ const processSteps = [
   {
     phase: "Paso 04",
     title: "Desarrollo e integraciones",
-    body: "Construimos la web, automatizaciones, base de datos, chat con IA o módulos que hagan falta dentro de una misma base técnica.",
-    support: "Responsive, rendimiento, lógica, integraciones y operativa resueltos sin separar diseño y sistema.",
-    deliverable: "La solución operativa y preparada para revisión."
+    body: "Construimos la web, conectamos formularios o módulos necesarios y dejamos una base técnica sólida para crecer.",
+    support: "Responsive, rendimiento, estructura comercial y conexiones útiles resueltos dentro de una misma entrega.",
+    deliverable: "La web preparada para revisión y salida real."
   },
   {
     phase: "Paso 05",
@@ -71,83 +57,40 @@ const processSteps = [
   {
     phase: "Paso 06",
     title: "Entrega y evolución",
-    body: "Publicamos la solución y dejamos una base preparada para trabajar en serio, crecer por fases y seguir conectando piezas si hace falta.",
-    support: "La salida no es solo visual: dejamos sistema, criterio y margen de evolución.",
-    deliverable: "Proyecto activo y listo para funcionar como partner digital real."
+    body: "Publicamos la solución y dejamos una base preparada para seguir mejorando sin rehacerlo todo más adelante.",
+    support: "La salida es profesional desde el primer día y suficientemente limpia para evolucionar por fases.",
+    deliverable: "Proyecto activo y listo para funcionar."
   }
 ];
 
+export const metadata = buildPageMetadata({
+  title: "Diseño y desarrollo web premium para negocios",
+  description:
+    "Velnori-Web diseña webs premium para negocios reales, con catálogo por sector, demos aisladas y un siguiente paso claro para pedir propuesta.",
+  path: "/"
+});
+
 export default async function HomePage() {
-  const [home, services, categories, faqs] = await Promise.all([
+  const [home, categories, faqs, showcaseDemos] = await Promise.all([
     getHomePageData(),
-    getServices(),
     getCatalogCategories(),
-    getFeaturedFaqs()
+    getFeaturedFaqs(),
+    getHomeDemoShowcaseItems()
   ]);
 
-  const featuredCategories = categories.slice(0, 4);
+  const visibleCategories = categories.filter((category) => hasMeaningfulPublicCount(category._count?.models ?? 0));
+  const totalModels = visibleCategories.reduce((acc, category) => acc + (category._count?.models ?? 0), 0);
+  const heroStats = [
+    buildPublicMetric("Sectores en catálogo", visibleCategories.length),
+    buildPublicMetric("Modelos visibles", totalModels)
+  ].filter((metric): metric is PublicMetric => Boolean(metric));
 
   return (
     <>
-      <CinematicHero stats={home.stats} subtitle={home.subtitle} title={home.title} />
+      <CinematicHero stats={heroStats} subtitle={home.subtitle} title={home.title} />
 
-      <section className="section-space ambient-divider pt-6">
-        <div className="container-shell grid gap-10 lg:grid-cols-[0.92fr_1.08fr]">
-          <Reveal>
-            <SectionHeading
-              eyebrow="Propuesta"
-              title="VELNORI-WEB diseña la parte visible del negocio y también el sistema digital que la sostiene."
-              description="Desde una web comercial hasta una solución conectada con IA, automatización, datos y herramientas internas, siempre con una ejecución clara, elegante y pensada para negocio real."
-            />
-          </Reveal>
-          <Stagger className="grid gap-5 md:grid-cols-3" delay={0.08}>
-            {productHighlights.map((item) => (
-              <StaggerItem key={item.title}>
-                <Card className="h-full border-white/10 bg-[linear-gradient(180deg,rgba(11,23,37,0.94),rgba(8,18,30,0.84))]" variant="dark">
-                  <p className="section-kicker text-white/44">VELNORI-WEB</p>
-                  <h3 className="mt-5 font-display text-[2.2rem] leading-[0.96] tracking-[-0.04em] text-white">{item.title}</h3>
-                  <p className="mt-4 text-sm leading-7 text-white/68">{item.body}</p>
-                </Card>
-              </StaggerItem>
-            ))}
-          </Stagger>
-        </div>
-      </section>
+      <HomeDemoShowcase items={showcaseDemos} />
 
-      <BusinessSystemsShowcase />
-
-      <section className="section-space pt-0">
-        <div className="container-shell space-y-10">
-          <HomeCatalogShowcase
-            categoryCount={categories.length}
-            modelCount={categories.reduce((acc, category) => acc + (category._count?.models ?? 0), 0)}
-            sectors={categories.map((category) => category.name)}
-          />
-
-          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-12 xl:gap-6">
-            {featuredCategories.map((category, index) => (
-              <CatalogCategoryCard
-                category={category}
-                className={cn(
-                  index === 0 ? "md:col-span-2 xl:col-span-7" : "xl:col-span-5",
-                  index === 3 ? "xl:col-span-12" : ""
-                )}
-                key={category.id}
-                variant={index === 0 ? "featured" : index === 3 ? "wide" : "standard"}
-              />
-            ))}
-          </div>
-
-          <Reveal className="flex flex-wrap gap-3" preset="card">
-            <Button href="/catalogo">Explorar catálogo web</Button>
-            <Button href="/quote" variant="secondary">
-              Pedir solución personalizada
-            </Button>
-          </Reveal>
-        </div>
-      </section>
-
-      <ServicesImmersive services={services.slice(0, 5)} />
       <TechnicalCredibility />
       <ProcessWalkthrough steps={processSteps} />
 
@@ -156,18 +99,15 @@ export default async function HomePage() {
           <Reveal className="space-y-6">
             <SectionHeading
               eyebrow="FAQ breve"
-              title="Aclara alcance, tiempos y cómo encaja una solución digital más amplia en tu negocio."
-              description="Esta FAQ breve cubre lo importante: tipo de proyecto, sectores, demos, funcionalidades, automatizaciones y forma de contratación."
+              title="Aclara alcance, tiempos y cómo encaja la web en tu negocio."
+              description="Esta FAQ breve cubre lo importante: tipo de proyecto, sectores, demos, funcionalidades y forma de contratación."
             />
             <div className="flex flex-wrap gap-3">
-              <Button href="/book">Reservar llamada</Button>
-              <Button href="/quote" variant="secondary">
-                Pedir solución personalizada
-              </Button>
+              <ProposalCtaGroup quoteVariant="secondary" showWhatsApp={false} />
             </div>
             <div className="inline-flex items-center gap-2 text-sm text-white/54">
               <ArrowUpRight className="h-4 w-4" />
-              Revisamos proyecto, operativa y plazo para proponerte una solución útil, no un paquete genérico.
+              Revisamos proyecto, objetivo y plazo para proponerte una solución útil, no un paquete genérico.
             </div>
           </Reveal>
           <FaqList faqs={faqs} />

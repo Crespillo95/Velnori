@@ -27,9 +27,14 @@ import {
   Zap
 } from "lucide-react";
 
+import { CatalogDemoBridge } from "@/components/demo/catalog-demo-bridge";
 import { Reveal, RevealCta, RevealText } from "@/components/motion/reveal";
 import { AnimatedGrid } from "@/components/motion/stagger";
 import type { GymFitnessDemoDefinition } from "@/lib/demo/gym-fitness-demo";
+import {
+  getSimilarRequestHrefFromQuoteHref,
+  shouldUseDocumentNavigationHref
+} from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
 
 type GymFitnessDemoPageProps = {
@@ -114,25 +119,30 @@ function DemoButton({
 }) {
   const primary = variant === "primary";
 
-  return (
-    <Link
-      className={cn(
-        "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium tracking-[0.05em] transition duration-300 hover:-translate-y-0.5",
-        primary
-          ? "border border-white/20 text-[color:var(--gym-cta-ink)] shadow-[0_22px_60px_var(--gym-glow)]"
-          : "border border-[color:var(--gym-line)] bg-white/[0.04] text-[color:var(--gym-ink)] hover:bg-white/[0.08]",
-        className
-      )}
-      href={href}
-      style={
-        primary
-          ? {
-              background:
-                "linear-gradient(135deg, color-mix(in srgb, var(--gym-accent) 92%, white), color-mix(in srgb, var(--gym-accent-strong) 82%, white))"
-            }
-          : undefined
+  const classNames = cn(
+    "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium tracking-[0.05em] transition duration-300 hover:-translate-y-0.5",
+    primary
+      ? "border border-white/20 text-[color:var(--gym-cta-ink)] shadow-[0_22px_60px_var(--gym-glow)]"
+      : "border border-[color:var(--gym-line)] bg-white/[0.04] text-[color:var(--gym-ink)] hover:bg-white/[0.08]",
+    className
+  );
+  const style = primary
+    ? {
+        background:
+          "linear-gradient(135deg, color-mix(in srgb, var(--gym-accent) 92%, white), color-mix(in srgb, var(--gym-accent-strong) 82%, white))"
       }
-    >
+    : undefined;
+
+  if (shouldUseDocumentNavigationHref(href)) {
+    return (
+      <a className={classNames} href={href} style={style}>
+        {children}
+      </a>
+    );
+  }
+
+  return (
+    <Link className={classNames} href={href} style={style}>
       {children}
     </Link>
   );
@@ -534,7 +544,7 @@ function TopBar({ demo }: { demo: GymFitnessDemoDefinition }) {
           href={demo.backHref}
         >
           <ArrowLeft className="h-3.5 w-3.5" />
-          Back to sector
+          Volver al catalogo
         </Link>
 
         <nav className="hidden items-center gap-2 lg:flex">
@@ -985,8 +995,8 @@ export function GymFitnessDemoPage({ demo }: GymFitnessDemoPageProps) {
                       ))}
                     </div>
                     <div className="flex flex-wrap gap-3 pt-2">
-                      <DemoButton href={demo.quoteHref}>
-                        Request this demo
+                      <DemoButton href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}>
+                        Pedir algo similar
                         <ArrowUpRight className="h-4 w-4" />
                       </DemoButton>
                       <DemoButton href="#programs" variant="secondary">
@@ -1016,10 +1026,10 @@ export function GymFitnessDemoPage({ demo }: GymFitnessDemoPageProps) {
                         <div className="rounded-[24px] border border-[color:var(--gym-line)] bg-white/[0.03] p-5">
                           <div className="flex items-center gap-3">
                             <CalendarDays className="h-5 w-5 text-[color:var(--gym-accent)]" />
-                            <p className="text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]">Ready for catalog</p>
+                            <p className="text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]">Demo adaptable</p>
                           </div>
                           <p className="mt-4 text-sm leading-7 text-[color:var(--gym-ink)]">
-                            Isolated route, catalog metadata, category integration, and a visually distinct demo page.
+                            Una referencia con identidad propia para valorar encaje, tono visual y siguiente paso dentro del catalogo.
                           </p>
                         </div>
                       </div>
@@ -1033,19 +1043,30 @@ export function GymFitnessDemoPage({ demo }: GymFitnessDemoPageProps) {
               <p className="max-w-[44rem] leading-7">{demo.footer.tagline}</p>
               <div className="flex flex-wrap gap-3">
                 {demo.footer.links.map((item) => (
-                  <Link
-                    className="rounded-full border border-[color:var(--gym-line)] bg-white/[0.04] px-4 py-2 text-[11px] uppercase tracking-[0.22em] text-[color:var(--gym-ink)] transition duration-300 hover:bg-white/[0.08]"
-                    href={item.href}
-                    key={item.href}
-                  >
-                    {item.label}
-                  </Link>
+                  shouldUseDocumentNavigationHref(item.href) ? (
+                    <a
+                      className="rounded-full border border-[color:var(--gym-line)] bg-white/[0.04] px-4 py-2 text-[11px] uppercase tracking-[0.22em] text-[color:var(--gym-ink)] transition duration-300 hover:bg-white/[0.08]"
+                      href={item.href}
+                      key={item.href}
+                    >
+                      {item.label}
+                    </a>
+                  ) : (
+                    <Link
+                      className="rounded-full border border-[color:var(--gym-line)] bg-white/[0.04] px-4 py-2 text-[11px] uppercase tracking-[0.22em] text-[color:var(--gym-ink)] transition duration-300 hover:bg-white/[0.08]"
+                      href={item.href}
+                      key={item.href}
+                    >
+                      {item.label}
+                    </Link>
+                  )
                 ))}
               </div>
             </footer>
           </div>
         </section>
       </div>
+      <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
   );
 }

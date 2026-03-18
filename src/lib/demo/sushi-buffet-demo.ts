@@ -474,172 +474,173 @@ export const sushiBuffetDemo: SushiBuffetDemoDefinition = {
   identifier: "sushi-buffet-demo-sora-2026",
   demoTitle: "Sushi Buffet Demo",
   demoDescription:
-    "Demo de sushi buffet con carta numerada, preview instantáneo de producto, reservas y una estructura muy clara para restauración moderna.",
+    "Demo premium para sushi buffet contemporaneo con carta numerada, direccion hospitality, producto claro y una reserva que se siente mas cuidada que utilitaria.",
   categoryId: "cat-restaurante",
   categorySlug: "restaurante",
   quoteHref: "/quote?demo=sora-sushi-buffet-demo",
-  backHref: "/catalogo/restaurante",
+  backHref: "/catalogo",
   model: {
     id: "model-sora-sushi-buffet",
     name: "Sora Sushi Buffet",
     slug: "sora-sushi-buffet",
-    subtitle: "Modelo buffet japonés con carta numerada, lectura inmediata y foco visual en cada pieza.",
+    subtitle: "Buffet japones premium con carta numerada, producto reconocible y una experiencia de sala mas editorial.",
     description:
-      "Pensado para buffet sushi modernos que necesitan explicar rápido cómo se pide, enseñar cada plato con claridad y convertir reservas sin ruido visual.",
-    visualStyle: "Sushi buffet clean premium",
-    thumbnailImage: sushiBuffetImageSet.hero,
-    coverImage: sushiBuffetImageSet.hero,
-    features: ["Carta numerada", "Preview visual", "Reservas", "Buffet hot & cold"],
+      "Pensado para buffets sushi y conceptos all-you-can-eat que necesitan verse mas serios, mas actuales y mejor organizados sin perder claridad de pedido.",
+    visualStyle: "Refined sushi hospitality",
+    thumbnailImage: sushiBuffetImageSet.dining,
+    coverImage: sushiBuffetImageSet.dining,
+    features: ["Carta numerada", "Preview de pieza", "Reserva guiada", "Hospitality editorial"],
     ctaLabel: "Ver demo"
   },
   pageMeta: {
     businessName: "SORA SUSHI BUFFET",
     sector: "restaurante",
-    styleVariant: "sushi-buffet-clean-2026",
-    tagline: "Buffet japonés moderno con menú numerado, visuales claros y una experiencia fácil de entender desde el primer vistazo.",
+    styleVariant: "refined-sushi-hospitality",
+    tagline: "Un buffet japones que combina claridad de pedido, producto reconocible y una puesta en escena mucho mas premium.",
     intro:
-      "Una demo para conceptos de sushi buffet que quieren verse actuales, comerciales y muy claros. La carta manda, los números se entienden al instante y cada clic enseña el producto con precisión.",
-    heroImage: sushiBuffetImageSet.hero,
-    primaryCta: "Ver menú",
+      "Sora transforma la tipica web de buffet en una experiencia mas elegante: carta numerada, sala contemporanea, producto claro y un siguiente paso pensado para reservar con confianza.",
+    heroImage: sushiBuffetImageSet.dining,
+    primaryCta: "Reservar mesa",
     secondaryCta: "Reservar mesa"
   },
   navigation: [
-    { label: "Cómo funciona", href: "#como-funciona" },
+    { label: "Concepto", href: "#concepto" },
     { label: "Carta", href: "#carta" },
-    { label: "Selección", href: "#seleccion" },
+    { label: "Favoritos", href: "#seleccion" },
+    { label: "Atmósfera", href: "#atmosfera" },
     { label: "Reservas", href: "#reservas" },
     { label: "Contacto", href: "#contacto" }
   ],
   hero: {
-    eyebrow: "Buffet japonés moderno",
-    title: "Sushi claro, visual y fácil de pedir.",
+    eyebrow: "Buffet japones contemporaneo",
+    title: "Una experiencia buffet que se entiende rapido y se percibe mucho mejor.",
     statement:
-      "La numeración dirige el pedido. El producto se ve al instante. La experiencia se siente limpia, ágil y premium.",
+      "La numeracion ordena el pedido, pero la direccion visual y la atmosfera son las que elevan el ticket percibido.",
     description:
-      "Sora plantea un buffet de sushi con atmósfera refinada pero accesible: platos fríos y calientes, piezas reconocibles, lectura inmediata y una carta preparada para sala, móvil y futuras integraciones con CMS.",
-    badges: ["All-you-can-eat", "Fresh daily", "Numbered ordering", "Hot & cold dishes"],
+      "La demo vende tres cosas a la vez: una carta facil de escanear, una sala que parece actual y una reserva que no se siente improvisada. El resultado encaja mejor con conceptos japoneses urbanos que quieren dejar de verse baratos o genericos.",
+    badges: ["All-you-can-eat", "Fresh daily", "Numbered ordering", "Night service"],
     stats: [
       { label: "Piezas numeradas", value: "20" },
-      { label: "Tiempo medio de lectura", value: "menos de 1 min" },
-      { label: "Categorías visibles", value: "9" }
+      { label: "Ritmo de decisión", value: "< 1 min" },
+      { label: "Capas de experiencia", value: "3" }
     ],
     spotlightNumbers: ["01", "06", "11", "14"]
   },
   orderingSteps: [
     {
       step: "01",
-      title: "Elige por número",
-      body: "Cada plato tiene número, nombre y una descripción corta para que el pedido sea inmediato."
+      title: "Escanea por numero",
+      body: "Cada pieza se reconoce rapido: numero, nombre, imagen y una descripcion muy corta que reduce dudas desde la primera ronda."
     },
     {
       step: "02",
-      title: "Marca o dilo al camarero",
-      body: "La mesa puede pedir por ronda con una lógica simple: números claros y categorías fáciles de recorrer."
+      title: "Pide con fluidez",
+      body: "La carta esta organizada para sala, grupos y movil. El sistema mantiene ritmo sin dar sensacion de menu improvisado."
     },
     {
       step: "03",
-      title: "Recibe cada pieza recién preparada",
-      body: "La vista del producto ayuda a reducir dudas y hace el buffet más fluido, tanto en sala como en móvil."
+      title: "Confirma calidad visual",
+      body: "La vista previa de producto refuerza apetito y confianza, y convierte el buffet en una experiencia mucho mas cuidada."
     }
   ],
   menu: {
-    heading: "Carta numerada interactiva",
+    heading: "Carta numerada con una lectura mucho mas premium.",
     body:
-      "La pieza central del concepto. La lista se recorre rápido, el número destaca de inmediato y la vista previa refuerza qué llega a mesa.",
-    helper: "Haz clic en el número o en el nombre para ver el plato seleccionado.",
+      "La pieza central sigue siendo la carta, pero ahora vive dentro de una direccion hospitality mas refinada. Numero, categoria y preview trabajan juntos para vender orden y apetito.",
+    helper: "Toca el numero o el nombre para abrir la pieza seleccionada.",
     categories: sushiBuffetMenuCategories,
     items: sushiBuffetMenuData
   },
   houseSelection: {
-    heading: "Favoritos de la casa",
+    heading: "Piezas que ayudan a vender la primera ronda.",
     body:
-      "Selección corta para reforzar el sistema por números y mostrar qué suele pedir primero un cliente nuevo.",
+      "Una seleccion corta para mostrar el tono del concepto: piezas reconocibles, visuales y faciles de recomendar a quien llega por primera vez.",
     featuredIds: ["sushi-item-01", "sushi-item-06", "sushi-item-11", "sushi-item-14"]
   },
   story: {
-    heading: "Variedad amplia, lectura tranquila y servicio más ordenado.",
+    heading: "Claridad de carta, ritmo de sala y una presencia mas cuidada.",
     body:
-      "La propuesta mezcla producto frío, opciones calientes y un ritmo visual limpio para que el buffet se entienda rápido. No busca lujo inaccesible: busca claridad, apetito y una experiencia que haga fácil repetir ronda.",
+      "La demo no intenta aparentar lujo inaccesible. Intenta elevar la percepcion de un buffet contemporaneo: mejor composicion, mas orden, mejor lectura de producto y una reserva que invita a ir.",
     highlights: [
-      "Preparación diaria y mise en place visible para transmitir frescura real.",
-      "Carta pensada para reducir dudas en sala y facilitar el trabajo del equipo.",
-      "Equilibrio entre piezas conocidas, rolls visuales y platos calientes de apoyo."
+      "Direccion visual mas madura para que el negocio parezca mas serio y mejor presentado.",
+      "Carta pensada para reducir friccion en sala y en movil sin perder atmosfera.",
+      "Equilibrio entre piezas iconicas, platos calientes y señal de reserva clara."
     ],
-    image: sushiBuffetImageSet.platter,
+    image: sushiBuffetImageSet.dining,
     metrics: [
-      { label: "Rondas cómodas", value: "2 a 3" },
-      { label: "Piezas bestseller", value: "6" },
-      { label: "Platos calientes", value: "4+" }
+      { label: "Rondas cómodas", value: "2-3" },
+      { label: "Formato de pedido", value: "Numerado" },
+      { label: "Servicio visible", value: "Sala + barra" }
     ]
   },
   gallery: {
-    heading: "Atmósfera y producto",
-    body: "Galería simple para mostrar sushi, preparación y un espacio actual sin ruido decorativo.",
+    heading: "Sala, barra y producto dentro del mismo lenguaje visual.",
+    body: "La galeria deja de ser decorativa y pasa a reforzar posicionamiento: interior, mise en place, plato y ritmo de servicio.",
     items: [
       {
-        title: "Barra de sushi",
-        caption: "Zona de preparación abierta y lectura limpia de producto.",
+        title: "Barra abierta",
+        caption: "Preparacion visible y lectura limpia del producto para reforzar frescura y orden.",
         image: sushiBuffetImageSet.preparation,
         span: "lg:col-span-5"
       },
       {
-        title: "Sala principal",
-        caption: "Interior contemporáneo con tonos cálidos y circulación cómoda.",
+        title: "Sala nocturna",
+        caption: "Un interior mas actual y mas atmosferico para que el buffet se sienta menos funcional y mas deseable.",
         image: sushiBuffetImageSet.interior,
         span: "lg:col-span-7"
       },
       {
-        title: "Platter de mesa",
-        caption: "Presentación pensada para compartir y visualizar fácilmente la ronda.",
+        title: "Ronda visual",
+        caption: "Presentacion pensada para compartir, fotografiar y entender la variedad de un vistazo.",
         image: sushiBuffetImageSet.platter,
         span: "lg:col-span-7"
       },
       {
-        title: "Servicio diario",
-        caption: "Imagen de sala para reforzar variedad, orden y ritmo.",
+        title: "Servicio vivo",
+        caption: "Escena de sala que ayuda a vender ambiente, ocupacion y ritmo de mesa.",
         image: sushiBuffetImageSet.dining,
         span: "lg:col-span-5"
       }
     ]
   },
   reviews: {
-    heading: "Lo que valoran los clientes",
-    body: "Prueba social presentada de forma calmada, legible y sin saturar la interfaz.",
+    heading: "Comentarios que refuerzan confianza y apetito.",
+    body: "La prueba social aparece con suficiente presencia para apoyar la reserva sin convertir la demo en una pagina de reseñas.",
     items: [
       {
-        quote: "La carta con números ayuda muchísimo. En dos minutos ya sabíamos qué pedir y todo llegó tal como lo imaginábamos.",
+        quote: "La carta numerada hace facil pedir, pero lo que de verdad destaca es que todo se siente mas cuidado que en un buffet corriente.",
         name: "Claudia R.",
         role: "Cena en pareja"
       },
       {
-        quote: "Muy fácil de entender para grupos. Los rolls se ven claros y los platos calientes están bien integrados en el buffet.",
+        quote: "Fuimos en grupo y la experiencia fue agil. El menu esta muy bien resuelto y el sitio se ve actual, no como una plantilla barata.",
         name: "Sergio M.",
         role: "Cena con amigos"
       },
       {
-        quote: "Se siente moderno y limpio. La experiencia es rápida pero no se ve barata: producto muy apetecible y buen ritmo de mesa.",
+        quote: "Se nota mas orden, mejor ambiente y un producto que entra por los ojos. Invita a reservar antes incluso de mirar todo el menu.",
         name: "Paula T.",
         role: "Reserva familiar"
       }
     ]
   },
   booking: {
-    heading: "Reserva lista para conectar",
+    heading: "Una reserva que se siente tan clara como el menu.",
     body:
-      "Bloque preparado como CTA comercial y como preview de futura integración con backend, calendario o motor de reservas.",
-    chips: ["Cena entre semana", "Buffet mediodía", "Mesa para grupos", "Reserva rápida"],
+      "Este bloque funciona como cierre comercial y como preview de futura integracion con backend o motor de reservas. No cierra la pagina en vacio: cierra con una accion clara.",
+    chips: ["Cena entre semana", "Mesa para grupos", "Servicio noche", "Reserva directa"],
     fields: [
       { label: "Fecha", value: "Viernes, 18 abril" },
-      { label: "Hora", value: "21:00" },
+      { label: "Hora", value: "21:15" },
       { label: "Comensales", value: "4 personas" }
     ]
   },
   contact: {
-    heading: "Contacto, ubicación y horario",
-    body: "Información esencial visible al final para cerrar la experiencia con una salida clara a reserva o llamada.",
+    heading: "Contacto, horario y salida clara a reserva.",
+    body: "La informacion esencial queda visible al final para que el visitante pueda reservar, llamar o localizar el negocio sin perder el tono premium de la pagina.",
     address: "Calle de la Marina 28, Valencia",
     phone: "+34 960 420 118",
-    email: "hola@sorasushibuffet-demo.com",
+    email: "hello@velnoriweb.com",
     hours: [
       { day: "Lunes a jueves", value: "13:30 - 16:30 · 20:00 - 23:30" },
       { day: "Viernes", value: "13:30 - 16:30 · 20:00 - 00:00" },
