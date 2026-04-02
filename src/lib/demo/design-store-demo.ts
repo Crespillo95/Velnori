@@ -197,7 +197,7 @@ export const designStoreDemo: DesignStoreDemoDefinition = {
       { label: "Member access", href: "#footer" },
       { label: "Shipping notes", href: "#journal" },
       { label: "Store journal", href: "#journal" },
-      { label: "Request similar", href: buildSimilarRequestHref({ demoSlug: "aster-supply-store" }) }
+      { label: "Contacto", href: buildSimilarRequestHref({ demoSlug: "aster-supply-store" }) }
     ],
     serviceNotes: ["48-hour dispatch on stocked goods", "Gift-ready packaging included", "Studio support from Madrid to EU"]
   },
@@ -250,7 +250,7 @@ export const designStoreDemo: DesignStoreDemoDefinition = {
       {
         title: "Next step",
         links: [
-          { label: "Pedir algo similar", href: buildSimilarRequestHref({ demoSlug: "aster-supply-store" }) },
+          { label: "Contacto", href: buildSimilarRequestHref({ demoSlug: "aster-supply-store" }) },
           { label: "Solicitar llamada", href: "/book" },
           { label: "Volver al catalogo", href: "/catalogo" }
         ]

@@ -1,13 +1,18 @@
 "use client";
 
 import type { FormActionLink } from "@/components/marketing/public-form-feedback";
-import { useActionState } from "react";
+import { useActionState, useMemo } from "react";
 import { useFormStatus } from "react-dom";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { usePublicForm } from "@/hooks/use-public-form";
 import { requestCallAction } from "@/lib/actions/forms";
 import { idleActionState } from "@/lib/actions/shared";
-import { callRequestSchema } from "@/lib/validation/forms";
+import { siteConfig } from "@/lib/constants/site";
+import { getPublicFormUiCopy } from "@/lib/i18n/public-forms";
+import { getPublicReplyWindowWithTimezone } from "@/lib/marketing/response-sla";
+import { getWhatsAppCta } from "@/lib/marketing/whatsapp";
+import { getCallRequestSchema } from "@/lib/validation/forms";
 
 import { FormRuntimeMetadataFields } from "@/components/marketing/form-runtime-metadata-fields";
 import { Button } from "@/components/ui/button";
@@ -23,20 +28,24 @@ import {
 } from "@/components/marketing/public-form-feedback";
 
 function SubmitCallRequestButton({
+  busyLabel,
   label,
   isBusy,
-  isLocked
+  isLocked,
+  lockedLabel
 }: {
+  busyLabel: string;
   label: string;
   isBusy: boolean;
   isLocked: boolean;
+  lockedLabel: string;
 }) {
   const { pending } = useFormStatus();
   const disabled = pending || isBusy || isLocked;
 
   return (
     <Button aria-disabled={disabled} disabled={disabled} type="submit">
-      {pending || isBusy ? "Enviando..." : isLocked ? "Solicitud registrada" : label}
+      {pending || isBusy ? busyLabel : isLocked ? lockedLabel : label}
     </Button>
   );
 }
@@ -51,16 +60,13 @@ type CallRequestFieldName =
   | "privacyConsent";
 
 export function CallRequestForm({
-  introEyebrow = "Solicitud de llamada",
-  introText = "Déjanos el negocio, el contexto del proyecto y las franjas que mejor te encajan para proponerte una llamada útil.",
-  expectationText = "Respuesta por email en el siguiente tramo laborable con propuesta de franja, aclaración o siguiente paso útil según el caso.",
+  introEyebrow,
+  introText,
+  expectationText,
   source = "book-call-request",
-  submitLabel = "Solicitar llamada",
-  successTitle = "Solicitud de llamada enviada",
-  successActions = [
-    { href: "/process", label: "Ver proceso", variant: "secondary" },
-    { href: "/quote", label: "Pedir propuesta", variant: "ghost" }
-  ]
+  submitLabel,
+  successTitle,
+  successActions
 }: {
   introEyebrow?: string;
   introText?: string;
@@ -70,6 +76,116 @@ export function CallRequestForm({
   successTitle?: string;
   successActions?: FormActionLink[];
 }) {
+  const { locale } = useLocale();
+  const formCopy = getPublicFormUiCopy(locale);
+  const whatsappCta = getWhatsAppCta(locale);
+  const schema = useMemo(() => getCallRequestSchema(locale), [locale]);
+  const replyWindow = getPublicReplyWindowWithTimezone(locale);
+  const requiredText = locale === "en" ? " required" : " obligatorio";
+  const copy =
+    locale === "en"
+      ? {
+          availabilityHint:
+            "Required. Add at least one concrete time window or preference so we can suggest real availability.",
+          availabilityLabel: "Availability or preferred time",
+          availabilityPlaceholder:
+            "Example: Tuesday and Thursday mornings, or any afternoon between 16:00 and 18:30.",
+          busyLabel: formCopy.sending,
+          companyHint:
+            "Optional. Add the business or project so we understand the context better.",
+          companyLabel: "Business or project",
+          companyPlaceholder: "Brand, studio, or project",
+          emailHint:
+            "Required. We will send the proposed slot or the most useful next step here.",
+          emailLabel: "Email",
+          emailPlaceholder: "name@company.com",
+          errorActions: [
+            { href: whatsappCta.href, label: formCopy.openWhatsApp, variant: "secondary" },
+            { href: `mailto:${siteConfig.email}`, label: formCopy.writeByEmail, variant: "ghost" }
+          ] satisfies FormActionLink[],
+          expectationText: `Reply by email ${replyWindow} with a proposed slot, clarification, or the most useful next step depending on the case.`,
+          introEyebrow: "Call request",
+          introText:
+            "Leave us the business, the project context, and the time windows that suit you best so we can suggest a useful call.",
+          invalidFormMessage: "Review the marked fields before sending again.",
+          lockedLabel: "Request recorded",
+          nameHint: "Required. Use the name of the person who will coordinate the call.",
+          nameLabel: "Name",
+          namePlaceholder: "Your name",
+          nextStep: formCopy.nextStep,
+          notesHint:
+            "Required. Summarise the project, urgency, and what you need to decide during the call.",
+          notesLabel: "Project context",
+          notesPlaceholder:
+            "Tell us what you need to solve, where the project stands, and what you want to clarify on the call.",
+          submitLabel: "Request call",
+          successActions: [
+            { href: "/process", label: "View process", variant: "secondary" },
+            { href: "/quote", label: "Request proposal", variant: "ghost" }
+          ] satisfies FormActionLink[],
+          successTitle: "Call request sent",
+          timezoneHint:
+            "Required. We use it to suggest the right slot from the first email.",
+          timezoneLabel: "Time zone",
+          inlineActionLabel: formCopy.requestAnotherCall,
+          privacyText:
+            "We will use this data to coordinate the call and suggest the right slot or next step. We do not leave the request in an empty calendar or share it outside the service."
+        }
+      : {
+          availabilityHint:
+            "Obligatorio. Indica al menos una franja o preferencia concreta para que podamos proponerte disponibilidad real.",
+          availabilityLabel: "Disponibilidad o preferencia horaria",
+          availabilityPlaceholder:
+            "Ejemplo: martes y jueves por la mañana, o cualquier tarde entre 16:00 y 18:30.",
+          busyLabel: formCopy.sending,
+          companyHint:
+            "Opcional. Indica el negocio o proyecto para entender mejor el contexto.",
+          companyLabel: "Negocio o proyecto",
+          companyPlaceholder: "Marca, estudio o proyecto",
+          emailHint:
+            "Obligatorio. Enviaremos aquí la propuesta de franja o el siguiente paso útil.",
+          emailLabel: "Email",
+          emailPlaceholder: "nombre@empresa.com",
+          errorActions: [
+            { href: whatsappCta.href, label: formCopy.openWhatsApp, variant: "secondary" },
+            { href: `mailto:${siteConfig.email}`, label: formCopy.writeByEmail, variant: "ghost" }
+          ] satisfies FormActionLink[],
+          expectationText: `Respuesta por email ${replyWindow} con propuesta de franja, aclaración o siguiente paso útil según el caso.`,
+          introEyebrow: "Solicitud de llamada",
+          introText:
+            "Déjanos el negocio, el contexto del proyecto y las franjas que mejor te encajan para proponerte una llamada útil.",
+          invalidFormMessage: "Revisa los campos marcados antes de volver a enviar.",
+          lockedLabel: "Solicitud registrada",
+          nameHint:
+            "Obligatorio. Usa el nombre de quien coordinará la llamada.",
+          nameLabel: "Nombre",
+          namePlaceholder: "Tu nombre",
+          nextStep: formCopy.nextStep,
+          notesHint:
+            "Obligatorio. Resume el proyecto, la urgencia y qué necesitas decidir en la llamada.",
+          notesLabel: "Contexto del proyecto",
+          notesPlaceholder:
+            "Cuéntanos qué necesitas resolver, en qué punto está el proyecto y qué te gustaría ordenar en la llamada.",
+          submitLabel: "Solicitar llamada",
+          successActions: [
+            { href: "/process", label: "Ver proceso", variant: "secondary" },
+            { href: "/quote", label: "Pedir propuesta", variant: "ghost" }
+          ] satisfies FormActionLink[],
+          successTitle: "Solicitud de llamada enviada",
+          timezoneHint:
+            "Obligatorio. La usamos para proponerte una franja correcta desde el primer email.",
+          timezoneLabel: "Zona horaria",
+          inlineActionLabel: formCopy.requestAnotherCall,
+          privacyText:
+            "Usaremos estos datos para coordinar la llamada y proponerte una franja o el siguiente paso correcto. No dejamos la solicitud en una agenda vacía ni la compartimos fuera del servicio."
+        };
+  const resolvedIntroEyebrow = introEyebrow ?? copy.introEyebrow;
+  const resolvedIntroText = introText ?? copy.introText;
+  const resolvedExpectationText = expectationText ?? copy.expectationText;
+  const resolvedSubmitLabel = submitLabel ?? copy.submitLabel;
+  const resolvedSuccessTitle = successTitle ?? copy.successTitle;
+  const resolvedSuccessActions = successActions ?? copy.successActions;
+
   const [state, formAction] = useActionState(requestCallAction, idleActionState);
   const {
     clearFieldError,
@@ -84,12 +200,13 @@ export function CallRequestForm({
     statusRef
   } = usePublicForm<CallRequestFieldName>({
     state,
-    schema: callRequestSchema,
+    schema,
     fieldOrder: ["name", "email", "company", "timezone", "availability", "notes", "privacyConsent"],
-    successPersistenceKey: "velnori:book-submitted"
+    successPersistenceKey: "velnori:book-submitted",
+    invalidFormMessage: copy.invalidFormMessage
   });
   const statusMessage = displayMessage;
-  const isFormDisabled = isSubmitting || isSubmissionLocked;
+  const isFormDisabled = isSubmitting;
 
   return (
     <form
@@ -101,17 +218,17 @@ export function CallRequestForm({
       ref={formRef}
     >
       <div className="border-b border-white/10 pb-5">
-        <p className="subtle-kicker">{introEyebrow}</p>
+        <p className="subtle-kicker">{resolvedIntroEyebrow}</p>
         <p className="mt-3 max-w-[34rem] text-sm leading-7 text-white/72">
-          {introText}
+          {resolvedIntroText}
         </p>
       </div>
       <FormRuntimeMetadataFields source={source} />
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className="field-label" htmlFor="call-request-name">
-            Nombre <span aria-hidden="true">*</span>
-            <span className="sr-only"> obligatorio</span>
+            {copy.nameLabel} <span aria-hidden="true">*</span>
+            <span className="sr-only">{requiredText}</span>
           </label>
           <Input
             aria-describedby={mergeDescribedBy("call-request-name-help", getFieldError("name") ? "call-request-name-error" : undefined)}
@@ -121,11 +238,11 @@ export function CallRequestForm({
             id="call-request-name"
             name="name"
             onChange={() => clearFieldError("name")}
-            placeholder="Tu nombre"
+            placeholder={copy.namePlaceholder}
             required
           />
           <PublicFormFieldHint id="call-request-name-help">
-            Obligatorio. Usa el nombre de quien coordinará la llamada.
+            {copy.nameHint}
           </PublicFormFieldHint>
           <PublicFormFieldError
             id="call-request-name-error"
@@ -134,8 +251,8 @@ export function CallRequestForm({
         </div>
         <div>
           <label className="field-label" htmlFor="call-request-email">
-            Email <span aria-hidden="true">*</span>
-            <span className="sr-only"> obligatorio</span>
+            {copy.emailLabel} <span aria-hidden="true">*</span>
+            <span className="sr-only">{requiredText}</span>
           </label>
           <Input
             aria-describedby={mergeDescribedBy("call-request-email-help", getFieldError("email") ? "call-request-email-error" : undefined)}
@@ -145,12 +262,12 @@ export function CallRequestForm({
             id="call-request-email"
             name="email"
             onChange={() => clearFieldError("email")}
-            placeholder="nombre@empresa.com"
+            placeholder={copy.emailPlaceholder}
             required
             type="email"
           />
           <PublicFormFieldHint id="call-request-email-help">
-            Obligatorio. Enviaremos aquí la propuesta de franja o el siguiente paso útil.
+            {copy.emailHint}
           </PublicFormFieldHint>
           <PublicFormFieldError
             id="call-request-email-error"
@@ -161,7 +278,7 @@ export function CallRequestForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className="field-label" htmlFor="call-request-company">
-            Negocio o proyecto
+            {copy.companyLabel}
           </label>
           <Input
             aria-describedby={mergeDescribedBy("call-request-company-help", getFieldError("company") ? "call-request-company-error" : undefined)}
@@ -171,10 +288,10 @@ export function CallRequestForm({
             id="call-request-company"
             name="company"
             onChange={() => clearFieldError("company")}
-            placeholder="Marca, estudio o proyecto"
+            placeholder={copy.companyPlaceholder}
           />
           <PublicFormFieldHint id="call-request-company-help">
-            Opcional. Indica el negocio o proyecto para entender mejor el contexto.
+            {copy.companyHint}
           </PublicFormFieldHint>
           <PublicFormFieldError
             id="call-request-company-error"
@@ -183,8 +300,8 @@ export function CallRequestForm({
         </div>
         <div>
           <label className="field-label" htmlFor="call-request-timezone">
-            Zona horaria <span aria-hidden="true">*</span>
-            <span className="sr-only"> obligatorio</span>
+            {copy.timezoneLabel} <span aria-hidden="true">*</span>
+            <span className="sr-only">{requiredText}</span>
           </label>
           <Input
             aria-describedby={mergeDescribedBy("call-request-timezone-help", getFieldError("timezone") ? "call-request-timezone-error" : undefined)}
@@ -198,7 +315,7 @@ export function CallRequestForm({
             required
           />
           <PublicFormFieldHint id="call-request-timezone-help">
-            Obligatorio. La usamos para proponerte una franja correcta desde el primer email.
+            {copy.timezoneHint}
           </PublicFormFieldHint>
           <PublicFormFieldError
             id="call-request-timezone-error"
@@ -208,8 +325,8 @@ export function CallRequestForm({
       </div>
       <div>
         <label className="field-label" htmlFor="call-request-availability">
-          Disponibilidad o preferencia horaria <span aria-hidden="true">*</span>
-          <span className="sr-only"> obligatorio</span>
+          {copy.availabilityLabel} <span aria-hidden="true">*</span>
+          <span className="sr-only">{requiredText}</span>
         </label>
         <Textarea
           aria-describedby={
@@ -223,11 +340,11 @@ export function CallRequestForm({
           id="call-request-availability"
           name="availability"
           onChange={() => clearFieldError("availability")}
-          placeholder="Ejemplo: martes y jueves por la mañana, o cualquier tarde entre 16:00 y 18:30."
+          placeholder={copy.availabilityPlaceholder}
           required
         />
         <PublicFormFieldHint id="call-request-availability-help">
-          Obligatorio. Indica al menos una franja o preferencia concreta para que podamos proponerte disponibilidad real.
+          {copy.availabilityHint}
         </PublicFormFieldHint>
         <PublicFormFieldError
           id="call-request-availability-error"
@@ -236,8 +353,8 @@ export function CallRequestForm({
       </div>
       <div>
         <label className="field-label" htmlFor="call-request-notes">
-          Contexto del proyecto <span aria-hidden="true">*</span>
-          <span className="sr-only"> obligatorio</span>
+          {copy.notesLabel} <span aria-hidden="true">*</span>
+          <span className="sr-only">{requiredText}</span>
         </label>
         <Textarea
           aria-describedby={mergeDescribedBy("call-request-notes-help", getFieldError("notes") ? "call-request-notes-error" : undefined)}
@@ -246,20 +363,20 @@ export function CallRequestForm({
           id="call-request-notes"
           name="notes"
           onChange={() => clearFieldError("notes")}
-          placeholder="Cuéntanos qué necesitas resolver, en qué punto está el proyecto y qué te gustaría ordenar en la llamada."
+          placeholder={copy.notesPlaceholder}
           required
         />
         <PublicFormFieldHint id="call-request-notes-help">
-          Obligatorio. Resume el proyecto, la urgencia y qué necesitas decidir en la llamada.
+          {copy.notesHint}
         </PublicFormFieldHint>
         <PublicFormFieldError id="call-request-notes-error" message={getFieldError("notes")} />
       </div>
       <input autoComplete="off" className="hidden" name="website" tabIndex={-1} type="text" />
       <div className="grid gap-3 rounded-[20px] border border-white/10 bg-white/6 px-4 py-4">
         <p className="text-[11px] uppercase tracking-[0.24em] text-white/40">
-          Qué pasa después
+          {copy.nextStep}
         </p>
-        <p className="text-sm leading-7 text-white/72">{expectationText}</p>
+        <p className="text-sm leading-7 text-white/72">{resolvedExpectationText}</p>
       </div>
       <PublicFormConsentField
         checkboxId="call-request-privacy-consent"
@@ -269,14 +386,15 @@ export function CallRequestForm({
         helpId="call-request-privacy-consent-help"
         onChange={() => clearFieldError("privacyConsent")}
       />
-      <PublicFormPrivacyNotice dataUseText="Usaremos estos datos para coordinar la llamada y proponerte una franja o el siguiente paso correcto. No dejamos la solicitud en una agenda vacía ni la compartimos fuera del servicio." />
+      <PublicFormPrivacyNotice dataUseText={copy.privacyText} />
       <PublicFormStatusPanel
-        actions={successActions}
+        actions={resolvedSuccessActions}
+        errorActions={copy.errorActions}
         message={statusMessage}
         inlineAction={
           isSubmissionLocked
             ? {
-                label: "Solicitar otra llamada",
+                label: copy.inlineActionLabel,
                 onClick: () => {
                   releaseSubmissionLock();
                   requestAnimationFrame(() => {
@@ -288,12 +406,14 @@ export function CallRequestForm({
         }
         state={displayState}
         statusRef={statusRef}
-        successTitle={successTitle}
+        successTitle={resolvedSuccessTitle}
       />
       <SubmitCallRequestButton
+        busyLabel={copy.busyLabel}
         isBusy={isSubmitting}
         isLocked={isSubmissionLocked}
-        label={submitLabel}
+        label={resolvedSubmitLabel}
+        lockedLabel={copy.lockedLabel}
       />
     </form>
   );

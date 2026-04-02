@@ -1,17 +1,29 @@
 import { z } from "zod";
 
+import { defaultLocale, type Locale } from "@/lib/i18n/config";
+import { getPublicValidationCopy } from "@/lib/i18n/public-forms";
+
 export function sanitizeInput(value: string) {
   return value.replace(/\u0000/g, "").replace(/\r\n/g, "\n").trim();
 }
 
-function requiredText(min: number, message: string, max = 4000) {
+function requiredText(
+  min: number,
+  message: string,
+  locale: Locale = defaultLocale,
+  max = 4000
+) {
+  const copy = getPublicValidationCopy(locale);
+
   return z.preprocess(
     (value) => (typeof value === "string" ? sanitizeInput(value) : ""),
-    z.string().min(min, message).max(max, `Máximo ${max} caracteres.`)
+    z.string().min(min, message).max(max, copy.maxCharacters(max))
   );
 }
 
-function optionalText(max = 4000) {
+function optionalText(locale: Locale = defaultLocale, max = 4000) {
+  const copy = getPublicValidationCopy(locale);
+
   return z.preprocess(
     (value) => {
       if (typeof value !== "string") {
@@ -21,19 +33,22 @@ function optionalText(max = 4000) {
       const sanitized = sanitizeInput(value);
       return sanitized.length > 0 ? sanitized : undefined;
     },
-    z.string().max(max, `Máximo ${max} caracteres.`).optional()
+    z.string().max(max, copy.maxCharacters(max)).optional()
   );
 }
 
-function emailField() {
+function emailField(locale: Locale = defaultLocale) {
+  const copy = getPublicValidationCopy(locale);
+
   return z.preprocess(
     (value) => (typeof value === "string" ? sanitizeInput(value).toLowerCase() : ""),
-    z.string().email("Indica un email válido.")
+    z.string().email(copy.invalidEmail)
   );
 }
 
 function requiredPrivacyConsent(
-  message = "Debes aceptar la Política de Privacidad para continuar."
+  locale: Locale = defaultLocale,
+  message = getPublicValidationCopy(locale).privacyConsent
 ) {
   return z.preprocess(
     (value) => {
@@ -52,96 +67,135 @@ function requiredPrivacyConsent(
   );
 }
 
-export const contactSchema = z.object({
-  name: requiredText(2, "Indica tu nombre.", 120),
-  email: emailField(),
-  phone: optionalText(40),
-  subject: requiredText(4, "Añade un asunto claro.", 160),
-  message: requiredText(20, "Cuéntanos algo más sobre el proyecto.", 5000),
-  privacyConsent: requiredPrivacyConsent()
-});
+export function getContactSchema(locale: Locale = defaultLocale) {
+  const copy = getPublicValidationCopy(locale);
 
-export const quoteSchema = z.object({
-  name: requiredText(2, "Indica tu nombre.", 120),
-  email: emailField(),
-  phone: optionalText(40),
-  company: optionalText(160),
-  projectType: requiredText(3, "Describe el tipo de proyecto.", 160),
-  budgetRange: requiredText(3, "Indica un rango de presupuesto orientativo.", 120),
-  timeline: optionalText(160),
-  objectives: requiredText(
-    30,
-    "Cuéntanos algo más sobre el objetivo, el alcance o el resultado que buscas.",
-    5000
-  ),
-  references: optionalText(5000),
-  serviceId: optionalText(120),
-  privacyConsent: requiredPrivacyConsent()
-});
+  return z.object({
+    name: requiredText(2, copy.name, locale, 120),
+    email: emailField(locale),
+    phone: optionalText(locale, 40),
+    subject: requiredText(4, copy.subject, locale, 160),
+    message: requiredText(20, copy.message, locale, 5000),
+    privacyConsent: requiredPrivacyConsent(locale)
+  });
+}
 
-export const bookingSchema = z.object({
-  name: requiredText(2, "Indica tu nombre.", 120),
-  email: emailField(),
-  company: optionalText(160),
-  notes: optionalText(5000),
-  timezone: requiredText(2, "Indica tu zona horaria.", 80),
-  startsAt: z.preprocess(
-    (value) => (typeof value === "string" ? sanitizeInput(value) : ""),
-    z.string().datetime("Elige una franja válida.")
-  ),
-  privacyConsent: requiredPrivacyConsent()
-});
+export function getQuoteSchema(locale: Locale = defaultLocale) {
+  const copy = getPublicValidationCopy(locale);
 
-export const callRequestSchema = z.object({
-  name: requiredText(2, "Indica tu nombre.", 120),
-  email: emailField(),
-  company: optionalText(160),
-  timezone: requiredText(2, "Indica tu zona horaria.", 80),
-  availability: requiredText(6, "Indica al menos una franja o preferencia horaria.", 3000),
-  notes: requiredText(
-    20,
-    "Cuéntanos algo más sobre el proyecto o la llamada que necesitas.",
-    5000
-  ),
-  privacyConsent: requiredPrivacyConsent()
-});
+  return z.object({
+    name: requiredText(2, copy.name, locale, 120),
+    email: emailField(locale),
+    phone: optionalText(locale, 40),
+    company: optionalText(locale, 160),
+    projectType: requiredText(3, copy.projectType, locale, 160),
+    budgetRange: requiredText(3, copy.budgetRange, locale, 120),
+    timeline: optionalText(locale, 160),
+    objectives: requiredText(30, copy.objectives, locale, 5000),
+    references: optionalText(locale, 5000),
+    serviceId: optionalText(locale, 120),
+    privacyConsent: requiredPrivacyConsent(locale)
+  });
+}
 
-export const lawyerDemoSchema = z.object({
-  name: requiredText(2, "Indica tu nombre.", 120),
-  email: emailField(),
-  company: optionalText(160),
-  brief: requiredText(20, "Cuéntanos algo más sobre el asunto o contexto.", 4000),
-  privacyConsent: requiredPrivacyConsent()
-});
+export function getBookingSchema(locale: Locale = defaultLocale) {
+  const copy = getPublicValidationCopy(locale);
 
-export const eventRegistrationSchema = z.object({
-  name: requiredText(2, "Indica tu nombre.", 120),
-  email: emailField(),
-  company: optionalText(160),
-  privacyConsent: requiredPrivacyConsent()
-});
+  return z.object({
+    name: requiredText(2, copy.name, locale, 120),
+    email: emailField(locale),
+    company: optionalText(locale, 160),
+    notes: optionalText(locale, 5000),
+    timezone: requiredText(2, copy.timezone, locale, 80),
+    startsAt: z.preprocess(
+      (value) => (typeof value === "string" ? sanitizeInput(value) : ""),
+      z.string().datetime(copy.startsAt)
+    ),
+    privacyConsent: requiredPrivacyConsent(locale)
+  });
+}
 
-export const newsletterLeadSchema = z.object({
-  email: emailField(),
-  privacyConsent: requiredPrivacyConsent()
-});
+export function getCallRequestSchema(locale: Locale = defaultLocale) {
+  const copy = getPublicValidationCopy(locale);
 
-export const contractSchema = z.object({
-  name: requiredText(2, "Indica el nombre del contacto.", 120),
-  email: emailField(),
-  phone: optionalText(40),
-  companyName: requiredText(2, "Indica el nombre comercial o empresa.", 160),
-  companyLegalName: optionalText(180),
-  vatNumber: optionalText(80),
-  billingAddress: requiredText(10, "Indica la direccion de facturacion.", 400),
-  projectName: requiredText(3, "Indica el nombre del proyecto.", 180),
-  serviceType: requiredText(3, "Describe el servicio contratado.", 180),
-  recurringPlan: optionalText(160),
-  projectBrief: requiredText(30, "Resume brevemente alcance, objetivo o entregables.", 5000),
-  privacyConsent: requiredPrivacyConsent()
-});
+  return z.object({
+    name: requiredText(2, copy.name, locale, 120),
+    email: emailField(locale),
+    company: optionalText(locale, 160),
+    timezone: requiredText(2, copy.timezone, locale, 80),
+    availability: requiredText(6, copy.availability, locale, 3000),
+    notes: requiredText(20, copy.notes, locale, 5000),
+    privacyConsent: requiredPrivacyConsent(locale)
+  });
+}
 
-export const loginSchema = z.object({
-  email: emailField(),
-  password: requiredText(8, "La contraseña no es válida.", 200)
-});
+export function getLawyerDemoSchema(locale: Locale = defaultLocale) {
+  const copy = getPublicValidationCopy(locale);
+
+  return z.object({
+    name: requiredText(2, copy.name, locale, 120),
+    email: emailField(locale),
+    company: optionalText(locale, 160),
+    brief: requiredText(20, copy.brief, locale, 4000),
+    privacyConsent: requiredPrivacyConsent(locale)
+  });
+}
+
+export function getEventRegistrationSchema(locale: Locale = defaultLocale) {
+  const copy = getPublicValidationCopy(locale);
+
+  return z.object({
+    name: requiredText(2, copy.name, locale, 120),
+    email: emailField(locale),
+    company: optionalText(locale, 160),
+    privacyConsent: requiredPrivacyConsent(locale)
+  });
+}
+
+export function getNewsletterLeadSchema(locale: Locale = defaultLocale) {
+  return z.object({
+    email: emailField(locale),
+    privacyConsent: requiredPrivacyConsent(locale)
+  });
+}
+
+export function getContractSchema(locale: Locale = defaultLocale) {
+  const copy = getPublicValidationCopy(locale);
+
+  return z.object({
+    name: requiredText(2, copy.contactName, locale, 120),
+    email: emailField(locale),
+    phone: optionalText(locale, 40),
+    companyName: requiredText(2, copy.companyName, locale, 160),
+    companyLegalName: optionalText(locale, 180),
+    vatNumber: optionalText(locale, 80),
+    billingAddress: requiredText(10, copy.billingAddress, locale, 400),
+    projectName: requiredText(3, copy.projectName, locale, 180),
+    serviceType: requiredText(3, copy.serviceType, locale, 180),
+    recurringPlan: optionalText(locale, 160),
+    projectBrief: requiredText(30, copy.projectBrief, locale, 5000),
+    privacyConsent: requiredPrivacyConsent(locale)
+  });
+}
+
+export function getLoginSchema(locale: Locale = defaultLocale) {
+  const copy = getPublicValidationCopy(locale);
+
+  return z.object({
+    emailOrUsername: z.preprocess(
+      (value) => (typeof value === "string" ? sanitizeInput(value).toLowerCase() : ""),
+      z.string().min(1, copy.emailOrUsername)
+    ),
+    password: requiredText(8, copy.password, locale, 200)
+  });
+}
+
+export const contactSchema = getContactSchema();
+export const quoteSchema = getQuoteSchema();
+export const bookingSchema = getBookingSchema();
+export const callRequestSchema = getCallRequestSchema();
+export const lawyerDemoSchema = getLawyerDemoSchema();
+export const eventRegistrationSchema = getEventRegistrationSchema();
+export const newsletterLeadSchema = getNewsletterLeadSchema();
+export const contractSchema = getContractSchema();
+export const loginSchema = getLoginSchema();

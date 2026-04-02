@@ -26,6 +26,8 @@ import {
   shouldUseDocumentNavigationHref
 } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type ToteBagStoreDemoPageProps = {
   demo?: ToteBagStoreDemoDefinition;
@@ -431,12 +433,13 @@ function FooterLink({ href, label }: { href: string; label: string }) {
 }
 
 export function ToteBagStoreDemoPage({ demo = toteBagStoreDemo }: ToteBagStoreDemoPageProps) {
-  const featuredProduct = getProduct(demo, demo.productSpotlight.productId);
+    const { locale: demoLocale } = useLocale();
+const featuredProduct = getProduct(demo, demo.productSpotlight.productId);
   const similarRequestHref = getSimilarRequestHrefFromQuoteHref(demo.quoteHref, {
     modelName: demo.model.name
   });
 
-  return (
+  return localizeDemoNode( (
     <main
       className={cn(bodyFontClass, "min-h-screen bg-[color:var(--tote-bg)] text-[color:var(--tote-ink)]")}
       style={getThemeStyle(demo)}
@@ -461,7 +464,7 @@ export function ToteBagStoreDemoPage({ demo = toteBagStoreDemo }: ToteBagStoreDe
               ))}
             </div>
             <SecondaryButton className="min-h-10 px-4 text-sm" href={similarRequestHref}>
-              Pedir algo similar
+              Contacto
             </SecondaryButton>
           </div>
         </div>
@@ -764,5 +767,5 @@ export function ToteBagStoreDemoPage({ demo = toteBagStoreDemo }: ToteBagStoreDe
 
       <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

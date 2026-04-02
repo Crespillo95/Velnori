@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import type { PremiumPersonalBrandDemoDefinition } from "@/lib/demo/premium-personal-brand-demo";
 import { premiumPersonalBrandDemo } from "@/lib/demo/premium-personal-brand-demo";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type PremiumPersonalBrandDemoPageProps = {
   demo?: PremiumPersonalBrandDemoDefinition;
@@ -79,7 +81,8 @@ function PersonalSectionIntro({
 }
 
 export function PremiumPersonalBrandDemoPage({ demo = premiumPersonalBrandDemo }: PremiumPersonalBrandDemoPageProps) {
-  return (
+    const { locale: demoLocale } = useLocale();
+return localizeDemoNode( (
     <main
       className="min-h-screen overflow-x-hidden bg-[var(--personal-bg)] text-[var(--personal-ink)] [background-image:radial-gradient(circle_at_top_left,rgba(209,176,134,0.12),transparent_24%),radial-gradient(circle_at_84%_14%,rgba(255,255,255,0.06),transparent_18%),linear-gradient(180deg,#0a0d12,#0f1319_42%,#090c10)]"
       style={getThemeStyle()}
@@ -394,5 +397,5 @@ export function PremiumPersonalBrandDemoPage({ demo = premiumPersonalBrandDemo }
       </div>
       <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

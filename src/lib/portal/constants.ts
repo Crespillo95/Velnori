@@ -14,6 +14,18 @@ export const projectStatusMeta: Record<
     progressClassName: string;
   }
 > = {
+  [ProjectStatus.PENDING_APPROVAL]: {
+    label: "Pendiente de aprobación",
+    description: "Nuevo proyecto registrado y a la espera de revisión administrativa antes de activar fases.",
+    badgeClassName: "border-amber-200 bg-amber-100 text-amber-700",
+    progressClassName: "from-amber-400 to-orange-500"
+  },
+  [ProjectStatus.APPROVED]: {
+    label: "Aprobado",
+    description: "Proyecto aprobado por administración y listo para entrar en el flujo operativo.",
+    badgeClassName: "border-sky-200 bg-sky-100 text-sky-700",
+    progressClassName: "from-sky-500 to-cyan-500"
+  },
   [ProjectStatus.PENDING_BRIEFING]: {
     label: "Pendiente de briefing",
     description: "Esperando la informacion inicial para arrancar el proyecto.",

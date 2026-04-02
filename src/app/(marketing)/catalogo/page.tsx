@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { CatalogSolutionBrowser } from "@/components/marketing/catalog-solution-browser";
 import { FinalCta } from "@/components/marketing/final-cta";
 import { getCatalogCategories, getCatalogCategoryBySlug } from "@/lib/data/queries";
+import { getRequestLocale } from "@/lib/i18n/request";
 import { buildPageMetadata } from "@/lib/marketing/metadata";
 import { hasMeaningfulPublicCount } from "@/lib/marketing/public-state";
 
@@ -32,20 +33,28 @@ type CatalogCategoryListItem = {
   _count?: { models: number };
 };
 
-export const metadata = buildPageMetadata({
-  title: "Catálogo de páginas web por sector",
-  description:
-    "Explora el catálogo de Velnori-Web por sector, revisa modelos y entra en demos aisladas para elegir la dirección visual más útil para tu negocio.",
-  path: "/catalogo"
-});
+export async function generateMetadata() {
+  return buildPageMetadata({
+    title: {
+      es: "Ejemplos de diseño web por sector | Webs premium",
+      en: "Web design examples by sector | Premium websites"
+    },
+    description: {
+      es: "Explora webs premium, landing pages y soluciones sectoriales con demos navegables para elegir una dirección visual y comercial antes de pedir propuesta.",
+      en: "Explore premium websites, landing pages, and sector-specific solutions with browsable demos before requesting a proposal."
+    },
+    path: "/catalogo"
+  });
+}
 
 export default async function CatalogoPage({
   searchParams
 }: {
   searchParams?: Promise<Record<string, string | string[] | undefined>>;
 }) {
+  const locale = await getRequestLocale();
   const resolvedSearchParams = searchParams ? await searchParams : {};
-  const categories = await getCatalogCategories();
+  const categories = await getCatalogCategories(locale);
 
   if (!categories) {
     notFound();
@@ -55,7 +64,7 @@ export default async function CatalogoPage({
     hasMeaningfulPublicCount(category._count?.models ?? 0)
   );
   const detailedCategories = (
-    await Promise.all(visibleCategories.map((category) => getCatalogCategoryBySlug(category.slug)))
+    await Promise.all(visibleCategories.map((category) => getCatalogCategoryBySlug(category.slug, locale)))
   )
     .filter(
       (category) =>

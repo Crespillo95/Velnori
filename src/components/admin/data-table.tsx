@@ -12,14 +12,17 @@ export function DataTable({
   return (
     <Card className="overflow-hidden p-0">
       <div className="border-b border-black/10 px-6 py-5">
-        <h3 className="font-display text-3xl">{title}</h3>
+        <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[#6f8396]">
+          Registro
+        </p>
+        <h3 className="mt-2 font-display text-3xl text-[#10263b]">{title}</h3>
       </div>
       <div className="overflow-x-auto">
-        <table className="min-w-full text-left text-sm">
-          <thead className="bg-black/[0.03] text-black/55">
+        <table className="admin-table min-w-full text-left text-sm">
+          <thead className="bg-[#f5f9fc]">
             <tr>
               {columns.map((column) => (
-                <th className="px-6 py-4 font-medium" key={column}>
+                <th key={column}>
                   {column}
                 </th>
               ))}
@@ -28,9 +31,9 @@ export function DataTable({
           <tbody>
             {rows.length ? (
               rows.map((row, index) => (
-                <tr className="border-t border-black/6" key={`${title}-${index}`}>
+                <tr key={`${title}-${index}`}>
                   {row.map((cell, cellIndex) => (
-                    <td className="px-6 py-4 text-black/70" key={`${title}-${index}-${cellIndex}`}>
+                    <td className="text-[#193754]" key={`${title}-${index}-${cellIndex}`}>
                       {cell}
                     </td>
                   ))}
@@ -38,7 +41,7 @@ export function DataTable({
               ))
             ) : (
               <tr>
-                <td className="px-6 py-8 text-black/50" colSpan={columns.length}>
+                <td className="px-6 py-8 text-[#5f7589]" colSpan={columns.length}>
                   Sin registros todavía.
                 </td>
               </tr>

@@ -6,10 +6,10 @@ export function PortalEmptyState({
   description: string;
 }) {
   return (
-    <div className="glass-panel p-6 sm:p-8">
-      <p className="text-xs uppercase tracking-[0.28em] text-black/42">Sin contenido</p>
-      <h2 className="mt-3 font-display text-3xl text-black">{title}</h2>
-      <p className="mt-3 max-w-2xl text-sm leading-7 text-black/62">{description}</p>
+    <div className="app-panel rounded-[28px] p-6 sm:p-8">
+      <p className="app-eyebrow">Sin contenido</p>
+      <h2 className="app-section-title mt-3">{title}</h2>
+      <p className="app-copy mt-3 max-w-2xl text-sm">{description}</p>
     </div>
   );
 }

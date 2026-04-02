@@ -455,7 +455,7 @@ export const minimalShopDemo: MinimalShopDemoDefinition = {
     tagline: "A premium ecommerce demo for skincare, wellness, and beauty brands that need stronger art direction, richer motion, and a more campaign-led storefront.",
     links: [
       { label: "Volver al catalogo", href: "/catalogo" },
-      { label: "Pedir algo similar", href: buildSimilarRequestHref({ demoSlug: "serein-atelier-demo" }) },
+      { label: "Contacto", href: buildSimilarRequestHref({ demoSlug: "serein-atelier-demo" }) },
       { label: "Solicitar llamada", href: "/book" },
       { label: "Catalog", href: "/catalogo" }
     ]

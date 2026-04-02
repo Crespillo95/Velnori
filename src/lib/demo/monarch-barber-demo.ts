@@ -203,7 +203,7 @@ export const monarchBarberDemo: MonarchBarberDemoDefinition = {
     { label: "Atmosphere", href: "#atmosphere" },
     { label: "Services", href: "#services" },
     { label: "Reserva", href: "#booking" },
-    { label: "Contact", href: "#contact" }
+    { label: "Contacto", href: "#contact" }
   ],
   hero: {
     eyebrow: "Premium barber shop / grooming studio demo",
@@ -527,7 +527,7 @@ export const monarchBarberDemo: MonarchBarberDemoDefinition = {
       { label: "Showcase", href: "#showcase" },
       { label: "Cuts", href: "#cuts" },
       { label: "Services", href: "#services" },
-      { label: "Contact", href: "#contact" }
+      { label: "Contacto", href: "#contact" }
     ]
   }
 };

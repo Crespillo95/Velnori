@@ -65,19 +65,19 @@ export function PortalAccountForm({
     >
       <div className="grid gap-5 md:grid-cols-2">
         <label className="block">
-          <span className="mb-2 block text-sm font-medium text-black/70">Nombre</span>
+          <span className="portal-copy mb-2 block text-sm font-medium">Nombre</span>
           <Input defaultValue={state.values?.name ?? defaultValues.name} name="name" required />
           <FieldError error={getFirstError(clientErrors, state.fieldErrors, "name")} />
         </label>
 
         <label className="block">
-          <span className="mb-2 block text-sm font-medium text-black/70">Telefono</span>
+          <span className="portal-copy mb-2 block text-sm font-medium">Telefono</span>
           <Input defaultValue={state.values?.phone ?? defaultValues.phone} name="phone" />
           <FieldError error={getFirstError(clientErrors, state.fieldErrors, "phone")} />
         </label>
 
         <label className="block">
-          <span className="mb-2 block text-sm font-medium text-black/70">Empresa</span>
+          <span className="portal-copy mb-2 block text-sm font-medium">Empresa</span>
           <Input
             defaultValue={state.values?.companyName ?? defaultValues.companyName}
             name="companyName"
@@ -86,21 +86,21 @@ export function PortalAccountForm({
         </label>
 
         <label className="block">
-          <span className="mb-2 block text-sm font-medium text-black/70">NIF o tax ID</span>
+          <span className="portal-copy mb-2 block text-sm font-medium">NIF o tax ID</span>
           <Input defaultValue={state.values?.taxId ?? defaultValues.taxId} name="taxId" />
           <FieldError error={getFirstError(clientErrors, state.fieldErrors, "taxId")} />
         </label>
 
         <label className="block md:col-span-2">
-          <span className="mb-2 block text-sm font-medium text-black/70">Email</span>
+          <span className="portal-copy mb-2 block text-sm font-medium">Email</span>
           <Input disabled readOnly value={email} />
-          <p className="mt-2 text-xs leading-6 text-black/45">
+          <p className="portal-muted mt-2 text-xs leading-6">
             El email no se edita aqui para no comprometer la autenticacion.
           </p>
         </label>
 
         <label className="block">
-          <span className="mb-2 block text-sm font-medium text-black/70">Razon social</span>
+          <span className="portal-copy mb-2 block text-sm font-medium">Razon social</span>
           <Input
             defaultValue={state.values?.companyLegalName ?? defaultValues.companyLegalName}
             name="companyLegalName"
@@ -111,13 +111,13 @@ export function PortalAccountForm({
         </label>
 
         <label className="block">
-          <span className="mb-2 block text-sm font-medium text-black/70">IVA intracomunitario</span>
+          <span className="portal-copy mb-2 block text-sm font-medium">IVA intracomunitario</span>
           <Input defaultValue={state.values?.vatNumber ?? defaultValues.vatNumber} name="vatNumber" />
           <FieldError error={getFirstError(clientErrors, state.fieldErrors, "vatNumber")} />
         </label>
 
         <label className="block md:col-span-2">
-          <span className="mb-2 block text-sm font-medium text-black/70">
+          <span className="portal-copy mb-2 block text-sm font-medium">
             Direccion de facturacion
           </span>
           <Textarea

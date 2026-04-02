@@ -28,6 +28,8 @@ import {
 } from "@/lib/marketing/similar-request";
 import { buildCanonicalDemoPath } from "@/lib/seo/demo-routes";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 const containerClass = "mx-auto w-full max-w-[1540px] px-4 sm:px-6 lg:px-8";
 const sectionClass = "relative py-20 sm:py-24 lg:py-32";
@@ -365,7 +367,8 @@ function ThemePresetCard({
 }
 
 export function BarberDemoPage({ demo }: { demo: BarberDemoDefinition }) {
-  const reduceMotion = useReducedMotion();
+    const { locale: demoLocale } = useLocale();
+const reduceMotion = useReducedMotion();
   const [bookingPreviewSubmitted, setBookingPreviewSubmitted] = useState(false);
   const themeStyle = getThemeStyle(demo);
   const [heroLead, heroAccent] = splitHeadline(demo.hero.title);
@@ -378,7 +381,7 @@ export function BarberDemoPage({ demo }: { demo: BarberDemoDefinition }) {
     setBookingPreviewSubmitted(true);
   }
 
-  return (
+  return localizeDemoNode( (
     <main
       className={cn(
         "relative min-h-screen overflow-x-clip bg-[color:var(--barber-bg)] text-[color:var(--barber-ink)]",
@@ -445,7 +448,7 @@ export function BarberDemoPage({ demo }: { demo: BarberDemoDefinition }) {
               href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}
               variant="secondary"
             >
-              Pedir algo similar
+              Contacto
             </DemoButton>
             <DemoButton href="#booking">Reservar ahora</DemoButton>
           </div>
@@ -1013,5 +1016,5 @@ export function BarberDemoPage({ demo }: { demo: BarberDemoDefinition }) {
         </div>
       </footer>
     </main>
-  );
+  ), { locale: demoLocale });
 }

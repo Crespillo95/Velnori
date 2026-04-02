@@ -29,6 +29,8 @@ import { Reveal, RevealCta, RevealImage, RevealText } from "@/components/motion/
 import { futuristicNightclubDemo, type FuturisticNightclubDemoDefinition } from "@/lib/demo/futuristic-nightclub-demo";
 import { getSimilarRequestHrefFromQuoteHref, shouldUseDocumentNavigationHref } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type FuturisticNightclubDemoPageProps = {
   demo?: FuturisticNightclubDemoDefinition;
@@ -209,7 +211,7 @@ function TopBar({ demo }: { demo: FuturisticNightclubDemoDefinition }) {
                 href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}
                 variant="ghost"
               >
-                Pedir algo similar
+                Contacto
               </ClubButton>
               <ClubButton
                 className="hidden min-h-10 px-4 text-xs sm:px-5 sm:text-sm lg:inline-flex"
@@ -258,7 +260,7 @@ function TopBar({ demo }: { demo: FuturisticNightclubDemoDefinition }) {
                     onClick={() => setOpen(false)}
                     variant="ghost"
                   >
-                    Pedir algo similar
+                    Contacto
                   </ClubButton>
                 </div>
               </motion.div>
@@ -430,7 +432,8 @@ function PracticalCard({ item }: { item: FuturisticNightclubDemoDefinition["prac
 }
 
 export function FuturisticNightclubDemoPage({ demo = futuristicNightclubDemo }: FuturisticNightclubDemoPageProps) {
-  return (
+    const { locale: demoLocale } = useLocale();
+return localizeDemoNode( (
     <main
       className={cn(bodyFontClass, "relative min-h-screen overflow-hidden bg-[color:var(--club-bg)] pb-24 text-[color:var(--club-ink)] sm:pb-0")}
       style={getThemeStyle(demo)}
@@ -873,5 +876,5 @@ export function FuturisticNightclubDemoPage({ demo = futuristicNightclubDemo }: 
 
       <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

@@ -315,9 +315,9 @@ export const demoFaqs = [
 
 export const demoPages = {
   home: {
-    title: "Soluciones digitales a medida para negocios que necesitan web, automatización e infraestructura bien resuelta.",
+    title: "Webs premium, landing pages y automatización para negocios que necesitan vender con más claridad.",
     subtitle:
-      "VELNORI-WEB diseña la parte visible y la operativa del negocio: webs profesionales, e-commerce, chat con IA, automatizaciones, bases de datos y aplicaciones conectadas a la forma real de trabajar de cada empresa.",
+      "VELNORI-WEB diseña webs premium, webs corporativas, landing pages, ecommerce y automatizaciones conectadas con la forma real de captar, vender y operar de cada negocio.",
     stats: [
       { label: "Sectores con demos", value: "8" },
       { label: "Capas del sistema", value: "4" },

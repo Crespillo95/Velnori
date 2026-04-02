@@ -14,6 +14,7 @@ import {
   sendPasswordResetEmail
 } from "@/lib/auth/password-reset";
 import { buildAuthFieldErrors, type AuthActionState } from "@/lib/auth/auth-errors";
+import { getAuthActionCopy } from "@/lib/auth/copy";
 import {
   buildUserLookup,
   normalizeEmail,
@@ -21,12 +22,13 @@ import {
   publicRegistrationEnabled
 } from "@/lib/auth/public-auth";
 import {
-  loginCredentialsSchema,
-  passwordResetConfirmSchema,
-  passwordResetRequestSchema,
-  registerSchema
+  getLoginCredentialsSchema,
+  getPasswordResetConfirmSchema,
+  getPasswordResetRequestSchema,
+  getRegisterSchema
 } from "@/lib/auth/schemas";
 import { isDatabaseReady } from "@/lib/database";
+import { defaultLocale, normalizeLocale } from "@/lib/i18n/config";
 import { MailConfigurationError, MailDeliveryError } from "@/lib/email";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientAddressFromHeaders } from "@/lib/security/rate-limit";
@@ -41,6 +43,10 @@ function buildAuthFailure(message: string, values?: Record<string, string>): Aut
     message,
     values
   };
+}
+
+function getActionLocale(formData: FormData) {
+  return normalizeLocale(String(formData.get("locale") ?? "")) ?? defaultLocale;
 }
 
 async function isRateLimited(bucket: string, identifier: string, limit: number, windowMs: number) {
@@ -59,19 +65,19 @@ export async function loginWithCredentialsAction(
   _prevState: AuthActionState,
   formData: FormData
 ): Promise<AuthActionState> {
+  const locale = getActionLocale(formData);
+  const copy = getAuthActionCopy(locale);
   const values = buildSafeValues([
-    ["emailOrUsername", String(formData.get("emailOrUsername") ?? "")]
+    ["emailOrUsername", String(formData.get("emailOrUsername") ?? "")],
+    ["locale", locale]
   ]);
 
   if (!(await isDatabaseReady())) {
-    return buildAuthFailure(
-      "La autenticacion no esta disponible mientras la base de datos no responda.",
-      values
-    );
+    return buildAuthFailure(copy.authUnavailable, values);
   }
 
   try {
-    const parsed = loginCredentialsSchema.parse({
+    const parsed = getLoginCredentialsSchema(locale).parse({
       emailOrUsername: formData.get("emailOrUsername"),
       password: formData.get("password")
     });
@@ -84,10 +90,7 @@ export async function loginWithCredentialsAction(
     );
 
     if (!rateLimit.allowed) {
-      return buildAuthFailure(
-        `Demasiados intentos. Espera ${rateLimit.retryAfterSeconds} segundos antes de volver a intentarlo.`,
-        values
-      );
+      return buildAuthFailure(copy.rateLimitLogin(rateLimit.retryAfterSeconds), values);
     }
 
     const existingUser = await prisma.user.findFirst({
@@ -98,7 +101,7 @@ export async function loginWithCredentialsAction(
     });
 
     if (existingUser && !existingUser.passwordHash) {
-      return buildAuthFailure("Credenciales incorrectas.", values);
+      return buildAuthFailure(copy.badCredentials, values);
     }
 
     await signIn("credentials", {
@@ -114,8 +117,8 @@ export async function loginWithCredentialsAction(
     if (error instanceof AuthError) {
       return buildAuthFailure(
         error.type === "CredentialsSignin" || error.type === "CallbackRouteError"
-          ? "Credenciales incorrectas."
-          : "Error de autenticacion. Intentalo de nuevo.",
+          ? copy.badCredentials
+          : copy.unexpectedAuthError,
         values
       );
     }
@@ -123,13 +126,13 @@ export async function loginWithCredentialsAction(
     if (error instanceof ZodError) {
       return {
         status: "error",
-        message: "Revisa los campos obligatorios.",
+        message: copy.invalidOrMissingFields,
         fieldErrors: buildAuthFieldErrors(error),
         values
       };
     }
 
-    return buildAuthFailure("No se pudo iniciar sesion.", values);
+    return buildAuthFailure(copy.loginFailed, values);
   }
 
   return { status: "success" };
@@ -139,28 +142,25 @@ export async function registerUserAction(
   _prevState: AuthActionState,
   formData: FormData
 ): Promise<AuthActionState> {
+  const locale = getActionLocale(formData);
+  const copy = getAuthActionCopy(locale);
   const values = buildSafeValues([
     ["name", String(formData.get("name") ?? "")],
     ["username", String(formData.get("username") ?? "")],
-    ["email", String(formData.get("email") ?? "")]
+    ["email", String(formData.get("email") ?? "")],
+    ["locale", locale]
   ]);
 
   if (!(await isDatabaseReady())) {
-    return buildAuthFailure(
-      "La autenticacion no esta disponible mientras la base de datos no responda.",
-      values
-    );
+    return buildAuthFailure(copy.authUnavailable, values);
   }
 
   if (!publicRegistrationEnabled) {
-    return buildAuthFailure(
-      "El registro publico no esta disponible. Si necesitas acceso, solicita una invitacion o entra con tu cuenta existente.",
-      values
-    );
+    return buildAuthFailure(copy.publicRegistrationDisabled, values);
   }
 
   try {
-    const parsed = registerSchema.parse({
+    const parsed = getRegisterSchema(locale).parse({
       name: formData.get("name"),
       username: formData.get("username"),
       email: formData.get("email"),
@@ -176,10 +176,7 @@ export async function registerUserAction(
     );
 
     if (!rateLimit.allowed) {
-      return buildAuthFailure(
-        `Demasiados intentos de registro. Espera ${rateLimit.retryAfterSeconds} segundos antes de volver a intentarlo.`,
-        values
-      );
+      return buildAuthFailure(copy.rateLimitRegister(rateLimit.retryAfterSeconds), values);
     }
 
     const [existingEmailUser, existingUsernameUser] = await Promise.all([
@@ -192,8 +189,8 @@ export async function registerUserAction(
     if (existingEmailUser) {
       return {
         status: "error",
-        message: "No se pudo completar el registro con esos datos.",
-        fieldErrors: { email: ["No se pudo completar el registro con esos datos."] },
+        message: copy.completeRegistrationWithDataFailed,
+        fieldErrors: { email: [copy.completeRegistrationWithDataFailed] },
         values
       };
     }
@@ -201,8 +198,8 @@ export async function registerUserAction(
     if (existingUsernameUser) {
       return {
         status: "error",
-        message: "No se pudo completar el registro con esos datos.",
-        fieldErrors: { username: ["No se pudo completar el registro con esos datos."] },
+        message: copy.completeRegistrationWithDataFailed,
+        fieldErrors: { username: [copy.completeRegistrationWithDataFailed] },
         values
       };
     }
@@ -229,22 +226,19 @@ export async function registerUserAction(
     }
 
     if (error instanceof AuthError) {
-      return buildAuthFailure(
-        "La cuenta se creo, pero no se pudo iniciar sesion automaticamente. Entra con tus credenciales.",
-        values
-      );
+      return buildAuthFailure(copy.accountCreatedButLoginFailed, values);
     }
 
     if (error instanceof ZodError) {
       return {
         status: "error",
-        message: "Revisa los datos del registro.",
+        message: copy.registrationInvalid,
         fieldErrors: buildAuthFieldErrors(error),
         values
       };
     }
 
-    return buildAuthFailure("No se pudo completar el registro.", values);
+    return buildAuthFailure(copy.completeRegistrationFailed, values);
   }
 
   return { status: "success" };
@@ -260,34 +254,36 @@ export async function requestPasswordResetAction(
   _prevState: AuthActionState,
   formData: FormData
 ): Promise<AuthActionState> {
-  const values = buildSafeValues([["email", String(formData.get("email") ?? "")]]);
+  const locale = getActionLocale(formData);
+  const copy = getAuthActionCopy(locale);
+  const values = buildSafeValues([
+    ["identifier", String(formData.get("identifier") ?? "")],
+    ["locale", locale]
+  ]);
 
   if (!(await isDatabaseReady())) {
-    return buildAuthFailure("No se pudo procesar la solicitud ahora mismo.", values);
+    return buildAuthFailure(copy.passwordResetRequestFailed, values);
   }
 
   try {
-    const parsed = passwordResetRequestSchema.parse({
-      email: formData.get("email")
+    const parsed = getPasswordResetRequestSchema(locale).parse({
+      identifier: formData.get("identifier")
     });
 
     const rateLimit = await isRateLimited(
       "auth-reset-request",
-      normalizeEmail(parsed.email),
+      normalizeLoginIdentifier(parsed.identifier),
       3,
       15 * 60 * 1000
     );
 
     if (!rateLimit.allowed) {
-      return buildAuthFailure(
-        `Demasiadas solicitudes. Espera ${rateLimit.retryAfterSeconds} segundos antes de volver a intentarlo.`,
-        values
-      );
+      return buildAuthFailure(copy.rateLimitReset(rateLimit.retryAfterSeconds), values);
     }
 
     const user = await prisma.user.findUnique({
       where: {
-        email: parsed.email
+        email: parsed.identifier
       },
       select: {
         email: true,
@@ -295,37 +291,60 @@ export async function requestPasswordResetAction(
       }
     });
 
-    if (user?.passwordHash) {
+    const compatibleUser =
+      user ??
+      (await prisma.user.findFirst({
+        where: buildUserLookup(parsed.identifier),
+        select: {
+          email: true,
+          passwordHash: true
+        }
+      }));
+
+    if (compatibleUser?.passwordHash) {
+      let resetUrl: string | null = null;
+
       try {
-        const reset = await createPasswordResetToken(user.email);
+        const reset = await createPasswordResetToken(compatibleUser.email);
+        resetUrl = reset.resetUrl;
 
         await sendPasswordResetEmail({
-          to: user.email,
+          to: compatibleUser.email,
           resetUrl: reset.resetUrl
         });
       } catch (error) {
         if (!(error instanceof MailConfigurationError || error instanceof MailDeliveryError)) {
           throw error;
         }
+
+        if (process.env.AUTH_TRUST_HOST === "true") {
+          return {
+            status: "success",
+            message: copy.passwordResetRequestPreview,
+            values: {
+              ...values,
+              ...(resetUrl ? { previewResetUrl: resetUrl } : {})
+            }
+          };
+        }
       }
     }
 
     return {
       status: "success",
-      message:
-        "Si existe una cuenta compatible con ese email, te hemos enviado un enlace para restablecer la contrasena."
+      message: copy.passwordResetRequestSuccess
     };
   } catch (error) {
     if (error instanceof ZodError) {
       return {
         status: "error",
-        message: "Revisa el email indicado.",
+        message: copy.invalidResetIdentifier,
         fieldErrors: buildAuthFieldErrors(error),
         values
       };
     }
 
-    return buildAuthFailure("No se pudo procesar la solicitud ahora mismo.", values);
+    return buildAuthFailure(copy.passwordResetRequestFailed, values);
   }
 }
 
@@ -333,12 +352,14 @@ export async function resetPasswordWithTokenAction(
   _prevState: AuthActionState,
   formData: FormData
 ): Promise<AuthActionState> {
+  const locale = getActionLocale(formData);
+  const copy = getAuthActionCopy(locale);
   if (!(await isDatabaseReady())) {
-    return buildAuthFailure("No se pudo restablecer la contrasena ahora mismo.");
+    return buildAuthFailure(copy.passwordResetRequestFailed);
   }
 
   try {
-    const parsed = passwordResetConfirmSchema.parse({
+    const parsed = getPasswordResetConfirmSchema(locale).parse({
       token: formData.get("token"),
       password: formData.get("password"),
       confirmPassword: formData.get("confirmPassword")
@@ -352,19 +373,17 @@ export async function resetPasswordWithTokenAction(
     );
 
     if (!rateLimit.allowed) {
-      return buildAuthFailure(
-        `Demasiados intentos. Espera ${rateLimit.retryAfterSeconds} segundos antes de volver a intentarlo.`
-      );
+      return buildAuthFailure(copy.rateLimitLogin(rateLimit.retryAfterSeconds));
     }
 
     const result = await consumePasswordResetToken(parsed.token, parsed.password);
 
     if (result.status === "expired") {
-      return buildAuthFailure("El enlace de recuperacion ha caducado. Solicita uno nuevo.");
+      return buildAuthFailure(copy.resetLinkExpired);
     }
 
     if (result.status === "invalid") {
-      return buildAuthFailure("El enlace de recuperacion no es valido.");
+      return buildAuthFailure(copy.resetLinkInvalid);
     }
 
     await signIn("credentials", {
@@ -378,24 +397,22 @@ export async function resetPasswordWithTokenAction(
     }
 
     if (error instanceof AuthError) {
-      return buildAuthFailure(
-        "La contrasena se actualizo, pero no hemos podido iniciar sesion automaticamente. Entra desde /login."
-      );
+      return buildAuthFailure(copy.signInAfterResetFailed);
     }
 
     if (error instanceof ZodError) {
       return {
         status: "error",
-        message: "Revisa los campos de recuperacion.",
+        message: copy.resetFieldsInvalid,
         fieldErrors: buildAuthFieldErrors(error)
       };
     }
 
-    return buildAuthFailure("No se pudo restablecer la contrasena.");
+    return buildAuthFailure(copy.passwordResetRequestFailed);
   }
 
   return {
     status: "success",
-    message: "Contrasena actualizada."
+    message: copy.resetSuccess
   };
 }

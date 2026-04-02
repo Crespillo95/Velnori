@@ -26,6 +26,8 @@ import {
 } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
 import { vetClinicCrmDemo, type VetClinicCrmDemoDefinition } from "@/lib/demo/vet-clinic-crm-demo";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type VetClinicCrmDemoPageProps = {
   demo?: VetClinicCrmDemoDefinition;
@@ -106,7 +108,7 @@ function AppPanel({
   return (
     <div
       className={cn(
-        "rounded-[28px] border backdrop-blur-xl",
+        "motion-surface rounded-[28px] border backdrop-blur-xl",
         strong
           ? "border-[color:var(--vet-line-strong)] bg-[color:var(--vet-panel-strong)] shadow-[var(--vet-shadow)]"
           : "border-[color:var(--vet-line)] bg-[color:var(--vet-panel)] shadow-[var(--vet-shadow-soft)]",
@@ -130,7 +132,7 @@ function ActionButton({
   className?: string;
 }) {
   const classes = cn(
-    "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium tracking-[0.04em] transition duration-300 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(31,143,165,0.22)]",
+    "motion-pill inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium tracking-[0.04em] transition duration-300 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[rgba(31,143,165,0.22)]",
     variant === "primary"
       ? "bg-[linear-gradient(135deg,#18395f,#2fbcc9)] text-white shadow-[0_20px_40px_rgba(21,38,63,0.18)]"
       : "border border-[color:var(--vet-line-strong)] bg-white/72 text-[color:var(--vet-ink)] hover:bg-white",
@@ -164,7 +166,7 @@ function SidebarItem({
   return (
     <button
       className={cn(
-        "flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-medium transition duration-200",
+        "motion-pill flex w-full items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-medium transition duration-200",
         active
           ? "bg-[linear-gradient(135deg,rgba(21,57,95,0.98),rgba(47,188,201,0.92))] text-white shadow-[0_18px_38px_rgba(21,38,63,0.16)]"
           : "text-[color:var(--vet-ink-soft)] hover:bg-white/70 hover:text-[color:var(--vet-ink)]"
@@ -262,18 +264,19 @@ function AvatarPill({ name, detail }: { name: string; detail: string }) {
 }
 
 export function VetClinicCrmDemoPage({ demo = vetClinicCrmDemo }: VetClinicCrmDemoPageProps) {
-  const themeStyle = getThemeStyle();
+    const { locale: demoLocale } = useLocale();
+const themeStyle = getThemeStyle();
   const similarRequestHref = getSimilarRequestHrefFromQuoteHref(demo.quoteHref, {
     modelName: demo.model.name,
     modelDescription: demo.pageMeta.intro
   });
 
-  return (
+  return localizeDemoNode( (
     <main className="min-h-screen bg-[color:var(--vet-bg)] text-[color:var(--vet-ink)]" style={themeStyle}>
       <div className="pointer-events-none absolute inset-0 overflow-hidden">
-        <div className="absolute left-[-8%] top-[-10%] h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(39,181,198,0.14),transparent_65%)]" />
-        <div className="absolute right-[-6%] top-[12%] h-[24rem] w-[24rem] rounded-full bg-[radial-gradient(circle,rgba(80,116,222,0.12),transparent_68%)]" />
-        <div className="absolute bottom-[-8%] left-[18%] h-[22rem] w-[22rem] rounded-full bg-[radial-gradient(circle,rgba(33,163,128,0.09),transparent_68%)]" />
+        <div className="premium-orb absolute left-[-8%] top-[-10%] h-[28rem] w-[28rem] rounded-full bg-[radial-gradient(circle,rgba(39,181,198,0.14),transparent_65%)]" />
+        <div className="premium-orb absolute right-[-6%] top-[12%] h-[24rem] w-[24rem] rounded-full bg-[radial-gradient(circle,rgba(80,116,222,0.12),transparent_68%)] [animation-duration:22s]" />
+        <div className="premium-orb absolute bottom-[-8%] left-[18%] h-[22rem] w-[22rem] rounded-full bg-[radial-gradient(circle,rgba(33,163,128,0.09),transparent_68%)] [animation-duration:24s]" />
       </div>
 
       <div className={containerClass}>
@@ -282,7 +285,7 @@ export function VetClinicCrmDemoPage({ demo = vetClinicCrmDemo }: VetClinicCrmDe
             <aside className="border-b border-[color:var(--vet-line)] bg-[color:var(--vet-sidebar)] p-5 sm:p-6 lg:min-h-[calc(100vh-3rem)] lg:border-b-0 lg:border-r">
               <div className="flex items-center justify-between gap-3">
                 <Link
-                  className="inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[color:var(--vet-line-strong)] bg-white/78 text-[color:var(--vet-ink)] transition hover:-translate-y-0.5"
+                  className="motion-pill inline-flex h-11 w-11 items-center justify-center rounded-2xl border border-[color:var(--vet-line-strong)] bg-white/78 text-[color:var(--vet-ink)] transition"
                   href={demo.backHref}
                 >
                   <ArrowLeft className="h-4.5 w-4.5" />
@@ -321,7 +324,7 @@ export function VetClinicCrmDemoPage({ demo = vetClinicCrmDemo }: VetClinicCrmDe
                 <div className="mt-4 space-y-3">
                   {demo.quickActions.map((action) => (
                     <button
-                      className="flex w-full items-center justify-between rounded-2xl border border-[color:var(--vet-line)] bg-white/74 px-4 py-3 text-left transition duration-200 hover:border-[color:var(--vet-line-strong)] hover:bg-white"
+                      className="motion-pill flex w-full items-center justify-between rounded-2xl border border-[color:var(--vet-line)] bg-white/74 px-4 py-3 text-left transition duration-200 hover:border-[color:var(--vet-line-strong)] hover:bg-white"
                       key={action.label}
                       type="button"
                     >
@@ -371,14 +374,14 @@ export function VetClinicCrmDemoPage({ demo = vetClinicCrmDemo }: VetClinicCrmDe
                       />
                     </label>
                     <button
-                      className="inline-flex h-11 items-center justify-center rounded-full border border-[color:var(--vet-line-strong)] bg-white/82 px-4 text-sm font-medium text-[color:var(--vet-ink)] transition hover:bg-white"
+                      className="motion-pill inline-flex h-11 items-center justify-center rounded-full border border-[color:var(--vet-line-strong)] bg-white/82 px-4 text-sm font-medium text-[color:var(--vet-ink)] transition hover:bg-white"
                       type="button"
                     >
                       Export day
                     </button>
                     <ActionButton href={similarRequestHref}>
                       <ArrowUpRight className="h-4.5 w-4.5" />
-                      Pedir algo similar
+                      Contacto
                     </ActionButton>
                   </div>
                 </div>
@@ -388,7 +391,7 @@ export function VetClinicCrmDemoPage({ demo = vetClinicCrmDemo }: VetClinicCrmDe
                 <div className="flex flex-wrap gap-2">
                   {demo.navigation.map((item) => (
                     <span
-                      className="rounded-full border border-[color:var(--vet-line-strong)] bg-white/80 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[color:var(--vet-ink-soft)]"
+                      className="motion-pill rounded-full border border-[color:var(--vet-line-strong)] bg-white/80 px-3 py-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[color:var(--vet-ink-soft)]"
                       key={item.label}
                     >
                       {item.label} · {item.value}
@@ -798,5 +801,5 @@ export function VetClinicCrmDemoPage({ demo = vetClinicCrmDemo }: VetClinicCrmDe
         </div>
       </div>
     </main>
-  );
+  ), { locale: demoLocale });
 }

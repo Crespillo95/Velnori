@@ -17,10 +17,20 @@ export const adminUserActionState: AdminUserActionState = {
   status: "idle"
 };
 
+export const adminUserTaskState: AdminUserTaskState = {
+  status: "idle"
+};
+
 export type AdminUserActionState = {
   status: "idle" | "success" | "error";
   message?: string;
   fieldErrors?: Record<string, string[]>;
+  values?: Record<string, string>;
+};
+
+export type AdminUserTaskState = {
+  status: "idle" | "success" | "error";
+  message?: string;
   values?: Record<string, string>;
 };
 

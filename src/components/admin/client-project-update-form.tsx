@@ -1,6 +1,5 @@
 "use client";
 
-import { ProjectStatus } from "@prisma/client";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 
@@ -10,9 +9,9 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { idlePortalActionState, type PortalActionState } from "@/lib/portal/action-state";
-import { getProjectStatusMeta } from "@/lib/portal/constants";
 import { adminProjectUpdateSchema } from "@/lib/portal/schemas";
 import type { AdminClientProject } from "@/lib/portal/types";
+import { getProjectWorkflowPhaseMeta } from "@/lib/projects/workflow";
 
 function SubmitButton() {
   const { pending } = useFormStatus();
@@ -45,6 +44,7 @@ export function ClientProjectUpdateForm({
 }) {
   const [state, formAction] = useActionState(action, idlePortalActionState);
   const [clientErrors, setClientErrors] = useState<Record<string, string[]>>({});
+  const workflowMeta = getProjectWorkflowPhaseMeta(project.workflowPhase);
 
   return (
     <form
@@ -56,10 +56,11 @@ export function ClientProjectUpdateForm({
         const parsed = adminProjectUpdateSchema.safeParse({
           projectId: formData.get("projectId"),
           demoPageId: formData.get("demoPageId"),
-          status: formData.get("status"),
-          progress: formData.get("progress"),
-          currentPhase: formData.get("currentPhase"),
-          nextStep: formData.get("nextStep"),
+          description: formData.get("description"),
+          totalPrice: formData.get("totalPrice"),
+          currency: formData.get("currency"),
+          requireSequentialPhasePayments:
+            formData.get("requireSequentialPhasePayments") === "on",
           stagingUrl: formData.get("stagingUrl"),
           launchUrl: formData.get("launchUrl"),
           updateTitle: formData.get("updateTitle"),
@@ -79,6 +80,57 @@ export function ClientProjectUpdateForm({
       <input name="projectId" type="hidden" value={project.id} />
 
       <div className="grid gap-4 md:grid-cols-2">
+        <div className="rounded-[22px] border border-[#dbe6ef] bg-[#f7fbfe] px-4 py-4 md:col-span-2">
+          <p className="text-xs uppercase tracking-[0.22em] text-[#6f8396]">Resumen automático</p>
+          <div className="mt-3 grid gap-3 md:grid-cols-2">
+            <div>
+              <p className="text-sm font-semibold text-[#10263b]">{workflowMeta.adminLabel}</p>
+              <p className="mt-2 text-sm leading-7 text-[#5b7084]">{workflowMeta.adminDescription}</p>
+            </div>
+            <div>
+              <p className="text-sm font-semibold text-[#10263b]">
+                {project.clientStatusTitle ?? workflowMeta.clientTitle}
+              </p>
+              <p className="mt-2 text-sm leading-7 text-[#5b7084]">
+                {project.clientStatusDescription ?? workflowMeta.clientDescription}
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <label className="block md:col-span-2">
+          <span className="mb-2 block text-sm font-medium text-black/70">Descripcion</span>
+          <Textarea defaultValue={project.description ?? ""} name="description" rows={4} />
+          <FieldError error={getFirstError(clientErrors, state.fieldErrors, "description")} />
+        </label>
+
+        <label className="block">
+          <span className="mb-2 block text-sm font-medium text-black/70">Importe total</span>
+          <Input
+            defaultValue={String(project.totalPriceCents / 100)}
+            min={0}
+            name="totalPrice"
+            step="0.01"
+            type="number"
+          />
+          <FieldError error={getFirstError(clientErrors, state.fieldErrors, "totalPrice")} />
+        </label>
+
+        <label className="block">
+          <span className="mb-2 block text-sm font-medium text-black/70">Divisa</span>
+          <Input defaultValue={project.currency} maxLength={3} name="currency" />
+          <FieldError error={getFirstError(clientErrors, state.fieldErrors, "currency")} />
+        </label>
+
+        <label className="flex items-end gap-3 rounded-[22px] border border-black/8 bg-white/72 px-4 py-3">
+          <input
+            defaultChecked={project.requireSequentialPhasePayments}
+            name="requireSequentialPhasePayments"
+            type="checkbox"
+          />
+          <span className="text-sm text-black/70">Bloquear fases hasta confirmar el pago anterior</span>
+        </label>
+
         <label className="block md:col-span-2">
           <span className="mb-2 block text-sm font-medium text-black/70">Web asignada</span>
           <select className="input-base" defaultValue={project.demoPageId ?? ""} name="demoPageId">
@@ -103,42 +155,6 @@ export function ClientProjectUpdateForm({
               </a>
             </p>
           ) : null}
-        </label>
-
-        <label className="block">
-          <span className="mb-2 block text-sm font-medium text-black/70">Estado</span>
-          <select className="input-base" defaultValue={project.status} name="status">
-            {Object.values(ProjectStatus).map((status) => (
-              <option key={status} value={status}>
-                {getProjectStatusMeta(status).label}
-              </option>
-            ))}
-          </select>
-          <FieldError error={getFirstError(clientErrors, state.fieldErrors, "status")} />
-        </label>
-
-        <label className="block">
-          <span className="mb-2 block text-sm font-medium text-black/70">Progreso (%)</span>
-          <Input
-            defaultValue={String(project.progress)}
-            max={100}
-            min={0}
-            name="progress"
-            type="number"
-          />
-          <FieldError error={getFirstError(clientErrors, state.fieldErrors, "progress")} />
-        </label>
-
-        <label className="block">
-          <span className="mb-2 block text-sm font-medium text-black/70">Fase actual</span>
-          <Input defaultValue={project.currentPhase ?? ""} name="currentPhase" />
-          <FieldError error={getFirstError(clientErrors, state.fieldErrors, "currentPhase")} />
-        </label>
-
-        <label className="block">
-          <span className="mb-2 block text-sm font-medium text-black/70">Siguiente paso</span>
-          <Input defaultValue={project.nextStep ?? ""} name="nextStep" />
-          <FieldError error={getFirstError(clientErrors, state.fieldErrors, "nextStep")} />
         </label>
 
         <label className="block">

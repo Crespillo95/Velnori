@@ -54,6 +54,8 @@ Plataforma comercial para vender webs por sector con catálogo público, demos a
 - `/portal/project`
 - `/portal/account`
 - `/portal/billing`
+- `/portal/billing/success`
+- `/portal/billing/cancelled`
 - `/portal/files`
 
 ### Admin
@@ -69,6 +71,7 @@ Plataforma comercial para vender webs por sector con catálogo público, demos a
 - `/admin/leads`
 - `/admin/messages`
 - `/admin/quotes`
+- `/admin/payments`
 - `/admin/meetings`
 - `/admin/files`
 - `/admin/faqs`
@@ -97,6 +100,10 @@ Plataforma comercial para vender webs por sector con catálogo público, demos a
 - `AUTH_SECRET`
 - `AUTH_TRUST_HOST`
 - `NEXT_PUBLIC_SITE_URL` o `SITE_URL`
+- `APP_URL`
+- `STRIPE_SECRET_KEY`
+- `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`
+- `STRIPE_WEBHOOK_SECRET`
 - `SMTP_HOST`
 - `SMTP_PORT`
 - `SMTP_SECURE`
@@ -126,6 +133,67 @@ npm run dev
 npm run typecheck
 npm run build
 ```
+
+## Stripe pagos
+
+- El sistema usa `Stripe Checkout` para cobros por fase y mantiene toda la lógica sensible en backend.
+- Los pagos quedan asociados a `cliente + proyecto + fase` y registrados en `project_payments`.
+- Los eventos entrantes de Stripe se guardan en `stripe_events` para auditoría e idempotencia.
+- El panel admin incluye `/admin/payments` para crear cobros, filtrar por cliente/proyecto/estado, revisar histórico del cliente y regenerar enlaces.
+- El portal cliente muestra pagos por fase, cronología completa, CTA de `Pagar ahora`, pantallas de éxito/cancelación y trazabilidad visible.
+
+### Arquitectura
+
+- `src/lib/payments/provider.ts`: adaptador oficial de Stripe Checkout y resolución de claves/entorno.
+- `src/lib/payments/service.ts`: núcleo de negocio para crear cobros, regenerar sesiones, expirar checkouts previos y sincronizar estados.
+- `src/lib/payments/state.ts`: helpers visuales y operativos para distinguir `pendiente`, `vencido`, `pagado`, `cancelado`, etc.
+- `src/lib/actions/payments.ts`: acciones server-side del panel admin.
+- `src/lib/actions/project-workflow.ts`: checkout iniciado desde portal/flujo de proyecto y confirmación segura.
+- `src/app/api/payments/stripe/webhook/route.ts`: validación de firma, deduplicación de eventos y actualización backend.
+- `src/components/admin/admin-payments-panel.tsx`: superficie operativa de administración.
+- `src/app/portal/billing/page.tsx`: experiencia de pagos del cliente.
+- `prisma/schema.prisma`: persistencia de pagos, fases y auditoría Stripe.
+
+### Probar Stripe en local
+
+1. Copia `.env.example` a `.env` y completa `STRIPE_SECRET_KEY`, `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`, `APP_URL` y `NEXT_PUBLIC_SITE_URL`.
+2. Aplica la nueva estructura de base de datos con `npm run db:push` o la migración correspondiente.
+3. Inicia la app con `npm run dev`.
+4. Inicia Stripe CLI y reenvía webhooks:
+
+```bash
+stripe listen --forward-to localhost:3000/api/payments/stripe/webhook
+```
+
+5. Copia el secreto que devuelve Stripe CLI en `STRIPE_WEBHOOK_SECRET`.
+6. Genera un pago desde `/admin/payments` y usa una tarjeta de prueba como `4242 4242 4242 4242`.
+7. Comprueba en `/portal/billing` que el estado cambia únicamente cuando entra el webhook.
+
+### Webhooks cubiertos
+
+- `checkout.session.completed`
+- `checkout.session.async_payment_succeeded`
+- `checkout.session.async_payment_failed`
+- `checkout.session.expired`
+- `payment_intent.payment_failed`
+- `payment_intent.canceled`
+
+### Activar producción
+
+1. Configura `APP_URL` y `SITE_URL` con la URL pública real.
+2. Añade claves live de Stripe en `STRIPE_SECRET_KEY` y `NEXT_PUBLIC_STRIPE_PUBLISHABLE_KEY`.
+3. Crea el endpoint webhook público apuntando a `/api/payments/stripe/webhook`.
+4. Guarda el secreto live en `STRIPE_WEBHOOK_SECRET`.
+5. Ejecuta migraciones de Prisma antes del despliegue.
+6. Publica el endpoint webhook en Stripe con entrega a `/api/payments/stripe/webhook`.
+7. Verifica que `APP_URL` coincide con el dominio real porque Stripe Checkout usa esa base para `success_url` y `cancel_url`.
+
+### Futuras mejoras ya preparadas
+
+- Reutilización de `stripeCustomerId` persistido en `client_profiles`.
+- Extensión natural a suscripciones o mantenimiento mensual usando `client_subscriptions` y `client_invoices`.
+- Auditoría avanzada de reintentos, alertas y conciliación usando `stripe_events`.
+- Posibilidad de añadir facturación PDF, reembolsos, billing portal y suscripciones sin rehacer la base actual.
 
 ## Seed
 

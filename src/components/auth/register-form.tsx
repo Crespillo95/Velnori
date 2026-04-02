@@ -1,23 +1,25 @@
 "use client";
 
-import Link from "next/link";
 import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { FieldError } from "@/components/auth/field-error";
 import { FormMessage } from "@/components/auth/form-message";
+import { LocalizedLink } from "@/components/i18n/localized-link";
+import { useLocale } from "@/components/i18n/locale-provider";
 import { PasswordField } from "@/components/auth/password-field";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { type AuthActionState, idleAuthActionState } from "@/lib/auth/auth-errors";
-import { registerSchema } from "@/lib/auth/schemas";
+import { getRegisterSchema } from "@/lib/auth/schemas";
+import { getAuthUiCopy } from "@/lib/auth/ui-copy";
 
-function RegisterSubmitButton() {
+function RegisterSubmitButton({ idleLabel, pendingLabel }: { idleLabel: string; pendingLabel: string }) {
   const { pending } = useFormStatus();
 
   return (
     <Button className="w-full" type="submit">
-      {pending ? "Creando cuenta..." : "Crear cuenta"}
+      {pending ? pendingLabel : idleLabel}
     </Button>
   );
 }
@@ -37,6 +39,8 @@ export function RegisterForm({
 }) {
   const [state, formAction] = useActionState(action, idleAuthActionState);
   const [clientErrors, setClientErrors] = useState<Record<string, string[]>>({});
+  const { locale } = useLocale();
+  const copy = getAuthUiCopy(locale);
 
   return (
     <form
@@ -45,7 +49,7 @@ export function RegisterForm({
       noValidate
       onSubmit={(event) => {
         const formData = new FormData(event.currentTarget);
-        const parsed = registerSchema.safeParse({
+        const parsed = getRegisterSchema(locale).safeParse({
           name: formData.get("name"),
           username: formData.get("username"),
           email: formData.get("email"),
@@ -62,23 +66,23 @@ export function RegisterForm({
         setClientErrors({});
       }}
     >
+      <input name="locale" type="hidden" value={locale} />
+
       <label className="block">
-        <span className="mb-2 block text-sm font-medium text-black/70">Nombre</span>
+        <span className="mb-2 block text-sm font-medium text-black/70">{copy.register.nameLabel}</span>
         <Input
           aria-invalid={Boolean(getFirstError(clientErrors, state.fieldErrors, "name"))}
           autoComplete="name"
           defaultValue={state.values?.name}
           name="name"
-          placeholder="Nombre y apellidos"
+          placeholder={copy.register.namePlaceholder}
           required
         />
         <FieldError error={getFirstError(clientErrors, state.fieldErrors, "name")} />
       </label>
 
       <label className="block">
-        <span className="mb-2 block text-sm font-medium text-black/70">
-          Usuario opcional
-        </span>
+        <span className="mb-2 block text-sm font-medium text-black/70">{copy.register.usernameLabel}</span>
         <Input
           aria-invalid={Boolean(getFirstError(clientErrors, state.fieldErrors, "username"))}
           autoComplete="username"
@@ -87,19 +91,19 @@ export function RegisterForm({
           minLength={3}
           name="username"
           pattern="[A-Za-z0-9._-]{3,30}"
-          placeholder="usuario"
+          placeholder={copy.register.usernamePlaceholder}
         />
         <FieldError error={getFirstError(clientErrors, state.fieldErrors, "username")} />
       </label>
 
       <label className="block">
-        <span className="mb-2 block text-sm font-medium text-black/70">Email</span>
+        <span className="mb-2 block text-sm font-medium text-black/70">{copy.register.emailLabel}</span>
         <Input
           aria-invalid={Boolean(getFirstError(clientErrors, state.fieldErrors, "email"))}
           autoComplete="email"
           defaultValue={state.values?.email}
           name="email"
-          placeholder="tu@email.com"
+          placeholder={copy.register.emailPlaceholder}
           required
           type="email"
         />
@@ -109,29 +113,33 @@ export function RegisterForm({
       <PasswordField
         autoComplete="new-password"
         error={getFirstError(clientErrors, state.fieldErrors, "password")}
-        label="Contrasena"
+        label={copy.register.passwordLabel}
         name="password"
       />
 
       <PasswordField
         autoComplete="new-password"
         error={getFirstError(clientErrors, state.fieldErrors, "confirmPassword")}
-        label="Confirmar contrasena"
+        label={copy.register.confirmPasswordLabel}
         name="confirmPassword"
       />
 
-      <p className="text-xs leading-6 text-black/55">
-        Minimo 8 caracteres, con mayuscula, minuscula y numero.
-      </p>
+      <p className="text-xs leading-6 text-black/55">{copy.register.passwordHint}</p>
 
       <FormMessage message={state.message} status={state.status} />
-      <RegisterSubmitButton />
+      <RegisterSubmitButton
+        idleLabel={copy.register.submitIdle}
+        pendingLabel={copy.register.submitPending}
+      />
 
       <p className="text-sm text-black/58">
-        ¿Ya tienes cuenta?{" "}
-        <Link className="font-medium text-[#0f5f8e] transition hover:text-[#16a3bf]" href="/login">
-          Iniciar sesion
-        </Link>
+        {copy.register.alreadyHaveAccountLabel}{" "}
+        <LocalizedLink
+          className="font-medium text-[#0f5f8e] transition hover:text-[#16a3bf]"
+          href="/login"
+        >
+          {copy.register.signInLabel}
+        </LocalizedLink>
       </p>
     </form>
   );

@@ -30,6 +30,8 @@ import {
   shouldUseDocumentNavigationHref
 } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type HospitalitySignatureDemoPageProps = {
   demo?: HospitalitySignatureDemoDefinition;
@@ -194,7 +196,7 @@ function TopBar({ demo }: { demo: HospitalitySignatureDemoDefinition }) {
           </nav>
 
           <HospitalityButton className="min-h-10 px-4 text-xs sm:text-sm" href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)} variant="secondary">
-            Pedir algo similar
+            Contacto
           </HospitalityButton>
         </div>
       </div>
@@ -210,7 +212,7 @@ function MobileStickyBar({ demo }: { demo: HospitalitySignatureDemoDefinition })
           {demo.pageMeta.primaryCta}
         </HospitalityButton>
         <HospitalityButton className="flex-1 px-4" href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)} variant="secondary">
-          Similar
+          Contacto
         </HospitalityButton>
       </div>
     </div>
@@ -766,9 +768,10 @@ function BackgroundAtmosphere({ demo }: { demo: HospitalitySignatureDemoDefiniti
 export function HospitalitySignatureDemoPage({
   demo = hospitalitySignatureDemos[0]
 }: HospitalitySignatureDemoPageProps) {
-  const flags = useStyleFlags(demo.style.id);
+    const { locale: demoLocale } = useLocale();
+const flags = useStyleFlags(demo.style.id);
 
-  return (
+  return localizeDemoNode( (
     <main
       className={cn(
         "relative min-h-screen overflow-x-hidden pb-24 font-[family-name:var(--hospitality-font-body)] text-[color:var(--hospitality-text)] sm:pb-0",
@@ -948,7 +951,7 @@ export function HospitalitySignatureDemoPage({
               <RevealCta className="mt-8 flex flex-col gap-3 sm:flex-row" delay={0.08}>
                 <HospitalityButton href={demo.quoteHref}>{demo.reservation.ctaLabel}</HospitalityButton>
                 <HospitalityButton href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)} variant="secondary">
-                  {demo.reservation.secondaryCta}
+                  Contacto
                 </HospitalityButton>
               </RevealCta>
               <p className="mt-5 text-sm leading-7 text-[color:var(--hospitality-muted)]">{demo.reservation.note}</p>
@@ -1044,7 +1047,7 @@ export function HospitalitySignatureDemoPage({
 
       <MobileStickyBar demo={demo} />
     </main>
-  );
+  ), { locale: demoLocale });
 }
 
 export { getHospitalitySignatureDemoBySlug };

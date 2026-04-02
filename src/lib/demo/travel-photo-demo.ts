@@ -441,7 +441,7 @@ export const travelPhotoDemo: TravelPhotoDemoDefinition = {
     tagline: "Premium event and experience storytelling demo for Velnori catalog.",
     links: [
       { label: "Volver al sector", href: "/catalogo" },
-      { label: "Pedir algo similar", href: buildSimilarRequestHref({ demoSlug: "atlas-memoir-demo" }) }
+      { label: "Contacto", href: buildSimilarRequestHref({ demoSlug: "atlas-memoir-demo" }) }
     ]
   }
 };

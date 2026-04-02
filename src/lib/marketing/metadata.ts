@@ -1,11 +1,16 @@
 import type { Metadata } from "next";
 
 import { siteConfig } from "@/lib/constants/site";
+import { defaultLocale, getOpenGraphLocale, type Locale } from "@/lib/i18n/config";
+import { getRequestLocale } from "@/lib/i18n/request";
+import { getAlternateLanguageLinks, getLocalizedPublicPath } from "@/lib/i18n/routes";
 import { legalRoutes } from "@/lib/legal/config";
 
+export type LocalizedText = string | Record<Locale, string>;
+
 type BuildPageMetadataInput = {
-  title: string;
-  description: string;
+  title: LocalizedText;
+  description: LocalizedText;
   path: string;
   noIndex?: boolean;
   canonicalPath?: string | false;
@@ -13,6 +18,7 @@ type BuildPageMetadataInput = {
 
 export const mainPublicStaticRoutes = [
   { path: "/", priority: 1, changeFrequency: "weekly" },
+  { path: "/contratar", priority: 0.9, changeFrequency: "weekly" },
   { path: "/catalogo", priority: 0.92, changeFrequency: "weekly" },
   { path: "/process", priority: 0.78, changeFrequency: "monthly" },
   { path: "/faq", priority: 0.72, changeFrequency: "monthly" },
@@ -34,6 +40,14 @@ function normalizePath(path: string) {
 
 function normalizeDescription(description: string) {
   return description.replace(/\s+/g, " ").trim();
+}
+
+function resolveLocalizedText(value: LocalizedText, locale: Locale) {
+  if (typeof value === "string") {
+    return value;
+  }
+
+  return value[locale] ?? value[defaultLocale];
 }
 
 export function truncateDescription(description: string, maxLength = 160) {
@@ -75,24 +89,39 @@ function buildTitle(title: string) {
   return title.includes(siteConfig.name) ? title : `${title} | ${siteConfig.name}`;
 }
 
-export function buildPageMetadata({
+export async function buildPageMetadata({
   title,
   description,
   path,
   noIndex = false,
   canonicalPath
-}: BuildPageMetadataInput): Metadata {
-  const normalizedDescription = truncateDescription(description);
-  const canonical = canonicalPath === false ? undefined : absoluteUrl(canonicalPath ?? path);
+}: BuildPageMetadataInput): Promise<Metadata> {
+  const locale = await getRequestLocale();
+  const resolvedTitle = resolveLocalizedText(title, locale);
+  const resolvedDescription = resolveLocalizedText(description, locale);
+  const normalizedDescription = truncateDescription(resolvedDescription);
+  const resolvedCanonicalPath =
+    canonicalPath === false ? undefined : getLocalizedPublicPath(canonicalPath ?? path, locale);
+  const canonical = resolvedCanonicalPath ? absoluteUrl(resolvedCanonicalPath) : undefined;
+  const alternates =
+    canonicalPath === false
+      ? undefined
+      : getAlternateLanguageLinks(canonicalPath ?? path);
 
   return {
-    title,
+    title: resolvedTitle,
     description: normalizedDescription,
-    alternates: canonical
-      ? {
-          canonical
-        }
-      : undefined,
+    alternates:
+      canonical && alternates
+        ? {
+            canonical,
+            languages: {
+              "es-ES": absoluteUrl(alternates.es),
+              en: absoluteUrl(alternates.en),
+              "x-default": absoluteUrl(getLocalizedPublicPath((canonicalPath || path) as string, defaultLocale))
+            }
+          }
+        : undefined,
     robots: noIndex
       ? {
           index: false,
@@ -111,24 +140,24 @@ export function buildPageMetadata({
           }
         },
     openGraph: {
-      title: buildTitle(title),
+      title: buildTitle(resolvedTitle),
       description: normalizedDescription,
-      url: canonical ?? absoluteUrl(path),
+      url: canonical ?? absoluteUrl(getLocalizedPublicPath(path, locale)),
       siteName: siteConfig.name,
-      locale: "es_ES",
+      locale: getOpenGraphLocale(locale),
       type: "website",
       images: [{ url: "/logo.png" }]
     },
     twitter: {
       card: "summary_large_image",
-      title: buildTitle(title),
+      title: buildTitle(resolvedTitle),
       description: normalizedDescription,
       images: ["/logo.png"]
     }
   };
 }
 
-export function buildNoIndexMetadata(input: Omit<BuildPageMetadataInput, "noIndex">) {
+export async function buildNoIndexMetadata(input: Omit<BuildPageMetadataInput, "noIndex">) {
   return buildPageMetadata({
     ...input,
     noIndex: true

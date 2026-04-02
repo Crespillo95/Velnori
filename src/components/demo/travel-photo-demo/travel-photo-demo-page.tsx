@@ -22,6 +22,8 @@ import { AnimatedGrid } from "@/components/motion/stagger";
 import type { TravelPhotoDemoDefinition } from "@/lib/demo/travel-photo-demo";
 import { shouldUseDocumentNavigationHref } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type TravelPhotoDemoPageProps = {
   demo: TravelPhotoDemoDefinition;
@@ -348,7 +350,8 @@ function StoryStepCard({
 }
 
 export function TravelPhotoDemoPage({ demo }: TravelPhotoDemoPageProps) {
-  return (
+    const { locale: demoLocale } = useLocale();
+return localizeDemoNode( (
     <main
       className={cn(
         bodyFontClass,
@@ -739,5 +742,5 @@ export function TravelPhotoDemoPage({ demo }: TravelPhotoDemoPageProps) {
       </div>
       <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

@@ -9,11 +9,18 @@ import { ZodError } from "zod";
 
 import { requireAdminSession } from "@/lib/auth";
 import {
+  createPasswordResetToken,
+  sendPasswordResetEmail
+} from "@/lib/auth/password-reset";
+import {
   adminUserSchema,
   buildAdminUserFieldErrors,
-  type AdminUserActionState
+  type AdminUserActionState,
+  type AdminUserTaskState
 } from "@/lib/admin/user-management";
 import { isDatabaseReady } from "@/lib/database";
+import { MailConfigurationError, MailDeliveryError } from "@/lib/email";
+import { sendClientActivationInvite } from "@/lib/portal/invites";
 import { prisma } from "@/lib/prisma";
 import { buildCanonicalDemoPath } from "@/lib/seo/demo-routes";
 
@@ -69,6 +76,18 @@ function buildManagedUserFailure(
     message,
     values,
     fieldErrors
+  };
+}
+
+function buildManagedUserTaskState(
+  status: "success" | "error",
+  message: string,
+  values?: Record<string, string>
+): AdminUserTaskState {
+  return {
+    status,
+    message,
+    values
   };
 }
 
@@ -550,6 +569,120 @@ export async function saveManagedUserAction(
   }
 }
 
+export async function resetManagedUserAccessAction(
+  _prevState: AdminUserTaskState,
+  formData: FormData
+): Promise<AdminUserTaskState> {
+  await requireAdminSession();
+
+  const userId = String(formData.get("userId") ?? "").trim();
+
+  if (!(await isDatabaseReady())) {
+    return buildManagedUserTaskState(
+      "error",
+      "La base de datos no esta disponible en este momento."
+    );
+  }
+
+  if (!userId) {
+    return buildManagedUserTaskState("error", "Falta el usuario a restablecer.");
+  }
+
+  const user = await prisma.user.findUnique({
+    where: {
+      id: userId
+    },
+    select: {
+      id: true,
+      name: true,
+      email: true,
+      role: true,
+      companyName: true,
+      passwordHash: true
+    }
+  });
+
+  if (!user) {
+    return buildManagedUserTaskState("error", "El usuario ya no existe.");
+  }
+
+  try {
+    if (user.role === UserRole.CLIENT && !user.passwordHash) {
+      const invite = await sendClientActivationInvite({
+        userId: user.id,
+        email: user.email,
+        clientName: user.name,
+        companyName: user.companyName,
+        projectName: "tu portal de cliente"
+      });
+
+      await audit(
+        `Invitacion de activacion reenviada a ${user.email}`,
+        "user.access_reset",
+        "clientAccessInvite",
+        invite.id
+      );
+
+      revalidatePath("/admin");
+      revalidatePath("/admin/clients");
+      revalidatePath("/admin/users");
+      revalidatePath(`/admin/users/${user.id}`);
+
+      return buildManagedUserTaskState(
+        "success",
+        "Invitacion de activacion enviada correctamente."
+      );
+    }
+
+    if (!user.passwordHash) {
+      return buildManagedUserTaskState(
+        "error",
+        "La cuenta no tiene un acceso local compatible con reseteo por email."
+      );
+    }
+
+    const reset = await createPasswordResetToken(user.email);
+    let previewResetUrl: string | undefined;
+
+    try {
+      await sendPasswordResetEmail({
+        to: user.email,
+        resetUrl: reset.resetUrl
+      });
+    } catch (error) {
+      if (!(error instanceof MailConfigurationError || error instanceof MailDeliveryError)) {
+        throw error;
+      }
+
+      if (process.env.AUTH_TRUST_HOST === "true") {
+        previewResetUrl = reset.resetUrl;
+      } else {
+        return buildManagedUserTaskState(
+          "error",
+          "No se pudo enviar el email de reseteo. Revisa la configuracion SMTP."
+        );
+      }
+    }
+
+    await audit(`Reset de acceso solicitado para ${user.email}`, "user.access_reset", "user", user.id);
+
+    revalidatePath("/admin");
+    revalidatePath("/admin/clients");
+    revalidatePath("/admin/users");
+    revalidatePath(`/admin/users/${user.id}`);
+
+    return buildManagedUserTaskState(
+      "success",
+      previewResetUrl
+        ? "Entorno local sin SMTP. Usa el enlace temporal generado abajo."
+        : "Se ha enviado el email para restablecer el acceso.",
+      previewResetUrl ? { previewResetUrl } : undefined
+    );
+  } catch {
+    return buildManagedUserTaskState("error", "No se pudo restablecer el acceso.");
+  }
+}
+
 export async function deleteManagedUserAction(formData: FormData) {
   const session = await requireAdminSession();
   const userId = String(formData.get("userId") ?? "");
@@ -588,7 +721,7 @@ export async function deleteManagedUserAction(formData: FormData) {
   revalidatePath("/admin/users");
   revalidatePath("/admin/clients");
 
-  redirect(buildUsersRedirectUrl("/admin/users", "success", "Usuario eliminado correctamente.", q));
+  redirect(buildUsersRedirectUrl(redirectTo, "success", "Usuario eliminado correctamente.", q));
 }
 
 export async function saveCatalogCategoryAction(formData: FormData) {

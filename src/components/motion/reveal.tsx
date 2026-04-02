@@ -6,9 +6,11 @@ import { useMemo, type ElementType, type ReactNode } from "react";
 import { cn } from "@/lib/utils";
 
 export const premiumEase = [0.22, 1, 0.36, 1] as const;
+export const premiumEntranceEase = [0.16, 1, 0.3, 1] as const;
 export const premiumViewport = { once: true, margin: "-8% 0px -8% 0px" } as const;
+export const premiumHoverTransition = { duration: 0.42, ease: premiumEase } as const;
 
-type RevealPreset = "default" | "text" | "image" | "card" | "cta" | "metric" | "scale";
+type RevealPreset = "default" | "text" | "image" | "card" | "cta" | "metric" | "scale" | "hero" | "hero-media";
 
 type RevealProps = MotionProps & {
   children: ReactNode;
@@ -52,6 +54,16 @@ function getRevealState(preset: RevealPreset, distance: number) {
         initial: { opacity: 0, scale: 0.94, filter: "blur(8px)" },
         whileInView: { opacity: 1, scale: 1, filter: "blur(0px)" }
       };
+    case "hero":
+      return {
+        initial: { opacity: 0, y: distance * 1.1, scale: 0.985, filter: "blur(14px)" },
+        whileInView: { opacity: 1, y: 0, scale: 1, filter: "blur(0px)" }
+      };
+    case "hero-media":
+      return {
+        initial: { opacity: 0, y: distance * 0.8, scale: 0.96, rotateX: 4, filter: "blur(12px)" },
+        whileInView: { opacity: 1, y: 0, scale: 1, rotateX: 0, filter: "blur(0px)" }
+      };
     case "default":
     default:
       return {
@@ -69,19 +81,33 @@ export function Reveal({
   distance = 24,
   duration = 0.72,
   preset = "default",
+  initial,
+  style,
+  transition,
+  viewport,
+  whileInView,
   ...props
 }: RevealProps) {
   const MotionComponent = useMemo(() => motion.create(Component), [Component]);
   const reduceMotion = useReducedMotion();
   const state = getRevealState(preset, distance);
+  const resolvedInitial = reduceMotion ? false : initial ?? state.initial;
+  const resolvedWhileInView = reduceMotion ? undefined : whileInView ?? state.whileInView;
+  const resolvedTransition = {
+    duration: reduceMotion ? 0.18 : duration,
+    ease: preset === "hero" || preset === "hero-media" ? premiumEntranceEase : premiumEase,
+    delay,
+    ...transition
+  };
 
   return (
     <MotionComponent
       className={cn(className)}
-      initial={false}
-      transition={{ duration: reduceMotion ? 0.18 : duration, ease: premiumEase, delay }}
-      viewport={premiumViewport}
-      whileInView={reduceMotion ? undefined : state.whileInView}
+      initial={resolvedInitial}
+      style={{ willChange: reduceMotion ? undefined : "transform, opacity, filter", ...style }}
+      transition={resolvedTransition}
+      viewport={viewport ?? premiumViewport}
+      whileInView={resolvedWhileInView}
       {...props}
     >
       {children}
@@ -99,6 +125,14 @@ export function RevealImage(props: Omit<RevealProps, "preset">) {
 
 export function RevealScale(props: Omit<RevealProps, "preset">) {
   return <Reveal preset="scale" {...props} />;
+}
+
+export function RevealHero(props: Omit<RevealProps, "preset">) {
+  return <Reveal preset="hero" {...props} />;
+}
+
+export function RevealHeroMedia(props: Omit<RevealProps, "preset">) {
+  return <Reveal preset="hero-media" {...props} />;
 }
 
 export function RevealCta(props: Omit<RevealProps, "preset">) {
@@ -147,5 +181,13 @@ export const revealItemVariants: Record<RevealPreset, Variants> = {
   scale: {
     hidden: { opacity: 0, scale: 0.94, filter: "blur(8px)" },
     show: { opacity: 1, scale: 1, filter: "blur(0px)", transition: { duration: 0.68, ease: premiumEase } }
+  },
+  hero: {
+    hidden: { opacity: 0, y: 28, scale: 0.985, filter: "blur(14px)" },
+    show: { opacity: 1, y: 0, scale: 1, filter: "blur(0px)", transition: { duration: 0.86, ease: premiumEntranceEase } }
+  },
+  "hero-media": {
+    hidden: { opacity: 0, y: 22, scale: 0.96, rotateX: 4, filter: "blur(12px)" },
+    show: { opacity: 1, y: 0, scale: 1, rotateX: 0, filter: "blur(0px)", transition: { duration: 0.82, ease: premiumEntranceEase } }
   }
 };

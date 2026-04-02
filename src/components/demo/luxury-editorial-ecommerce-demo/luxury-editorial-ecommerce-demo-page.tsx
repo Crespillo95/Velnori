@@ -23,6 +23,8 @@ import {
   type LuxuryEditorialEcommerceDemoDefinition
 } from "@/lib/demo/luxury-editorial-ecommerce-demo";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type LuxuryEditorialEcommerceDemoPageProps = {
   demo?: LuxuryEditorialEcommerceDemoDefinition;
@@ -289,7 +291,7 @@ function SharedHeader({
                 <ShoppingBag className="h-4.5 w-4.5" />
               </span>
               <ButtonLink className="hidden sm:inline-flex" href={demo.quoteHref} variant="secondary">
-                Pedir algo similar
+                Pedir propuesta
               </ButtonLink>
             </div>
           </div>
@@ -325,7 +327,7 @@ function SharedHeader({
               ))}
             </div>
             <div className="mt-5 flex flex-col gap-3">
-              <ButtonLink href={demo.quoteHref}>Pedir algo similar</ButtonLink>
+              <ButtonLink href={demo.quoteHref}>Pedir propuesta</ButtonLink>
               <ButtonLink href={demo.backHref} variant="ghost">
                 Volver al catalogo
               </ButtonLink>
@@ -999,7 +1001,7 @@ function FinalCta({
                 Request a tailored version with your positioning, your categories, your purchase path, and the exact visual register your brand needs.
               </p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <ButtonLink href={demo.quoteHref}>Pedir algo similar</ButtonLink>
+                <ButtonLink href={demo.quoteHref}>Pedir propuesta</ButtonLink>
                 <ButtonLink href={`${basePath}/collection`} variant="secondary">
                   Review collection
                 </ButtonLink>
@@ -1044,7 +1046,8 @@ export function LuxuryEditorialEcommerceDemoPage({
   view = "home",
   basePath = "/demos/tiendas-online/tienda-online-moda-premium"
 }: LuxuryEditorialEcommerceDemoPageProps) {
-  return (
+    const { locale: demoLocale } = useLocale();
+return localizeDemoNode( (
     <main
       className={cn(
         sansClass,
@@ -1085,5 +1088,5 @@ export function LuxuryEditorialEcommerceDemoPage({
         />
       </div>
     </main>
-  );
+  ), { locale: demoLocale });
 }

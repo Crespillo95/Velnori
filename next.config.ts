@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
-const isProduction = process.env.NODE_ENV === "production";
+const isDevelopment = process.env.NODE_ENV === "development";
+
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
@@ -9,10 +10,9 @@ const contentSecurityPolicy = [
   "object-src 'none'",
   "img-src 'self' data: blob: https://images.unsplash.com",
   "style-src 'self' 'unsafe-inline'",
-  "script-src 'self' 'unsafe-inline'",
+  `script-src 'self' 'unsafe-inline'${isDevelopment ? " 'unsafe-eval'" : ""}`,
   "font-src 'self' data:",
-  "connect-src 'self' https://api.openai.com",
-  isProduction ? "upgrade-insecure-requests" : ""
+  `connect-src 'self' https://api.openai.com${isDevelopment ? " ws: http://localhost:* http://127.0.0.1:*" : ""}`
 ]
   .filter(Boolean)
   .join("; ");
@@ -56,14 +56,6 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: contentSecurityPolicy
           },
-          ...(isProduction
-            ? [
-                {
-                  key: "Strict-Transport-Security",
-                  value: "max-age=63072000; includeSubDomains; preload"
-                }
-              ]
-            : []),
           {
             key: "Permissions-Policy",
             value: "camera=(), microphone=(), geolocation=(), browsing-topics=()"

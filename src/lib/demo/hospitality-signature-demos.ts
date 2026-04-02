@@ -512,7 +512,7 @@ export const hospitalitySignatureDemos = [
         { label: "Menu degustacion", href: "#menu" },
         { label: "Reservas", href: "#reservation" },
         { label: "Galeria", href: "#gallery" },
-        { label: "Pedir algo similar", href: "/quote?demo=fine-dining-contemporaneo" }
+        { label: "Pedir propuesta", href: "/quote?demo=fine-dining-contemporaneo" }
       ]
     }
   }),
@@ -781,7 +781,7 @@ export const hospitalitySignatureDemos = [
         { label: "Carta", href: "#menu" },
         { label: "Agenda", href: "#reservation" },
         { label: "Galeria", href: "#gallery" },
-        { label: "Pedir algo similar", href: "/quote?demo=gastrobar-urbano-premium" }
+        { label: "Pedir propuesta", href: "/quote?demo=gastrobar-urbano-premium" }
       ]
     }
   }),
@@ -1050,7 +1050,7 @@ export const hospitalitySignatureDemos = [
         { label: "Whisky & kitchen", href: "#menu" },
         { label: "Música", href: "#reservation" },
         { label: "Galeria", href: "#gallery" },
-        { label: "Pedir algo similar", href: "/quote?demo=pub-elegante-clasico-renovado" }
+        { label: "Pedir propuesta", href: "/quote?demo=pub-elegante-clasico-renovado" }
       ]
     }
   }),
@@ -1318,7 +1318,7 @@ export const hospitalitySignatureDemos = [
         { label: "Cocktail list", href: "#menu" },
         { label: "Booths", href: "#reservation" },
         { label: "Visual story", href: "#gallery" },
-        { label: "Pedir algo similar", href: "/quote?demo=cocktail-bar-nocturno-sofisticado" }
+        { label: "Pedir propuesta", href: "/quote?demo=cocktail-bar-nocturno-sofisticado" }
       ]
     }
   }),
@@ -1587,7 +1587,7 @@ export const hospitalitySignatureDemos = [
         { label: "Sky menu", href: "#menu" },
         { label: "Bookings", href: "#reservation" },
         { label: "Visual story", href: "#gallery" },
-        { label: "Pedir algo similar", href: "/quote?demo=rooftop-bar-moderno-premium" }
+        { label: "Pedir propuesta", href: "/quote?demo=rooftop-bar-moderno-premium" }
       ]
     }
   }),
@@ -1856,7 +1856,7 @@ export const hospitalitySignatureDemos = [
         { label: "Game menu", href: "#menu" },
         { label: "Próximos eventos", href: "#reservation" },
         { label: "Visual story", href: "#gallery" },
-        { label: "Pedir algo similar", href: "/quote?demo=sports-bar-premium-experience" }
+        { label: "Pedir propuesta", href: "/quote?demo=sports-bar-premium-experience" }
       ]
     }
   }),
@@ -2124,7 +2124,7 @@ export const hospitalitySignatureDemos = [
         { label: "Brunch", href: "#menu" },
         { label: "Morning events", href: "#reservation" },
         { label: "Gallery", href: "#gallery" },
-        { label: "Pedir algo similar", href: "/quote?demo=cafeteria-brunch-sofisticada" }
+        { label: "Pedir propuesta", href: "/quote?demo=cafeteria-brunch-sofisticada" }
       ]
     }
   }),
@@ -2392,7 +2392,7 @@ export const hospitalitySignatureDemos = [
         { label: "Vinos por copa", href: "#menu" },
         { label: "Catas", href: "#reservation" },
         { label: "Galeria", href: "#gallery" },
-        { label: "Pedir algo similar", href: "/quote?demo=wine-bar-tapas-contemporaneo" }
+        { label: "Pedir propuesta", href: "/quote?demo=wine-bar-tapas-contemporaneo" }
       ]
     }
   })

@@ -1,11 +1,15 @@
-import Link from "next/link";
+"use client";
+
 import type { ReactNode } from "react";
 import type { RefObject } from "react";
 
+import { LocalizedLink } from "@/components/i18n/localized-link";
+import { useLocale } from "@/components/i18n/locale-provider";
 import type { ActionState } from "@/lib/actions/shared";
 
 import { Button } from "@/components/ui/button";
 import { legalRoutes } from "@/lib/legal/config";
+import { getPublicFormUiCopy } from "@/lib/i18n/public-forms";
 import { cn } from "@/lib/utils";
 
 type FormActionLink = {
@@ -63,11 +67,15 @@ export function PublicFormFieldError({
 
 export function PublicFormPrivacyNotice({
   className,
-  dataUseText = "Usaremos estos datos para responder a tu solicitud y preparar el siguiente paso adecuado. No los cedemos para campañas ajenas al servicio."
+  dataUseText
 }: {
   className?: string;
   dataUseText?: string;
 }) {
+  const { locale } = useLocale();
+  const copy = getPublicFormUiCopy(locale);
+  const resolvedDataUseText = dataUseText ?? copy.defaultPrivacyDataUse;
+
   return (
     <div
       className={cn(
@@ -76,16 +84,16 @@ export function PublicFormPrivacyNotice({
       )}
     >
       <p className="text-[11px] uppercase tracking-[0.24em] text-white/42">
-        Campos obligatorios marcados con *
+        {copy.fieldsMarked}
       </p>
       <p>
-        {dataUseText}{" "}
-        <Link
+        {resolvedDataUseText}{" "}
+        <LocalizedLink
           className="font-medium text-[#9fe4ee] underline underline-offset-4 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6fc8da]/40"
           href={legalRoutes.privacy}
         >
-          Política de privacidad
-        </Link>
+          {copy.privacyPolicy}
+        </LocalizedLink>
         .
       </p>
     </div>
@@ -107,6 +115,9 @@ export function PublicFormConsentField({
   helpId: string;
   onChange?: () => void;
 }) {
+  const { locale } = useLocale();
+  const copy = getPublicFormUiCopy(locale);
+
   return (
     <div className="grid gap-2 rounded-[20px] border border-white/10 bg-white/6 px-4 py-4">
       <label className="flex items-start gap-3 text-sm leading-7 text-white/76" htmlFor={checkboxId}>
@@ -123,20 +134,20 @@ export function PublicFormConsentField({
           value="accepted"
         />
         <span>
-          He leído y acepto la{" "}
-          <Link
+          {copy.consentLabelPrefix}{" "}
+          <LocalizedLink
             className="font-medium text-[#9fe4ee] underline underline-offset-4 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6fc8da]/40"
             href={legalRoutes.privacy}
             rel="noopener noreferrer"
             target="_blank"
           >
-            Política de Privacidad
-          </Link>
+            {copy.privacyPolicy}
+          </LocalizedLink>
           .
         </span>
       </label>
       <p className="field-help mt-0" id={helpId}>
-        Este consentimiento es obligatorio para que podamos tratar tu solicitud y responderte.
+        {copy.consentHelp}
       </p>
       <PublicFormFieldError id={errorId} message={error} />
     </div>
@@ -149,6 +160,7 @@ export function PublicFormStatusPanel({
   statusRef,
   successTitle,
   actions = [],
+  errorActions = [],
   className,
   inlineAction
 }: {
@@ -157,19 +169,26 @@ export function PublicFormStatusPanel({
   statusRef: RefObject<HTMLDivElement | null>;
   successTitle: string;
   actions?: FormActionLink[];
+  errorActions?: FormActionLink[];
   className?: string;
   inlineAction?: FormInlineAction;
 }) {
+  const { locale } = useLocale();
+  const copy = getPublicFormUiCopy(locale);
+
   if (!message) {
     return null;
   }
 
   const isSuccess = state.status === "success";
+  const isError = state.status === "error";
+  const hasFieldErrors = Boolean(state.fieldErrors && Object.keys(state.fieldErrors).length > 0);
+  const visibleActions = isSuccess ? actions : isError && !hasFieldErrors ? errorActions : [];
   const title = isSuccess
     ? successTitle
     : state.status === "error"
-      ? "No se pudo completar todavía"
-      : "Revisa los campos marcados";
+      ? copy.statusCouldNotComplete
+      : copy.statusReviewFields;
 
   return (
     <div
@@ -189,9 +208,9 @@ export function PublicFormStatusPanel({
         {title}
       </p>
       <p className="mt-2 leading-7">{message}</p>
-      {isSuccess && actions.length ? (
+      {visibleActions.length ? (
         <div className="mt-4 flex flex-wrap gap-3">
-          {actions.map((action) => (
+          {visibleActions.map((action) => (
             <Button href={action.href} key={`${action.href}-${action.label}`} variant={action.variant ?? "secondary"}>
               {action.label}
             </Button>

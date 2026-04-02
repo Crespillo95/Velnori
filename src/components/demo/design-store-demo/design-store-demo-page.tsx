@@ -30,6 +30,8 @@ import {
   shouldUseDocumentNavigationHref
 } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type DesignStoreDemoPageProps = {
   demo?: DesignStoreDemoDefinition;
@@ -598,7 +600,8 @@ function getRelatedProducts(demo: DesignStoreDemoDefinition, product: DesignStor
 }
 
 export function DesignStoreDemoPage({ demo = designStoreDemo }: DesignStoreDemoPageProps) {
-  const reduceMotion = useReducedMotion();
+    const { locale: demoLocale } = useLocale();
+const reduceMotion = useReducedMotion();
   const [activeFilter, setActiveFilter] = useState<DesignStoreFilter>("All");
   const [selectedProductId, setSelectedProductId] = useState<string | null>(null);
   const [shakenProductId, setShakenProductId] = useState<string | null>(null);
@@ -667,7 +670,7 @@ export function DesignStoreDemoPage({ demo = designStoreDemo }: DesignStoreDemoP
     });
   };
 
-  return (
+  return localizeDemoNode( (
     <div
       className={cn(bodyFontClass, "min-h-screen bg-[color:var(--aster-bg)] text-[color:var(--aster-ink)]")}
       style={getThemeStyle(demo)}
@@ -735,7 +738,7 @@ export function DesignStoreDemoPage({ demo = designStoreDemo }: DesignStoreDemoP
                     ))}
                   </div>
                   <PrimaryButton className="mt-6 w-full justify-center" href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}>
-                    Pedir algo similar
+                    Contacto
                   </PrimaryButton>
                   <p className="mt-6 text-xs leading-6 text-[color:var(--aster-muted)]">Copyright 2026</p>
                 </div>
@@ -908,5 +911,5 @@ export function DesignStoreDemoPage({ demo = designStoreDemo }: DesignStoreDemoP
         ) : null}
       </AnimatePresence>
     </div>
-  );
+  ), { locale: demoLocale });
 }

@@ -1,14 +1,46 @@
+"use client";
+
+import { useLocale } from "@/components/i18n/locale-provider";
 import { Button } from "@/components/ui/button";
 import { Reveal, RevealCta, RevealText } from "@/components/motion/reveal";
 import { DemoShowcaseCarousel } from "@/components/marketing/demo-showcase-carousel";
 import type { DemoShowcaseItem } from "@/lib/marketing/demo-showcase";
+import { getCtaLabels } from "@/lib/marketing/cta";
 
 type HomeDemoShowcaseProps = {
   items: DemoShowcaseItem[];
 };
 
 export function HomeDemoShowcase({ items }: HomeDemoShowcaseProps) {
+  const { locale } = useLocale();
+  const ctaLabels = getCtaLabels(locale);
   const activeSectors = new Set(items.map((item) => item.sectorSlug)).size;
+  const copy =
+    locale === "en"
+      ? {
+          eyebrow: "Live demos",
+          emptyTitle:
+            "There are no visible demos right now, but the useful path is still catalog or proposal.",
+          emptyQuote: "Request proposal",
+          emptyCatalog: "View catalog",
+          title: "Explore real demos without going through a static grid.",
+          body:
+            "Swipe them on mobile, compare them on desktop, and open the demo that best fits your business tone straight away.",
+          demos: "demos",
+          sectors: "sectors"
+        }
+      : {
+          eyebrow: "Demos activas",
+          emptyTitle:
+            "Ahora mismo no hay demos visibles, pero la vía útil sigue siendo entrar por catálogo o propuesta.",
+          emptyQuote: "Pedir propuesta",
+          emptyCatalog: "Ver catálogo",
+          title: "Explora demos reales sin pasar por una rejilla estática.",
+          body:
+            "Desliza en móvil, compáralas en desktop y abre al instante la demo que mejor encaje con el tono comercial de tu negocio.",
+          demos: "demos",
+          sectors: "sectores"
+        };
 
   if (!items.length) {
     return (
@@ -16,15 +48,15 @@ export function HomeDemoShowcase({ items }: HomeDemoShowcaseProps) {
         <div className="container-shell">
           <div className="dark-panel relative overflow-hidden px-6 py-8 sm:px-8 sm:py-10">
             <Reveal className="eyebrow" preset="metric">
-              Demos activas
+              {copy.eyebrow}
             </Reveal>
             <RevealText as="h2" className="mt-5 max-w-[12ch] text-safe font-display text-[clamp(2.4rem,5vw,4rem)] leading-[0.92] tracking-[-0.05em] text-white" delay={0.04}>
-              Ahora mismo no hay demos visibles, pero la vía útil sigue siendo entrar por catálogo o propuesta.
+              {copy.emptyTitle}
             </RevealText>
             <RevealCta className="mt-6 flex flex-wrap gap-3" delay={0.08}>
-              <Button href="/quote">Pedir propuesta</Button>
+              <Button href="/quote">{copy.emptyQuote}</Button>
               <Button href="/catalogo" variant="secondary">
-                Ver catálogo
+                {copy.emptyCatalog}
               </Button>
             </RevealCta>
           </div>
@@ -44,32 +76,32 @@ export function HomeDemoShowcase({ items }: HomeDemoShowcaseProps) {
             <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_auto] xl:items-end">
               <div className="max-w-[52rem]">
                 <Reveal className="eyebrow" preset="metric">
-                  Demos activas
+                  {copy.eyebrow}
                 </Reveal>
                 <RevealText
                   as="h2"
                   className="mt-5 max-w-[14ch] text-balance text-safe font-display text-[clamp(2.4rem,5vw,4.35rem)] leading-[0.92] tracking-[-0.055em] text-white"
                   delay={0.04}
                 >
-                  Explora demos reales sin pasar por una rejilla estática.
+                  {copy.title}
                 </RevealText>
                 <Reveal as="p" className="mt-4 max-w-[42rem] text-sm leading-7 text-white/68 sm:text-base" delay={0.08} preset="text">
-                  Desliza en móvil, compáralas en desktop y abre al instante la demo que mejor encaje con el tono comercial de tu negocio.
+                  {copy.body}
                 </Reveal>
               </div>
 
               <RevealCta className="flex flex-wrap gap-2.5 xl:justify-end" delay={0.12}>
                 <span className="inline-flex items-center rounded-full border border-white/12 bg-white/8 px-4 py-2 text-[11px] uppercase tracking-[0.24em] text-white/72">
-                  {items.length} demos
+                  {items.length} {copy.demos}
                 </span>
                 <span className="inline-flex items-center rounded-full border border-white/12 bg-white/8 px-4 py-2 text-[11px] uppercase tracking-[0.24em] text-white/72">
-                  {activeSectors} sectores
+                  {activeSectors} {copy.sectors}
                 </span>
                 <Button href="/quote">
-                  Pedir propuesta
+                  {ctaLabels.quote}
                 </Button>
                 <Button href="/catalogo" variant="secondary">
-                  Ver catálogo
+                  {ctaLabels.catalog}
                 </Button>
               </RevealCta>
             </div>

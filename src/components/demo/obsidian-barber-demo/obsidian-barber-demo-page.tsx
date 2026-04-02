@@ -27,6 +27,8 @@ import {
   shouldUseDocumentNavigationHref
 } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 const shellClass = "mx-auto w-full max-w-[1540px] px-4 sm:px-6 lg:px-8";
 const sectionClass = "relative py-20 sm:py-24 lg:py-32";
@@ -232,11 +234,12 @@ function ReviewCard({
 }
 
 export function ObsidianBarberDemoPage({ demo }: { demo: ObsidianBarberDemoDefinition }) {
-  const reduceMotion = useReducedMotion();
+    const { locale: demoLocale } = useLocale();
+const reduceMotion = useReducedMotion();
   const themeStyle = getThemeStyle();
   const [leadGallery, ...supportGallery] = demo.gallery.items;
 
-  return (
+  return localizeDemoNode( (
     <main
       className={cn(
         "relative min-h-screen overflow-x-clip bg-[color:var(--obsidian-bg)] text-[color:var(--obsidian-ink)]",
@@ -704,7 +707,7 @@ export function ObsidianBarberDemoPage({ demo }: { demo: ObsidianBarberDemoDefin
                 </Surface>
 
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <ButtonLink href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}>Pedir algo similar</ButtonLink>
+                  <ButtonLink href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}>Contacto</ButtonLink>
                   <ButtonLink external href={demo.contact.whatsappHref} variant="secondary">
                     WhatsApp
                   </ButtonLink>
@@ -876,5 +879,5 @@ export function ObsidianBarberDemoPage({ demo }: { demo: ObsidianBarberDemoDefin
       </footer>
       <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

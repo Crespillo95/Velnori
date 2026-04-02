@@ -11,6 +11,8 @@ import type { PremiumCaptureLandingDemoDefinition } from "@/lib/demo/premium-cap
 import { premiumCaptureLandingDemo } from "@/lib/demo/premium-capture-landing-demo";
 import { getSimilarRequestHrefFromQuoteHref } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type PremiumCaptureLandingDemoPageProps = {
   demo?: PremiumCaptureLandingDemoDefinition;
@@ -82,9 +84,10 @@ function LandingSectionIntro({
 }
 
 export function PremiumCaptureLandingDemoPage({ demo = premiumCaptureLandingDemo }: PremiumCaptureLandingDemoPageProps) {
-  const [openFaq, setOpenFaq] = useState(0);
+    const { locale: demoLocale } = useLocale();
+const [openFaq, setOpenFaq] = useState(0);
 
-  return (
+  return localizeDemoNode( (
     <main
       className="min-h-screen overflow-x-hidden bg-[var(--landing-bg)] text-[var(--landing-ink)] [background-image:radial-gradient(circle_at_top_left,rgba(104,225,255,0.18),transparent_24%),radial-gradient(circle_at_78%_14%,rgba(143,244,207,0.12),transparent_20%),linear-gradient(180deg,#040a12,#09111d_42%,#040a12)]"
       style={getThemeStyle()}
@@ -460,11 +463,11 @@ export function PremiumCaptureLandingDemoPage({ demo = premiumCaptureLandingDemo
             variant="ghost"
           >
             <CalendarDays className="mr-1 h-4 w-4" />
-            Pedir algo similar
+            Contacto
           </Button>
         </div>
       </RevealCta>
       <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

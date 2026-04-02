@@ -5,6 +5,7 @@ import { ArrowUpRight, Gauge, Layers3, Sparkles } from "lucide-react";
 import { motion, useMotionTemplate, useMotionValue, useReducedMotion, useScroll, useTransform } from "framer-motion";
 import { useEffect, useRef, useState } from "react";
 
+import { ConversionPathHints } from "@/components/marketing/conversion-path-hints";
 import { CountUp } from "@/components/motion/count-up";
 import { Magnetic } from "@/components/motion/magnetic";
 import { ProposalCtaGroup } from "@/components/marketing/proposal-cta-group";
@@ -46,6 +47,11 @@ export function CinematicHero({ title, subtitle, stats }: HeroProps) {
   const glow = useMotionTemplate`radial-gradient(circle at ${mx}% ${my}%, rgba(21,157,176,0.18), transparent 28%)`;
   const collageY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : 80]);
   const panelY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : -36]);
+  const trustSignals = [
+    "Catálogo público por sectores",
+    "Demos aisladas navegables",
+    "Proceso y alcance visibles"
+  ];
 
   useEffect(() => {
     const media = window.matchMedia("(min-width: 1024px)");
@@ -100,6 +106,21 @@ export function CinematicHero({ title, subtitle, stats }: HeroProps) {
                   <ProposalCtaGroup />
                 </Magnetic>
               </RevealCta>
+              <Reveal className="mt-4" delay={0.16} preset="card">
+                <ConversionPathHints />
+              </Reveal>
+              <Reveal className="mt-6" delay={0.16} preset="card">
+                <div className="rounded-[24px] border border-white/10 bg-white/6 p-4 backdrop-blur-xl">
+                  <p className="text-[11px] uppercase tracking-[0.28em] text-white/44">Señales verificables</p>
+                  <div className="mt-4 grid gap-3 sm:grid-cols-3">
+                    {trustSignals.map((item) => (
+                      <div className="rounded-[18px] border border-white/10 bg-black/18 px-4 py-4 text-sm leading-6 text-white/76" key={item}>
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              </Reveal>
               {safeStats.length ? (
                 <RevealStagger className="mt-8 grid max-w-[54rem] gap-4 sm:grid-cols-3 xl:max-w-[48rem]" delay={0.18}>
                   {safeStats.map((stat) => (

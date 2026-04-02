@@ -1,12 +1,17 @@
 import {
   InvoiceStatus,
+  PaymentProvider,
+  PaymentStatus,
   PrismaClient,
   ProjectFileType,
+  ProjectPhaseStatus,
   ProjectStatus,
   SubscriptionStatus,
   UserRole
 } from "@prisma/client";
 import bcrypt from "bcryptjs";
+
+import { buildDefaultProjectPhases } from "@/lib/projects/default-phases";
 
 const prisma = new PrismaClient();
 
@@ -20,9 +25,13 @@ async function main() {
   await prisma.clientAccessInvite.deleteMany();
   await prisma.clientInvoice.deleteMany();
   await prisma.clientSubscription.deleteMany();
+  await prisma.projectActivity.deleteMany();
+  await prisma.projectPayment.deleteMany();
+  await prisma.projectPhase.deleteMany();
   await prisma.projectFile.deleteMany();
   await prisma.projectUpdate.deleteMany();
   await prisma.project.deleteMany();
+  await prisma.contractRequest.deleteMany();
   await prisma.clientProfile.deleteMany();
   await prisma.session.deleteMany();
   await prisma.account.deleteMany();
@@ -1120,7 +1129,11 @@ async function main() {
       userId: clientUser.id,
       slug: "atelier-nova-web-corporativa",
       name: "Web corporativa premium Atelier Nova",
+      description:
+        "Proyecto premium con hitos validados, cobro por fases y seguimiento protegido por aceptacion y pago confirmado.",
       serviceType: "Web corporativa premium",
+      totalPriceCents: 950000,
+      currency: "EUR",
       status: ProjectStatus.IN_DEVELOPMENT,
       progress: 72,
       currentPhase: "Integracion final de contenidos y pulido responsive",
@@ -1168,6 +1181,75 @@ async function main() {
         ]
       }
     }
+  });
+
+  const seededPhaseTemplates = buildDefaultProjectPhases(950000);
+  const firstPhase = await prisma.projectPhase.create({
+    data: {
+      projectId: clientProject.id,
+      ...seededPhaseTemplates[0],
+      isPublished: true,
+      clientAcceptedAt: new Date("2026-03-02T09:30:00.000Z"),
+      paymentStatus: PaymentStatus.PAID,
+      paidAt: new Date("2026-03-02T10:00:00.000Z"),
+      deliveredAt: new Date("2026-03-04T18:00:00.000Z"),
+      approvedAt: new Date("2026-03-05T09:00:00.000Z"),
+      status: ProjectPhaseStatus.APPROVED
+    }
+  });
+
+  const secondPhase = await prisma.projectPhase.create({
+    data: {
+      projectId: clientProject.id,
+      ...seededPhaseTemplates[1],
+      isPublished: true,
+      clientAcceptedAt: new Date("2026-03-15T08:30:00.000Z"),
+      paymentStatus: PaymentStatus.PAID,
+      paidAt: new Date("2026-03-15T09:00:00.000Z"),
+      status: ProjectPhaseStatus.IN_PROGRESS
+    }
+  });
+
+  await prisma.projectPhase.create({
+    data: {
+      projectId: clientProject.id,
+      ...seededPhaseTemplates[2]
+    }
+  });
+
+  await prisma.projectPayment.createMany({
+    data: [
+      {
+        clientId: clientUser.id,
+        projectId: clientProject.id,
+        phaseId: firstPhase.id,
+        concept: `${clientProject.name} · ${firstPhase.title}`,
+        paymentPhaseKey: firstPhase.paymentPhaseKey,
+        provider: PaymentProvider.SYSTEM_MOCK,
+        providerPaymentId: `mock_payment_${firstPhase.id}`,
+        providerCheckoutId: `mock_checkout_${firstPhase.id}`,
+        checkoutUrl: null,
+        amountCents: firstPhase.amountCents,
+        currency: "EUR",
+        status: PaymentStatus.PAID,
+        paidAt: new Date("2026-03-02T10:00:00.000Z")
+      },
+      {
+        clientId: clientUser.id,
+        projectId: clientProject.id,
+        phaseId: secondPhase.id,
+        concept: `${clientProject.name} · ${secondPhase.title}`,
+        paymentPhaseKey: secondPhase.paymentPhaseKey,
+        provider: PaymentProvider.SYSTEM_MOCK,
+        providerPaymentId: `mock_payment_${secondPhase.id}`,
+        providerCheckoutId: `mock_checkout_${secondPhase.id}`,
+        checkoutUrl: null,
+        amountCents: secondPhase.amountCents,
+        currency: "EUR",
+        status: PaymentStatus.PAID,
+        paidAt: new Date("2026-03-15T09:00:00.000Z")
+      }
+    ]
   });
 
   const subscription = await prisma.clientSubscription.create({

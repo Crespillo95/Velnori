@@ -426,16 +426,16 @@ export const toteBagStoreDemo: ToteBagStoreDemoDefinition = {
         title: "Brand",
         links: [
           { label: "Materials", href: "#materials" },
-          { label: "Request similar", href: buildSimilarRequestHref({ demoSlug: "vetra-carry-demo" }) },
-          { label: "Book call", href: "/book" }
+          { label: "Contacto", href: buildSimilarRequestHref({ demoSlug: "vetra-carry-demo" }) },
+          { label: "Solicitar llamada", href: "/book" }
         ]
       },
       {
         title: "Support",
         links: [
-          { label: "Catalog", href: "/catalogo" },
-          { label: "Quote", href: "/quote?demo=vetra-carry-demo" },
-          { label: "Contact", href: "/contact" }
+          { label: "Catalogo", href: "/catalogo" },
+          { label: "Pedir propuesta", href: "/quote?demo=vetra-carry-demo" },
+          { label: "Contacto", href: "/contact" }
         ]
       }
     ]

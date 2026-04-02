@@ -448,7 +448,7 @@ export const premiumEventLandingDemo: PremiumEventLandingDemoDefinition = {
       "Demo premium para summits, launch events y experiencias de marca que necesitan una landing con atmosfera, agenda clara y una capa de registro mucho mas cuidada.",
     links: [
       { label: "Volver al catálogo", href: "/catalogo" },
-      { label: "Pedir algo similar", href: buildSimilarRequestHref({ demoSlug: "web-para-eventos" }) },
+      { label: "Contacto", href: buildSimilarRequestHref({ demoSlug: "web-para-eventos" }) },
       { label: "Reservar llamada", href: "/book" },
       { label: "Catalogo", href: "/catalogo" }
     ]

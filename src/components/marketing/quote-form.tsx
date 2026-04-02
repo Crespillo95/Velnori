@@ -1,14 +1,20 @@
 "use client";
 
 import type { FormActionLink } from "@/components/marketing/public-form-feedback";
-import { useActionState, useEffect, useState } from "react";
+import { useActionState, useEffect, useMemo, useState } from "react";
 import { useFormStatus } from "react-dom";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { usePublicForm } from "@/hooks/use-public-form";
 import { submitQuoteAction } from "@/lib/actions/forms";
 import { idleActionState } from "@/lib/actions/shared";
+import { siteConfig } from "@/lib/constants/site";
+import { getPublicFormUiCopy } from "@/lib/i18n/public-forms";
+import type { QuoteReferenceContext } from "@/lib/marketing/quote-entry-context";
+import { getPublicReplyWindowWithTimezone } from "@/lib/marketing/response-sla";
+import { getWhatsAppCta } from "@/lib/marketing/whatsapp";
 import { uploadInputAccept } from "@/lib/security/upload-policy";
-import { quoteSchema } from "@/lib/validation/forms";
+import { getQuoteSchema } from "@/lib/validation/forms";
 
 import { FormRuntimeMetadataFields } from "@/components/marketing/form-runtime-metadata-fields";
 import { Button } from "@/components/ui/button";
@@ -24,20 +30,24 @@ import {
 } from "@/components/marketing/public-form-feedback";
 
 function SubmitQuoteButton({
+  busyLabel,
   label,
   isBusy,
-  isLocked
+  isLocked,
+  lockedLabel
 }: {
+  busyLabel: string;
   label: string;
   isBusy: boolean;
   isLocked: boolean;
+  lockedLabel: string;
 }) {
   const { pending } = useFormStatus();
   const disabled = pending || isBusy || isLocked;
 
   return (
     <Button aria-disabled={disabled} disabled={disabled} type="submit">
-      {pending || isBusy ? "Enviando..." : isLocked ? "Briefing registrado" : label}
+      {pending || isBusy ? busyLabel : isLocked ? lockedLabel : label}
     </Button>
   );
 }
@@ -57,35 +67,191 @@ type QuoteFieldName =
 type QuoteDraftDefaults = Partial<Record<QuoteFieldName, string>>;
 
 export function QuoteForm({
+  budgetRangeDefaultValue,
   defaultServiceId,
   draftStorageKey,
-  introEyebrow = "Briefing comercial",
-  introText = "Cuanto más claro sea el alcance, el sector y las referencias, más precisa será la propuesta.",
-  objectivesPlaceholder = "Objetivos, contexto, diferenciales y referencias.",
-  referencesPlaceholder = "Referencias visuales, links o notas adicionales.",
+  introEyebrow,
+  introText,
+  objectivesPlaceholder,
+  objectivesDefaultValue,
+  projectTypeDefaultValue,
+  referencesPlaceholder,
   referencesDefaultValue,
-  expectationText = "Respuesta por email en el siguiente tramo laborable. Si falta contexto para valorar bien el caso, te pediremos una aclaración o una llamada antes de cerrar la propuesta.",
-  source = "quote-page",
-  submitLabel = "Solicitar propuesta",
-  successTitle = "Briefing recibido",
-  successActions = [
-    { href: "/process", label: "Ver proceso", variant: "secondary" },
-    { href: "/faq", label: "Ver FAQ", variant: "ghost" }
-  ]
+  expectationText,
+  source = "main_contract",
+  submitLabel,
+  successTitle,
+  timelineDefaultValue,
+  quoteReference = null,
+  successActions
 }: {
+  budgetRangeDefaultValue?: string;
   defaultServiceId?: string;
   draftStorageKey?: string;
   introEyebrow?: string;
   introText?: string;
   objectivesPlaceholder?: string;
+  objectivesDefaultValue?: string;
+  projectTypeDefaultValue?: string;
   referencesPlaceholder?: string;
   referencesDefaultValue?: string;
   expectationText?: string;
   source?: string;
   submitLabel?: string;
   successTitle?: string;
+  timelineDefaultValue?: string;
+  quoteReference?: QuoteReferenceContext;
   successActions?: FormActionLink[];
 }) {
+  const { locale } = useLocale();
+  const formCopy = getPublicFormUiCopy(locale);
+  const whatsappCta = getWhatsAppCta(locale);
+  const schema = useMemo(() => getQuoteSchema(locale), [locale]);
+  const replyWindow = getPublicReplyWindowWithTimezone(locale);
+  const requiredText = locale === "en" ? " required" : " obligatorio";
+  const copy =
+    locale === "en"
+      ? {
+          attachmentsHint:
+            "Optional. Up to 5 MB per file. We allow PDF, Office, CSV, TXT, ZIP, and PNG/JPG/WEBP.",
+          attachmentsLabel: "Attach brief, logos, or references",
+          budgetHint:
+            "Required. It can be approximate; it helps us frame scope and the next step.",
+          budgetLabel: "Budget range",
+          budgetPlaceholder: "Budget range",
+          busyLabel: formCopy.sending,
+          companyHint:
+            "Optional. Add the brand, studio, or business to give the proposal more context.",
+          companyLabel: "Company / studio",
+          companyPlaceholder: "Company / studio",
+          draftRecovered: "Recovered context",
+          draftRecoveredBody:
+            "We brought the previous summary into this brief without exposing it in the URL. Review it, complete anything missing, and send it when ready.",
+          emailHint:
+            "Required. We will send the initial assessment and any clarification before the proposal here.",
+          emailLabel: "Work email",
+          emailPlaceholder: "Work email",
+          errorActions: [
+            { href: whatsappCta.href, label: formCopy.openWhatsApp, variant: "secondary" },
+            { href: `mailto:${siteConfig.email}`, label: formCopy.writeByEmail, variant: "ghost" }
+          ] satisfies FormActionLink[],
+          expectationText: `Reply by email ${replyWindow}. You will receive an initial assessment, a specific clarification, or the recommended next step before we close the proposal.`,
+          introEyebrow: "Commercial brief",
+          introText:
+            "The clearer the scope, sector, and references are, the more precise the proposal will be.",
+          invalidFormMessage: "Review the marked fields before sending again.",
+          lockedLabel: "Brief recorded",
+          nameHint:
+            "Required. Use the name of the person who will review the proposal and reply by email.",
+          nameLabel: "Name",
+          namePlaceholder: "Name",
+          nextStep: formCopy.nextStep,
+          objectivesHint:
+            "Required. Explain the goal, scope, audience, and expected outcome so the assessment is useful.",
+          objectivesLabel: "Goal and scope",
+          objectivesPlaceholder: "Goals, context, differentiators, and references.",
+          phoneHint:
+            "Optional. Useful if you would rather not depend only on email for a quick clarification.",
+          phoneLabel: "Phone",
+          phonePlaceholder: "Phone",
+          projectTypeHint:
+            "Required. Summarise the type of website or system you want us to assess.",
+          projectTypeLabel: "Project type",
+          projectTypePlaceholder: "Project type",
+          referencesHint:
+            "Optional. Share links, visual references, or materials already available to speed up the proposal.",
+          referencesLabel: "References or materials",
+          referencesPlaceholder: "Visual references, links, or additional notes.",
+          submitLabel: "Request proposal",
+          successActions: [
+            { href: "/process", label: "View process", variant: "secondary" },
+            { href: "/faq", label: "View FAQ", variant: "ghost" }
+          ] satisfies FormActionLink[],
+          successTitle: "Brief received",
+          timelineHint:
+            "Optional. Add a target date, campaign, or launch window if the project has one.",
+          timelineLabel: "Estimated timing",
+          timelinePlaceholder: "Estimated timing",
+          inlineActionLabel: formCopy.sendAnotherBrief,
+          privacyText:
+            "We will use this brief to assess scope, references, and the right next step. Only the studio will access it to reply with a useful proposal or clarification."
+        }
+      : {
+          attachmentsHint:
+            "Opcional. Hasta 5 MB por archivo. Permitimos PDF, Office, CSV, TXT, ZIP y PNG/JPG/WEBP.",
+          attachmentsLabel: "Adjunta briefing, logos o referencias",
+          budgetHint:
+            "Obligatorio. Puede ser orientativo; nos ayuda a ajustar alcance y siguiente paso.",
+          budgetLabel: "Rango de presupuesto",
+          budgetPlaceholder: "Rango de presupuesto",
+          busyLabel: formCopy.sending,
+          companyHint:
+            "Opcional. Indica la marca, estudio o negocio para contextualizar mejor la propuesta.",
+          companyLabel: "Empresa / estudio",
+          companyPlaceholder: "Empresa / estudio",
+          draftRecovered: "Contexto recuperado",
+          draftRecoveredBody:
+            "Hemos traído el resumen previo a este briefing sin exponerlo en la URL. Revísalo, completa lo que falte y envíalo cuando quieras.",
+          emailHint:
+            "Obligatorio. Enviaremos aquí la valoración inicial y cualquier aclaración previa a la propuesta.",
+          emailLabel: "Email profesional",
+          emailPlaceholder: "Email profesional",
+          errorActions: [
+            { href: whatsappCta.href, label: formCopy.openWhatsApp, variant: "secondary" },
+            { href: `mailto:${siteConfig.email}`, label: formCopy.writeByEmail, variant: "ghost" }
+          ] satisfies FormActionLink[],
+          expectationText: `Respuesta por email ${replyWindow}. Recibirás una valoración inicial, una aclaración concreta o la recomendación del siguiente paso antes de cerrar propuesta.`,
+          introEyebrow: "Briefing comercial",
+          introText:
+            "Cuanto más claro sea el alcance, el sector y las referencias, más precisa será la propuesta.",
+          invalidFormMessage: "Revisa los campos marcados antes de volver a enviar.",
+          lockedLabel: "Briefing registrado",
+          nameHint:
+            "Obligatorio. Usa el nombre de quien revisará la propuesta y podrá responder por email.",
+          nameLabel: "Nombre",
+          namePlaceholder: "Nombre",
+          nextStep: formCopy.nextStep,
+          objectivesHint:
+            "Obligatorio. Explica objetivo, alcance, público y resultado esperado para que la valoración sea útil.",
+          objectivesLabel: "Objetivo y alcance",
+          objectivesPlaceholder: "Objetivos, contexto, diferenciales y referencias.",
+          phoneHint:
+            "Opcional. Útil si prefieres que una aclaración rápida no dependa solo del email.",
+          phoneLabel: "Teléfono",
+          phonePlaceholder: "Teléfono",
+          projectTypeHint:
+            "Obligatorio. Resume el tipo de web o sistema que quieres valorar.",
+          projectTypeLabel: "Tipo de proyecto",
+          projectTypePlaceholder: "Tipo de proyecto",
+          referencesHint:
+            "Opcional. Comparte enlaces, referencias visuales o materiales ya disponibles para acelerar la propuesta.",
+          referencesLabel: "Referencias o materiales",
+          referencesPlaceholder: "Referencias visuales, links o notas adicionales.",
+          submitLabel: "Solicitar propuesta",
+          successActions: [
+            { href: "/process", label: "Ver proceso", variant: "secondary" },
+            { href: "/faq", label: "Ver FAQ", variant: "ghost" }
+          ] satisfies FormActionLink[],
+          successTitle: "Briefing recibido",
+          timelineHint:
+            "Opcional. Indica si el proyecto tiene una fecha objetivo, campaña o ventana de lanzamiento.",
+          timelineLabel: "Timing estimado",
+          timelinePlaceholder: "Timing estimado",
+          inlineActionLabel: formCopy.sendAnotherBrief,
+          privacyText:
+            "Usaremos este briefing para valorar alcance, referencias y siguiente paso. Solo lo comparte el estudio para responderte con una propuesta o aclaración útil."
+        };
+  const resolvedIntroEyebrow = introEyebrow ?? copy.introEyebrow;
+  const resolvedIntroText = introText ?? copy.introText;
+  const resolvedObjectivesPlaceholder =
+    objectivesPlaceholder ?? copy.objectivesPlaceholder;
+  const resolvedReferencesPlaceholder =
+    referencesPlaceholder ?? copy.referencesPlaceholder;
+  const resolvedExpectationText = expectationText ?? copy.expectationText;
+  const resolvedSubmitLabel = submitLabel ?? copy.submitLabel;
+  const resolvedSuccessTitle = successTitle ?? copy.successTitle;
+  const resolvedSuccessActions = successActions ?? copy.successActions;
+
   const [state, formAction] = useActionState(submitQuoteAction, idleActionState);
   const [draftDefaults, setDraftDefaults] = useState<QuoteDraftDefaults>({});
   const [formInstanceKey, setFormInstanceKey] = useState(0);
@@ -102,7 +268,7 @@ export function QuoteForm({
     statusRef
   } = usePublicForm<QuoteFieldName>({
     state,
-    schema: quoteSchema,
+    schema,
     fieldOrder: [
       "name",
       "email",
@@ -115,7 +281,8 @@ export function QuoteForm({
       "references",
       "privacyConsent"
     ],
-    successPersistenceKey: "velnori:quote-submitted"
+    successPersistenceKey: "velnori:quote-submitted",
+    invalidFormMessage: copy.invalidFormMessage
   });
   const statusMessage = displayMessage;
   const hasDraftContext = Boolean(
@@ -124,7 +291,7 @@ export function QuoteForm({
       draftDefaults.company ||
       draftDefaults.objectives
   );
-  const isFormDisabled = isSubmitting || isSubmissionLocked;
+  const isFormDisabled = isSubmitting;
 
   useEffect(() => {
     if (!draftStorageKey) {
@@ -179,31 +346,52 @@ export function QuoteForm({
       className="dark-form-panel space-y-5"
       key={formInstanceKey}
       noValidate
-      onSubmit={handleSubmit}
+      onSubmit={(event) => {
+        const formData = new FormData(event.currentTarget);
+
+        console.info("[quote-form] submitting", {
+          flowSource: source,
+          payload: {
+            email: String(formData.get("email") ?? ""),
+            company: String(formData.get("company") ?? ""),
+            projectType: String(formData.get("projectType") ?? ""),
+            budgetRange: String(formData.get("budgetRange") ?? ""),
+            serviceId: String(formData.get("serviceId") ?? ""),
+            quoteReferenceType: String(formData.get("quoteReferenceType") ?? ""),
+            quoteReferenceSlug: String(formData.get("quoteReferenceSlug") ?? ""),
+            originQuery: String(formData.get("originQuery") ?? "")
+          }
+        });
+
+        handleSubmit(event);
+      }}
       ref={formRef}
     >
       <div className="border-b border-white/10 pb-5">
-        <p className="subtle-kicker">{introEyebrow}</p>
+        <p className="subtle-kicker">{resolvedIntroEyebrow}</p>
         <p className="mt-3 max-w-[36rem] text-sm leading-7 text-white/72">
-          {introText}
+          {resolvedIntroText}
         </p>
         {hasDraftContext ? (
           <div className="mt-4 rounded-[20px] border border-[#6fc8da]/18 bg-[#159db0]/10 px-4 py-4 text-sm leading-7 text-[#9fe4ee]">
-            <p className="text-[11px] uppercase tracking-[0.24em]">Contexto recuperado</p>
+            <p className="text-[11px] uppercase tracking-[0.24em]">{copy.draftRecovered}</p>
             <p className="mt-2">
-              Hemos traído el resumen previo a este briefing sin exponerlo en la URL. Revísalo,
-              completa lo que falte y envíalo cuando quieras.
+              {copy.draftRecoveredBody}
             </p>
           </div>
         ) : null}
       </div>
       <FormRuntimeMetadataFields source={source} />
       {defaultServiceId ? <input name="serviceId" type="hidden" value={defaultServiceId} /> : null}
+      {quoteReference ? <input name="quoteReferenceType" type="hidden" value={quoteReference.type} /> : null}
+      {quoteReference ? <input name="quoteReferenceSlug" type="hidden" value={quoteReference.slug} /> : null}
+      {quoteReference?.label ? <input name="quoteReferenceLabel" type="hidden" value={quoteReference.label} /> : null}
+      {quoteReference?.sectorSlug ? <input name="quoteReferenceSector" type="hidden" value={quoteReference.sectorSlug} /> : null}
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className="field-label" htmlFor="quote-name">
-            Nombre <span aria-hidden="true">*</span>
-            <span className="sr-only"> obligatorio</span>
+            {copy.nameLabel} <span aria-hidden="true">*</span>
+            <span className="sr-only">{requiredText}</span>
           </label>
           <Input
             aria-describedby={mergeDescribedBy("quote-name-help", getFieldError("name") ? "quote-name-error" : undefined)}
@@ -214,18 +402,18 @@ export function QuoteForm({
             id="quote-name"
             name="name"
             onChange={() => clearFieldError("name")}
-            placeholder="Nombre"
+            placeholder={copy.namePlaceholder}
             required
           />
           <PublicFormFieldHint id="quote-name-help">
-            Obligatorio. Usa el nombre de quien revisará la propuesta y podrá responder por email.
+            {copy.nameHint}
           </PublicFormFieldHint>
           <PublicFormFieldError id="quote-name-error" message={getFieldError("name")} />
         </div>
         <div>
           <label className="field-label" htmlFor="quote-email">
-            Email profesional <span aria-hidden="true">*</span>
-            <span className="sr-only"> obligatorio</span>
+            {copy.emailLabel} <span aria-hidden="true">*</span>
+            <span className="sr-only">{requiredText}</span>
           </label>
           <Input
             aria-describedby={mergeDescribedBy("quote-email-help", getFieldError("email") ? "quote-email-error" : undefined)}
@@ -236,12 +424,12 @@ export function QuoteForm({
             id="quote-email"
             name="email"
             onChange={() => clearFieldError("email")}
-            placeholder="Email profesional"
+            placeholder={copy.emailPlaceholder}
             required
             type="email"
           />
           <PublicFormFieldHint id="quote-email-help">
-            Obligatorio. Enviaremos aquí la valoración inicial y cualquier aclaración previa a la propuesta.
+            {copy.emailHint}
           </PublicFormFieldHint>
           <PublicFormFieldError id="quote-email-error" message={getFieldError("email")} />
         </div>
@@ -249,7 +437,7 @@ export function QuoteForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className="field-label" htmlFor="quote-phone">
-            Teléfono
+            {copy.phoneLabel}
           </label>
           <Input
             aria-describedby={mergeDescribedBy("quote-phone-help", getFieldError("phone") ? "quote-phone-error" : undefined)}
@@ -260,16 +448,16 @@ export function QuoteForm({
             id="quote-phone"
             name="phone"
             onChange={() => clearFieldError("phone")}
-            placeholder="Teléfono"
+            placeholder={copy.phonePlaceholder}
           />
           <PublicFormFieldHint id="quote-phone-help">
-            Opcional. Útil si prefieres que una aclaración rápida no dependa solo del email.
+            {copy.phoneHint}
           </PublicFormFieldHint>
           <PublicFormFieldError id="quote-phone-error" message={getFieldError("phone")} />
         </div>
         <div>
           <label className="field-label" htmlFor="quote-company">
-            Empresa / estudio
+            {copy.companyLabel}
           </label>
           <Input
             aria-describedby={mergeDescribedBy("quote-company-help", getFieldError("company") ? "quote-company-error" : undefined)}
@@ -280,10 +468,10 @@ export function QuoteForm({
             id="quote-company"
             name="company"
             onChange={() => clearFieldError("company")}
-            placeholder="Empresa / estudio"
+            placeholder={copy.companyPlaceholder}
           />
           <PublicFormFieldHint id="quote-company-help">
-            Opcional. Indica la marca, estudio o negocio para contextualizar mejor la propuesta.
+            {copy.companyHint}
           </PublicFormFieldHint>
           <PublicFormFieldError id="quote-company-error" message={getFieldError("company")} />
         </div>
@@ -291,8 +479,8 @@ export function QuoteForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className="field-label" htmlFor="quote-project-type">
-            Tipo de proyecto <span aria-hidden="true">*</span>
-            <span className="sr-only"> obligatorio</span>
+            {copy.projectTypeLabel} <span aria-hidden="true">*</span>
+            <span className="sr-only">{requiredText}</span>
           </label>
           <Input
             aria-describedby={
@@ -302,16 +490,16 @@ export function QuoteForm({
               )
             }
             aria-invalid={Boolean(getFieldError("projectType"))}
-            defaultValue={draftDefaults.projectType}
+            defaultValue={draftDefaults.projectType ?? projectTypeDefaultValue}
             disabled={isFormDisabled}
             id="quote-project-type"
             name="projectType"
             onChange={() => clearFieldError("projectType")}
-            placeholder="Tipo de proyecto"
+            placeholder={copy.projectTypePlaceholder}
             required
           />
           <PublicFormFieldHint id="quote-project-type-help">
-            Obligatorio. Resume el tipo de web o sistema que quieres valorar.
+            {copy.projectTypeHint}
           </PublicFormFieldHint>
           <PublicFormFieldError
             id="quote-project-type-error"
@@ -320,8 +508,8 @@ export function QuoteForm({
         </div>
         <div>
           <label className="field-label" htmlFor="quote-budget-range">
-            Rango de presupuesto <span aria-hidden="true">*</span>
-            <span className="sr-only"> obligatorio</span>
+            {copy.budgetLabel} <span aria-hidden="true">*</span>
+            <span className="sr-only">{requiredText}</span>
           </label>
           <Input
             aria-describedby={
@@ -331,16 +519,16 @@ export function QuoteForm({
               )
             }
             aria-invalid={Boolean(getFieldError("budgetRange"))}
-            defaultValue={draftDefaults.budgetRange}
+            defaultValue={draftDefaults.budgetRange ?? budgetRangeDefaultValue}
             disabled={isFormDisabled}
             id="quote-budget-range"
             name="budgetRange"
             onChange={() => clearFieldError("budgetRange")}
-            placeholder="Rango de presupuesto"
+            placeholder={copy.budgetPlaceholder}
             required
           />
           <PublicFormFieldHint id="quote-budget-range-help">
-            Obligatorio. Puede ser orientativo; nos ayuda a ajustar alcance y siguiente paso.
+            {copy.budgetHint}
           </PublicFormFieldHint>
           <PublicFormFieldError
             id="quote-budget-range-error"
@@ -350,41 +538,41 @@ export function QuoteForm({
       </div>
       <div>
         <label className="field-label" htmlFor="quote-timeline">
-          Timing estimado
+          {copy.timelineLabel}
         </label>
         <Input
           aria-describedby={mergeDescribedBy("quote-timeline-help", getFieldError("timeline") ? "quote-timeline-error" : undefined)}
           aria-invalid={Boolean(getFieldError("timeline"))}
-          defaultValue={draftDefaults.timeline}
+          defaultValue={draftDefaults.timeline ?? timelineDefaultValue}
           disabled={isFormDisabled}
           id="quote-timeline"
           name="timeline"
           onChange={() => clearFieldError("timeline")}
-          placeholder="Timing estimado"
+          placeholder={copy.timelinePlaceholder}
         />
         <PublicFormFieldHint id="quote-timeline-help">
-          Opcional. Indica si el proyecto tiene una fecha objetivo, campaña o ventana de lanzamiento.
+          {copy.timelineHint}
         </PublicFormFieldHint>
         <PublicFormFieldError id="quote-timeline-error" message={getFieldError("timeline")} />
       </div>
       <div>
         <label className="field-label" htmlFor="quote-objectives">
-          Objetivo y alcance <span aria-hidden="true">*</span>
-          <span className="sr-only"> obligatorio</span>
+          {copy.objectivesLabel} <span aria-hidden="true">*</span>
+          <span className="sr-only">{requiredText}</span>
         </label>
         <Textarea
           aria-describedby={mergeDescribedBy("quote-objectives-help", getFieldError("objectives") ? "quote-objectives-error" : undefined)}
           aria-invalid={Boolean(getFieldError("objectives"))}
-          defaultValue={draftDefaults.objectives}
+          defaultValue={draftDefaults.objectives ?? objectivesDefaultValue}
           disabled={isFormDisabled}
           id="quote-objectives"
           name="objectives"
           onChange={() => clearFieldError("objectives")}
-          placeholder={objectivesPlaceholder}
+          placeholder={resolvedObjectivesPlaceholder}
           required
         />
         <PublicFormFieldHint id="quote-objectives-help">
-          Obligatorio. Explica objetivo, alcance, público y resultado esperado para que la valoración sea útil.
+          {copy.objectivesHint}
         </PublicFormFieldHint>
         <PublicFormFieldError
           id="quote-objectives-error"
@@ -393,7 +581,7 @@ export function QuoteForm({
       </div>
       <div>
         <label className="field-label" htmlFor="quote-references">
-          Referencias o materiales
+          {copy.referencesLabel}
         </label>
         <Textarea
           aria-describedby={mergeDescribedBy("quote-references-help", getFieldError("references") ? "quote-references-error" : undefined)}
@@ -403,10 +591,10 @@ export function QuoteForm({
           id="quote-references"
           name="references"
           onChange={() => clearFieldError("references")}
-          placeholder={referencesPlaceholder}
+          placeholder={resolvedReferencesPlaceholder}
         />
         <PublicFormFieldHint id="quote-references-help">
-          Opcional. Comparte enlaces, referencias visuales o materiales ya disponibles para acelerar la propuesta.
+          {copy.referencesHint}
         </PublicFormFieldHint>
         <PublicFormFieldError
           id="quote-references-error"
@@ -415,7 +603,7 @@ export function QuoteForm({
       </div>
       <div>
         <label className="field-label" htmlFor="attachments">
-          Adjunta briefing, logos o referencias
+          {copy.attachmentsLabel}
         </label>
         <input
           accept={uploadInputAccept}
@@ -428,15 +616,15 @@ export function QuoteForm({
           type="file"
         />
         <PublicFormFieldHint id="quote-attachments-help">
-          Opcional. Hasta 5 MB por archivo. Permitimos PDF, Office, CSV, TXT, ZIP y PNG/JPG/WEBP.
+          {copy.attachmentsHint}
         </PublicFormFieldHint>
       </div>
       <input autoComplete="off" className="hidden" name="website" tabIndex={-1} type="text" />
       <div className="grid gap-3 rounded-[20px] border border-white/10 bg-white/6 px-4 py-4">
         <p className="text-[11px] uppercase tracking-[0.24em] text-white/40">
-          Qué pasa después
+          {copy.nextStep}
         </p>
-        <p className="text-sm leading-7 text-white/72">{expectationText}</p>
+        <p className="text-sm leading-7 text-white/72">{resolvedExpectationText}</p>
       </div>
       <PublicFormConsentField
         checkboxId="quote-privacy-consent"
@@ -446,14 +634,15 @@ export function QuoteForm({
         helpId="quote-privacy-consent-help"
         onChange={() => clearFieldError("privacyConsent")}
       />
-      <PublicFormPrivacyNotice dataUseText="Usaremos este briefing para valorar alcance, referencias y siguiente paso. Solo lo comparte el estudio para responderte con una propuesta o aclaración útil." />
+      <PublicFormPrivacyNotice dataUseText={copy.privacyText} />
       <PublicFormStatusPanel
-        actions={successActions}
+        actions={resolvedSuccessActions}
+        errorActions={copy.errorActions}
         message={statusMessage}
         inlineAction={
           isSubmissionLocked
             ? {
-                label: "Enviar otro briefing",
+                label: copy.inlineActionLabel,
                 onClick: () => {
                   releaseSubmissionLock();
                   requestAnimationFrame(() => {
@@ -465,12 +654,14 @@ export function QuoteForm({
         }
         state={displayState}
         statusRef={statusRef}
-        successTitle={successTitle}
+        successTitle={resolvedSuccessTitle}
       />
       <SubmitQuoteButton
+        busyLabel={copy.busyLabel}
         isBusy={isSubmitting}
         isLocked={isSubmissionLocked}
-        label={submitLabel}
+        label={resolvedSubmitLabel}
+        lockedLabel={copy.lockedLabel}
       />
     </form>
   );

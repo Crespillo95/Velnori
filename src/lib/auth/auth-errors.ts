@@ -1,4 +1,6 @@
 import { ZodError } from "zod";
+import type { Locale } from "@/lib/i18n/config";
+import { getAuthActionCopy } from "@/lib/auth/copy";
 
 export type AuthActionState = {
   status: "idle" | "success" | "error";
@@ -24,12 +26,14 @@ export function buildAuthFieldErrors(error: ZodError) {
   );
 }
 
-export function getAuthPageErrorMessage(error?: string) {
+export function getAuthPageErrorMessage(error?: string, locale: Locale = "es") {
+  const copy = getAuthActionCopy(locale);
+
   switch (error) {
     case "AccessDenied":
     case "CallbackRouteError":
     case "CredentialsSignin":
-      return "Error de autenticacion. Intentalo otra vez.";
+      return copy.signInPageError;
     default:
       return undefined;
   }

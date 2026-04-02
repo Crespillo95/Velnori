@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import type { PremiumCorporateDemoDefinition } from "@/lib/demo/premium-corporate-demo";
 import { premiumCorporateDemo } from "@/lib/demo/premium-corporate-demo";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type PremiumCorporateDemoPageProps = {
   demo?: PremiumCorporateDemoDefinition;
@@ -72,7 +74,8 @@ function SectionFrame({
 }
 
 export function PremiumCorporateDemoPage({ demo = premiumCorporateDemo }: PremiumCorporateDemoPageProps) {
-  return (
+    const { locale: demoLocale } = useLocale();
+return localizeDemoNode( (
     <main
       className="min-h-screen bg-[color:var(--corp-bg)] text-[color:var(--corp-ink)] [background-image:radial-gradient(circle_at_top_left,rgba(217,196,160,0.12),transparent_26%),radial-gradient(circle_at_78%_14%,rgba(255,255,255,0.06),transparent_18%),linear-gradient(180deg,#070b10,#0a1018_42%,#070b10)]"
       style={getThemeStyle()}
@@ -420,5 +423,5 @@ export function PremiumCorporateDemoPage({ demo = premiumCorporateDemo }: Premiu
       </div>
       <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

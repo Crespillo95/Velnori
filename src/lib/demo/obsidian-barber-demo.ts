@@ -172,7 +172,7 @@ export const obsidianBarberDemo: ObsidianBarberDemoDefinition = {
     { label: "About", href: "#about" },
     { label: "Gallery", href: "#gallery" },
     { label: "Reviews", href: "#reviews" },
-    { label: "Contact", href: "#contact" }
+    { label: "Contacto", href: "#contact" }
   ],
   hero: {
     eyebrow: "Premium barber shop / grooming studio",
@@ -395,7 +395,7 @@ export const obsidianBarberDemo: ObsidianBarberDemoDefinition = {
       { label: "Services", href: "#services" },
       { label: "Gallery", href: "#gallery" },
       { label: "Reviews", href: "#reviews" },
-      { label: "Contact", href: "#contact" }
+      { label: "Contacto", href: "#contact" }
     ]
   }
 };

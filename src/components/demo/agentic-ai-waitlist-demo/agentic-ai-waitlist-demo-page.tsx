@@ -22,6 +22,8 @@ import { Button } from "@/components/ui/button";
 import type { AgenticAiWaitlistDemoDefinition } from "@/lib/demo/agentic-ai-waitlist-demo";
 import { agenticAiWaitlistDemo } from "@/lib/demo/agentic-ai-waitlist-demo";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type AgenticAiWaitlistDemoPageProps = {
   demo?: AgenticAiWaitlistDemoDefinition;
@@ -151,7 +153,8 @@ function toneClassName(tone: "cyan" | "pink" | "lime") {
 }
 
 export function AgenticAiWaitlistDemoPage({ demo = agenticAiWaitlistDemo }: AgenticAiWaitlistDemoPageProps) {
-  return (
+    const { locale: demoLocale } = useLocale();
+return localizeDemoNode( (
     <main
       className="min-h-screen overflow-x-hidden bg-[var(--agentic-bg)] text-[var(--agentic-ink)]"
       style={getThemeStyle()}
@@ -806,5 +809,5 @@ export function AgenticAiWaitlistDemoPage({ demo = agenticAiWaitlistDemo }: Agen
         }
       `}</style>
     </main>
-  );
+  ), { locale: demoLocale });
 }

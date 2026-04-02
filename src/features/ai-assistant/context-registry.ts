@@ -10,7 +10,7 @@ function quickAction(id: string, label: string, prompt: string): AssistantQuickA
 
 const sharedCtas = {
   catalog: cta("catalog", "Ver catálogo", "/catalogo", "secondary"),
-  contact: cta("contact", "Abrir contacto", "/contact", "ghost"),
+  contact: cta("contact", "Contacto", "/contact", "ghost"),
   quote: cta("quote", "Pedir propuesta", "/quote", "primary"),
   book: cta("book", "Solicitar llamada", "/book", "secondary")
 } as const;

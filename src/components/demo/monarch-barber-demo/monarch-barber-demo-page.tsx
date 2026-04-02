@@ -29,6 +29,8 @@ import {
   shouldUseDocumentNavigationHref
 } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 const shellClass = "mx-auto w-full max-w-[1580px] px-4 sm:px-6 lg:px-8";
 const sectionClass = "relative py-18 sm:py-24 lg:py-28";
@@ -270,7 +272,8 @@ function TestimonialCard({
 }
 
 export function MonarchBarberDemoPage({ demo }: { demo: MonarchBarberDemoDefinition }) {
-  const reduceMotion = useReducedMotion();
+    const { locale: demoLocale } = useLocale();
+const reduceMotion = useReducedMotion();
   const themeStyle = getThemeStyle();
   const [activeIndex, setActiveIndex] = useState(0);
   const [showFrames, setShowFrames] = useState(true);
@@ -292,7 +295,7 @@ export function MonarchBarberDemoPage({ demo }: { demo: MonarchBarberDemoDefinit
     return () => window.clearInterval(intervalId);
   }, [autoplay, demo.showcase.length, reduceMotion]);
 
-  return (
+  return localizeDemoNode( (
     <main
       className={cn("relative min-h-screen overflow-x-clip bg-[color:var(--monarch-bg)] text-[color:var(--monarch-ink)]", bodyFontClass)}
       id="top"
@@ -838,7 +841,7 @@ export function MonarchBarberDemoPage({ demo }: { demo: MonarchBarberDemoDefinit
                 </div>
 
                 <div className="mt-8 flex flex-wrap gap-3">
-                  <ButtonLink href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}>Pedir algo similar</ButtonLink>
+                  <ButtonLink href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}>Contacto</ButtonLink>
                   <ButtonLink href={demo.contact.phoneHref} variant="secondary">
                     <PhoneCall className="h-4 w-4" />
                     Call the studio
@@ -971,5 +974,5 @@ export function MonarchBarberDemoPage({ demo }: { demo: MonarchBarberDemoDefinit
       </footer>
       <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

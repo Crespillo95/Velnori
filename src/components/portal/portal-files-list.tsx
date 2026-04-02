@@ -24,15 +24,15 @@ export function PortalFilesList({
     <div className="grid gap-4">
       {files.map((file) => (
         <div
-          className="glass-panel flex flex-col gap-4 rounded-[24px] p-5 sm:flex-row sm:items-center sm:justify-between"
+          className="app-subtle-panel flex flex-col gap-4 rounded-[24px] p-5 sm:flex-row sm:items-center sm:justify-between"
           key={file.id}
         >
           <div className="space-y-2">
-            <p className="text-[11px] uppercase tracking-[0.26em] text-black/42">
+            <p className="app-eyebrow">
               {projectFileTypeLabels[file.type]}
             </p>
-            <h3 className="text-lg font-semibold text-black">{file.name}</h3>
-            <p className="text-sm leading-7 text-black/58">
+            <h3 className="text-lg font-semibold text-[--app-ink]">{file.name}</h3>
+            <p className="text-sm text-[--app-copy]">
               {file.project ? `${file.project.name} · ` : ""}
               Disponible desde {formatDate(file.createdAt)}
             </p>
@@ -40,7 +40,7 @@ export function PortalFilesList({
 
           {isSafeHttpUrl(file.url, { allowRelative: true }) ? (
             <a
-              className="inline-flex min-h-12 items-center justify-center gap-2 rounded-full border border-[#0f5f8e]/12 bg-[linear-gradient(135deg,#0f5f8e,#16a3bf)] px-5 text-sm font-medium text-white shadow-[0_18px_38px_rgba(2,8,17,0.18)] transition hover:-translate-y-0.5"
+              className="portal-action"
               download
               href={file.url}
               target="_blank"

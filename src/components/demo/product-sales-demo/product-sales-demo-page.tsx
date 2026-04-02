@@ -28,6 +28,8 @@ import {
   shouldUseDocumentNavigationHref
 } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type ProductSalesDemoPageProps = {
   demo?: ProductSalesDemoDefinition;
@@ -377,7 +379,8 @@ function FaqItem({
 }
 
 export function ProductSalesDemoPage({ demo = productSalesDemo }: ProductSalesDemoPageProps) {
-  const reduceMotion = useReducedMotion();
+    const { locale: demoLocale } = useLocale();
+const reduceMotion = useReducedMotion();
   const themeStyle = getThemeStyle(demo);
   const [selectedVariantId, setSelectedVariantId] = useState(demo.variants.items[0]?.id ?? "");
   const [openFaq, setOpenFaq] = useState(demo.faqs[0]?.question ?? "");
@@ -390,7 +393,7 @@ export function ProductSalesDemoPage({ demo = productSalesDemo }: ProductSalesDe
   const haloY = useTransform(scrollYProgress, [0, 0.24], [0, -28]);
   const stageRotate = useTransform(scrollYProgress, [0, 0.24], [0, -4]);
 
-  return (
+  return localizeDemoNode( (
     <main
       className="relative min-h-screen overflow-x-clip bg-[var(--product-bg)] text-[var(--product-ink)] [background-image:radial-gradient(circle_at_top,rgba(61,226,255,0.12),transparent_24%),radial-gradient(circle_at_82%_16%,rgba(125,92,255,0.14),transparent_22%),radial-gradient(circle_at_50%_100%,rgba(255,107,87,0.14),transparent_32%),linear-gradient(180deg,var(--product-bg),var(--product-bg-strong))]"
       style={themeStyle}
@@ -433,7 +436,7 @@ export function ProductSalesDemoPage({ demo = productSalesDemo }: ProductSalesDe
               href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}
               variant="secondary"
             >
-              Pedir algo similar
+              Contacto
             </ProductDemoLinkButton>
             <ProductDemoLinkButton href="#purchase">Comprar ahora</ProductDemoLinkButton>
           </div>
@@ -1041,5 +1044,5 @@ export function ProductSalesDemoPage({ demo = productSalesDemo }: ProductSalesDe
       </RevealCta>
       <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

@@ -413,7 +413,7 @@ export const shopifyPremiumEcommerceDemo: ShopifyPremiumEcommerceDemoDefinition 
       { label: "Collection", href: "/collection" },
       { label: "Product", href: "/product" },
       { label: "About", href: "/about" },
-      { label: "Request similar", href: buildSimilarRequestHref({ demoSlug: "liora-form-demo" }) }
+      { label: "Contacto", href: buildSimilarRequestHref({ demoSlug: "liora-form-demo" }) }
     ]
   },
   products: [

@@ -3,11 +3,53 @@ import Link from "next/link";
 import { PortalEmptyState } from "@/components/portal/portal-empty-state";
 import { PortalProgressBar } from "@/components/portal/portal-progress-bar";
 import { PortalStatusBadge } from "@/components/portal/portal-status-badge";
-import { PortalSummaryCard } from "@/components/portal/portal-summary-card";
+import { AppPageHeader, AppSection, AppStat, AppBadge } from "@/components/ui/workspace";
+import { Button } from "@/components/ui/button";
 import { getPortalDashboardData } from "@/lib/portal/queries";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
+
+function getClientNextAction(input: {
+  hasProject: boolean;
+  canAccessTracking: boolean;
+  canAccessTrackingView: boolean;
+  nextStep: string | null;
+  pendingInvoices: number;
+}) {
+  if (!input.hasProject) {
+    return {
+      title: "Espera la activación del proyecto",
+      detail: "En cuanto tu proyecto quede vinculado a esta cuenta verás aquí el estado, los pagos y los documentos."
+    };
+  }
+
+  if (input.pendingInvoices > 0) {
+    return {
+      title: "Revisa el estado de pago",
+      detail: "Tienes cobros o facturas pendientes. Revísalos primero para evitar bloqueos en el avance."
+    };
+  }
+
+  if (!input.canAccessTracking && input.canAccessTrackingView) {
+    return {
+      title: "Revisa la web en creación",
+      detail: "La construcción ya ha empezado y puedes entrar a la versión en proceso desde el portal."
+    };
+  }
+
+  if (input.canAccessTracking) {
+    return {
+      title: "Consulta el seguimiento",
+      detail: input.nextStep ?? "Revisa las últimas actualizaciones y valida el siguiente hito contigo."
+    };
+  }
+
+  return {
+    title: "Confirma la fase actual",
+    detail: input.nextStep ?? "Acepta el alcance de la fase actual para continuar."
+  };
+}
 
 export default async function PortalDashboardPage() {
   const { viewer, activeProject, latestVisibleUpdate, subscription, invoices } =
@@ -22,130 +64,173 @@ export default async function PortalDashboardPage() {
     );
   }
 
+  const pendingInvoices = invoices.filter((invoice) => !invoice.paidAt).length;
+  const nextAction = getClientNextAction({
+    hasProject: Boolean(activeProject),
+    canAccessTracking: activeProject?.canAccessTracking ?? false,
+    canAccessTrackingView: activeProject?.canAccessTrackingView ?? false,
+    nextStep: activeProject?.nextStep ?? null,
+    pendingInvoices
+  });
+
   return (
-    <div className="grid gap-6">
-      <section className="premium-panel rounded-[34px] p-6 text-white sm:p-8">
-        <p className="text-xs uppercase tracking-[0.28em] text-white/52">Resumen privado</p>
-        <h2 className="mt-3 font-display text-4xl leading-[0.92] tracking-[-0.04em] sm:text-5xl">
-          Hola, {viewer.name.split(" ")[0] ?? viewer.name}.
-        </h2>
-        <p className="mt-4 max-w-3xl text-sm leading-7 text-white/72">
-          Aqui tienes una vista clara del estado del servicio, los ultimos avances y los
-          accesos rapidos que mas vas a usar.
-        </p>
+    <div className="grid gap-4">
+      <AppPageHeader
+        aside={
+          activeProject ? (
+            <div className="flex flex-wrap gap-3">
+              <Button href="/portal/project" variant="light">
+                Ver proyecto
+              </Button>
+              <Button
+                href={activeProject.canAccessTrackingView ? "/portal/tracking" : "/portal/billing"}
+              >
+                {activeProject.canAccessTrackingView ? "Ver seguimiento" : "Ver pagos"}
+              </Button>
+            </div>
+          ) : null
+        }
+        eyebrow="Resumen"
+        description="Este espacio te dice qué proyecto estás viendo, en qué estado está y cuál es el siguiente paso importante."
+        title={`Hola, ${viewer.name.split(" ")[0] ?? viewer.name}`}
+      />
 
-        {activeProject ? (
-          <div className="mt-8 grid gap-5 lg:grid-cols-[minmax(0,1.3fr)_320px]">
-            <div className="rounded-[28px] border border-white/10 bg-white/8 p-5 backdrop-blur-xl sm:p-6">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-                <div>
-                  <p className="text-xs uppercase tracking-[0.24em] text-white/48">
-                    Proyecto activo
-                  </p>
-                  <h3 className="mt-3 text-3xl font-semibold leading-tight text-white">
-                    {activeProject.name}
-                  </h3>
-                  <p className="mt-2 text-sm leading-7 text-white/68">
-                    {activeProject.serviceType}
-                  </p>
+      {activeProject ? (
+        <>
+          <AppSection
+            actions={<PortalStatusBadge status={activeProject.status} />}
+            description={activeProject.clientStatusDescription ?? latestVisibleUpdate?.message ?? "Iremos mostrando aquí el estado visible del proyecto con lenguaje claro."}
+            eyebrow="Proyecto actual"
+            title={activeProject.name}
+          >
+            <div className="grid gap-4 xl:grid-cols-[minmax(0,1.15fr)_minmax(320px,0.85fr)]">
+              <div className="space-y-4">
+                <div className="app-subtle-panel rounded-[24px] p-5">
+                  <p className="app-eyebrow">Siguiente paso</p>
+                  <h3 className="mt-2 text-xl font-semibold text-[--app-ink]">{nextAction.title}</h3>
+                  <p className="app-copy mt-2 text-sm">{nextAction.detail}</p>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <Button href="/portal/project">Abrir detalle</Button>
+                    {activeProject.canAccessTrackingView ? (
+                      <Button href="/portal/tracking" variant="light">
+                        Ver seguimiento
+                      </Button>
+                    ) : null}
+                  </div>
                 </div>
-                <PortalStatusBadge className="self-start" status={activeProject.status} />
+                <div className="app-subtle-panel rounded-[24px] p-5">
+                  <p className="app-eyebrow">Progreso del proyecto</p>
+                  <PortalProgressBar className="mt-4" progress={activeProject.progress} status={activeProject.status} />
+                  <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                    <div>
+                      <p className="text-sm font-semibold text-[--app-ink]">Fase visible</p>
+                      <p className="mt-1 text-sm text-[--app-copy]">
+                        {activeProject.clientStatusTitle ?? activeProject.currentPhase ?? "Pendiente"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-[--app-ink]">Servicio</p>
+                      <p className="mt-1 text-sm text-[--app-copy]">{activeProject.serviceType}</p>
+                    </div>
+                  </div>
+                </div>
               </div>
 
-              <PortalProgressBar
-                className="mt-6"
-                progress={activeProject.progress}
-                status={activeProject.status}
-              />
-
-              <div className="mt-6 grid gap-4 sm:grid-cols-2">
-                <div className="rounded-[22px] border border-white/10 bg-white/6 p-4">
-                  <p className="text-xs uppercase tracking-[0.22em] text-white/48">Ultimo update</p>
-                  <p className="mt-2 text-sm leading-7 text-white/78">
-                    {latestVisibleUpdate?.title ?? "Sin updates publicados todavia"}
-                  </p>
+              <div className="grid gap-4">
+                <div className="app-subtle-panel rounded-[24px] p-5">
+                  <p className="app-eyebrow">Estado rápido</p>
+                  <div className="mt-3 grid gap-3">
+                    <div>
+                      <p className="text-sm font-semibold text-[--app-ink]">Pago</p>
+                      <p className="mt-1 text-sm text-[--app-copy]">
+                        {pendingInvoices > 0 ? "Hay pagos pendientes" : "Sin pagos pendientes"}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-sm font-semibold text-[--app-ink]">Seguimiento</p>
+                      <p className="mt-1 text-sm text-[--app-copy]">
+                        {activeProject.canAccessTracking
+                          ? "Seguimiento completo desbloqueado"
+                          : activeProject.canAccessTrackingView
+                            ? "Web en creación disponible"
+                            : "Se abrirá cuando la fase actual quede aceptada y pagada"}
+                      </p>
+                    </div>
+                    {activeProject.webPreviewUrl ? (
+                      <div>
+                        <p className="text-sm font-semibold text-[--app-ink]">Acceso web</p>
+                        <Link className="app-link mt-1 inline-block text-sm font-medium" href={activeProject.webPreviewUrl}>
+                          Abrir vista disponible
+                        </Link>
+                      </div>
+                    ) : null}
+                  </div>
                 </div>
-                <div className="rounded-[22px] border border-white/10 bg-white/6 p-4">
-                  <p className="text-xs uppercase tracking-[0.22em] text-white/48">Siguiente paso</p>
-                  <p className="mt-2 text-sm leading-7 text-white/78">
-                    {activeProject.nextStep ?? "Pendiente de definir contigo"}
+                <div className="app-subtle-panel rounded-[24px] p-5">
+                  <p className="app-eyebrow">Última actualización</p>
+                  <p className="mt-2 text-sm font-semibold text-[--app-ink]">
+                    {activeProject.lastUpdateAt ? formatDate(activeProject.lastUpdateAt) : "Pendiente"}
+                  </p>
+                  <p className="app-copy mt-2 text-sm">
+                    {latestVisibleUpdate?.title ?? "Publicaremos aquí cada avance visible para ti."}
                   </p>
                 </div>
               </div>
             </div>
+          </AppSection>
 
-            <div className="grid gap-4">
-              <Link
-                className="rounded-[26px] border border-white/10 bg-white/10 p-5 transition hover:bg-white/14"
-                href="/portal/billing"
-              >
-                <p className="text-xs uppercase tracking-[0.24em] text-white/48">Facturacion</p>
-                <p className="mt-3 text-xl font-semibold text-white">
-                  {subscription?.planName ?? "Sin plan activo"}
-                </p>
-                <p className="mt-2 text-sm leading-7 text-white/68">
-                  {invoices.length} factura{invoices.length === 1 ? "" : "s"} registrada
-                  {invoices.length === 1 ? "" : "s"}.
-                </p>
-              </Link>
-
-              <Link
-                className="rounded-[26px] border border-white/10 bg-white/10 p-5 transition hover:bg-white/14"
-                href="/portal/account"
-              >
-                <p className="text-xs uppercase tracking-[0.24em] text-white/48">Cuenta</p>
-                <p className="mt-3 text-xl font-semibold text-white">
-                  {viewer.companyName ?? "Completar datos de empresa"}
-                </p>
-                <p className="mt-2 text-sm leading-7 text-white/68">
-                  Revisa contacto, empresa y datos fiscales.
-                </p>
-              </Link>
-
-              <Link
-                className="rounded-[26px] border border-white/10 bg-white/10 p-5 transition hover:bg-white/14"
-                href="/portal/files"
-              >
-                <p className="text-xs uppercase tracking-[0.24em] text-white/48">Archivos</p>
-                <p className="mt-3 text-xl font-semibold text-white">
-                  {activeProject.files.length} archivo{activeProject.files.length === 1 ? "" : "s"}
-                </p>
-                <p className="mt-2 text-sm leading-7 text-white/68">
-                  Descargas y entregables visibles para tu proyecto.
-                </p>
-              </Link>
-            </div>
+          <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+            <AppStat
+              detail="Proyecto activo"
+              label="Proyecto"
+              tone="accent"
+              value={activeProject.name}
+            />
+            <AppStat
+              detail="Estado visible actual"
+              label="Estado"
+              value={<PortalStatusBadge status={activeProject.status} />}
+            />
+            <AppStat
+              detail="Próximo paso"
+              label="Siguiente paso"
+              value={activeProject.nextStep ?? "Lo definiremos en la próxima actualización"}
+            />
+            <AppStat
+              detail="Plan o suscripción"
+              label="Facturación"
+              value={subscription?.planName ?? "Sin plan activo"}
+            />
           </div>
-        ) : (
-          <div className="mt-8 rounded-[28px] border border-white/10 bg-white/8 p-6 text-sm leading-7 text-white/74">
-            Todavia no tienes un proyecto activo enlazado a esta cuenta. En cuanto se asigne,
-            veras aqui el estado, los updates y los archivos asociados.
-          </div>
-        )}
-      </section>
+        </>
+      ) : (
+        <PortalEmptyState
+          description="Todavía no tienes un proyecto activo enlazado a esta cuenta. En cuanto se asigne verás aquí el estado, los pagos y los documentos asociados."
+          title="Sin proyecto activo"
+        />
+      )}
 
-      <section className="grid gap-4 lg:grid-cols-3">
-        <PortalSummaryCard
-          description="Referencia principal para seguir la produccion en curso."
-          eyebrow="Proyecto"
-          title="Estado actual"
-          value={
-            activeProject ? <PortalStatusBadge status={activeProject.status} /> : "Sin proyecto"
-          }
-        />
-        <PortalSummaryCard
-          description="Ultima fecha registrada con movimiento o publicacion relevante."
-          eyebrow="Seguimiento"
-          title="Ultima actividad"
-          value={activeProject?.lastUpdateAt ? formatDate(activeProject.lastUpdateAt) : "Pendiente"}
-        />
-        <PortalSummaryCard
-          description="Proximo hito operativo que impacta en la entrega."
-          eyebrow="Siguiente paso"
-          title="Bloque en curso"
-          value={activeProject?.nextStep ?? "Lo definiremos en el siguiente update"}
-        />
-      </section>
+      <AppSection
+        description="Información útil para saber dónde mirar y cómo contactar sin tener que buscar en varias pantallas."
+        eyebrow="Soporte"
+        title="Tu cuenta"
+      >
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+          <AppStat label="Email" value={viewer.email} />
+          <AppStat label="Empresa" value={viewer.companyName ?? "Sin empresa"} />
+          <AppStat label="Pendientes de pago" value={pendingInvoices} />
+          <AppStat
+            label="Actualizaciones"
+            value={
+              latestVisibleUpdate ? (
+                <AppBadge>{formatDate(latestVisibleUpdate.createdAt)}</AppBadge>
+              ) : (
+                "Sin novedades"
+              )
+            }
+          />
+        </div>
+      </AppSection>
     </div>
   );
 }

@@ -27,6 +27,8 @@ import {
   shouldUseDocumentNavigationHref
 } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type SushiBuffetDemoPageProps = {
   demo?: SushiBuffetDemoDefinition;
@@ -196,7 +198,8 @@ function ReviewCard({
 }
 
 export function SushiBuffetDemoPage({ demo = sushiBuffetDemo }: SushiBuffetDemoPageProps) {
-  const initialCategory = demo.menu.categories[0]?.id ?? "nigiri";
+    const { locale: demoLocale } = useLocale();
+const initialCategory = demo.menu.categories[0]?.id ?? "nigiri";
   const initialItem = demo.menu.items.find((item) => item.category === initialCategory) ?? demo.menu.items[0];
   const [selectedCategory, setSelectedCategory] = useState<SushiBuffetMenuCategoryId>(initialCategory);
   const [selectedItemId, setSelectedItemId] = useState(initialItem.id);
@@ -245,7 +248,7 @@ export function SushiBuffetDemoPage({ demo = sushiBuffetDemo }: SushiBuffetDemoP
     }
   };
 
-  return (
+  return localizeDemoNode( (
     <main
       className="min-h-screen overflow-x-clip bg-[var(--sushi-bg)] text-[var(--sushi-text)] [background-image:radial-gradient(circle_at_top_left,rgba(178,97,56,0.08),transparent_22%),radial-gradient(circle_at_88%_12%,rgba(102,114,96,0.1),transparent_22%),linear-gradient(180deg,var(--sushi-bg),var(--sushi-bg-strong))]"
       style={sushiThemeStyle}
@@ -286,7 +289,7 @@ export function SushiBuffetDemoPage({ demo = sushiBuffetDemo }: SushiBuffetDemoP
               href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}
               variant="secondary"
             >
-              Pedir algo similar
+              Contacto
             </SushiLinkButton>
             <SushiLinkButton href="#reservas">{demo.pageMeta.primaryCta}</SushiLinkButton>
           </div>
@@ -618,7 +621,7 @@ export function SushiBuffetDemoPage({ demo = sushiBuffetDemo }: SushiBuffetDemoP
                 <div className="mt-8 flex flex-wrap gap-3">
                   <SushiLinkButton href="#contacto">Reservar ahora</SushiLinkButton>
                   <SushiLinkButton href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)} variant="secondary">
-                    Pedir algo similar
+                    Contacto
                   </SushiLinkButton>
                 </div>
               </div>
@@ -741,5 +744,5 @@ export function SushiBuffetDemoPage({ demo = sushiBuffetDemo }: SushiBuffetDemoP
       </section>
       <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

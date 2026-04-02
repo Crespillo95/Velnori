@@ -87,5 +87,75 @@ export function useActiveScrollTarget<T extends ScrollTargetId>({
     return () => observer.disconnect();
   }, [attribute, items, itemsKey, rootMargin, threshold]);
 
+  useEffect(() => {
+    if (items.length === 0 || typeof window === "undefined") {
+      return;
+    }
+
+    const observedElements = items
+      .map((item) => {
+        const element = document.querySelector<HTMLElement>(`[${attribute}='${String(item)}']`);
+        return element ? { id: item, element } : null;
+      })
+      .filter((entry): entry is { id: T; element: HTMLElement } => Boolean(entry));
+
+    if (observedElements.length === 0) {
+      return;
+    }
+
+    let ticking = false;
+
+    const updateActiveFromScroll = () => {
+      ticking = false;
+
+      const viewportMiddle = window.innerHeight * 0.5;
+      let bestCandidate = observedElements[0];
+      let bestDistance = Number.POSITIVE_INFINITY;
+
+      for (const entry of observedElements) {
+        const rect = entry.element.getBoundingClientRect();
+        const intersectsViewport = rect.bottom > 0 && rect.top < window.innerHeight;
+
+        if (!intersectsViewport) {
+          continue;
+        }
+
+        if (rect.top <= viewportMiddle && rect.bottom >= viewportMiddle) {
+          bestCandidate = entry;
+          bestDistance = 0;
+          break;
+        }
+
+        const rectMiddle = rect.top + rect.height / 2;
+        const distance = Math.abs(rectMiddle - viewportMiddle);
+
+        if (distance < bestDistance) {
+          bestCandidate = entry;
+          bestDistance = distance;
+        }
+      }
+
+      setActiveId((current) => (current === bestCandidate.id ? current : bestCandidate.id));
+    };
+
+    const requestUpdate = () => {
+      if (ticking) {
+        return;
+      }
+
+      ticking = true;
+      window.requestAnimationFrame(updateActiveFromScroll);
+    };
+
+    requestUpdate();
+    window.addEventListener("scroll", requestUpdate, { passive: true });
+    window.addEventListener("resize", requestUpdate);
+
+    return () => {
+      window.removeEventListener("scroll", requestUpdate);
+      window.removeEventListener("resize", requestUpdate);
+    };
+  }, [attribute, items, itemsKey]);
+
   return [activeId, setActiveId] as const;
 }

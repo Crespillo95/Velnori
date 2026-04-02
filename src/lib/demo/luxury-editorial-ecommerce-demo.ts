@@ -508,10 +508,10 @@ export const luxuryEditorialEcommerceDemo: LuxuryEditorialEcommerceDemoDefinitio
     tagline:
       "A luxury fashion ecommerce concept designed to feel like a real boutique: campaign-first, commercially clear, and polished enough to sell a higher ticket.",
     links: [
-      { label: "Catalog", href: "/catalogo" },
-      { label: "Request similar", href: buildSimilarRequestHref({ demoSlug: "maison-ava-editorial-demo" }) },
-      { label: "Book a call", href: "/book" },
-      { label: "Contact", href: "/contact" }
+      { label: "Catalogo", href: "/catalogo" },
+      { label: "Contacto", href: buildSimilarRequestHref({ demoSlug: "maison-ava-editorial-demo" }) },
+      { label: "Solicitar llamada", href: "/book" },
+      { label: "Contacto", href: "/contact" }
     ]
   },
   products: [

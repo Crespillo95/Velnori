@@ -11,6 +11,8 @@ import type { PremiumWebEvolutionDemoDefinition } from "@/lib/demo/premium-web-e
 import { premiumWebEvolutionDemo } from "@/lib/demo/premium-web-evolution-demo";
 import { getSimilarRequestHrefFromQuoteHref } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type PremiumWebEvolutionDemoPageProps = {
   demo?: PremiumWebEvolutionDemoDefinition;
@@ -91,7 +93,8 @@ function CareIcon({ id }: { id: PremiumWebEvolutionDemoDefinition["care"]["items
 }
 
 export function PremiumWebEvolutionDemoPage({ demo = premiumWebEvolutionDemo }: PremiumWebEvolutionDemoPageProps) {
-  return (
+    const { locale: demoLocale } = useLocale();
+return localizeDemoNode( (
     <main
       className="min-h-screen overflow-x-hidden bg-[color:var(--evo-bg)] text-[color:var(--evo-ink)] [background-image:radial-gradient(circle_at_top_left,rgba(125,183,255,0.16),transparent_24%),radial-gradient(circle_at_78%_14%,rgba(126,240,209,0.12),transparent_20%),linear-gradient(180deg,#050b14,#091120_42%,#050b14)]"
       style={getThemeStyle()}
@@ -440,11 +443,11 @@ export function PremiumWebEvolutionDemoPage({ demo = premiumWebEvolutionDemo }: 
             href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}
             variant="ghost"
           >
-            Pedir algo similar
+            Contacto
           </Button>
         </div>
       </div>
       <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

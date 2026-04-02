@@ -1,3 +1,4 @@
+import type { Locale } from "@/lib/i18n/config";
 import type { QuoteReferenceContext } from "@/lib/demo/quote-reference-resolver";
 
 function normalizeText(value?: string | null) {
@@ -13,16 +14,18 @@ function ensureSentence(text: string) {
   return /[.!?…]$/.test(text) ? text : `${text}.`;
 }
 
-function joinNaturalLanguage(items: string[]) {
+function joinNaturalLanguage(items: string[], locale: Locale = "es") {
   if (items.length <= 1) {
     return items[0] ?? "";
   }
 
   if (items.length === 2) {
-    return `${items[0]} y ${items[1]}`;
+    return locale === "en" ? `${items[0]} and ${items[1]}` : `${items[0]} y ${items[1]}`;
   }
 
-  return `${items.slice(0, -1).join(", ")} y ${items.at(-1)}`;
+  return locale === "en"
+    ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`
+    : `${items.slice(0, -1).join(", ")} y ${items.at(-1)}`;
 }
 
 export function shouldUseDocumentNavigationHref(href: string) {
@@ -84,7 +87,8 @@ export function buildSimilarRequestPrefill(
   context?: Pick<
     QuoteReferenceContext,
     "name" | "businessName" | "sector" | "description" | "visualStyle" | "keyFeatures"
-  > | null
+  > | null,
+  locale: Locale = "es"
 ) {
   if (!context) {
     return undefined;
@@ -104,21 +108,33 @@ export function buildSimilarRequestPrefill(
   }
 
   const parts = [
-    referenceName
-      ? `Busco algo del estilo del modelo ${referenceName}.`
-      : "Busco algo del estilo de una referencia del catálogo."
+    locale === "en"
+      ? referenceName
+        ? `I am looking for something in the direction of the ${referenceName} reference.`
+        : "I am looking for something in the direction of a catalog reference."
+      : referenceName
+        ? `Busco algo del estilo del modelo ${referenceName}.`
+        : "Busco algo del estilo de una referencia del catálogo."
   ];
 
   if (sector) {
-    parts.push(`Es para el sector ${sector}.`);
+    parts.push(locale === "en" ? `It is for the ${sector} sector.` : `Es para el sector ${sector}.`);
   }
 
   if (description) {
     parts.push(ensureSentence(description));
   } else if (visualStyle) {
-    parts.push(`Me interesa especialmente un enfoque ${visualStyle}.`);
+    parts.push(
+      locale === "en"
+        ? `I am especially interested in a ${visualStyle} direction.`
+        : `Me interesa especialmente un enfoque ${visualStyle}.`
+    );
   } else if (keyFeatures.length > 0) {
-    parts.push(`Quiero tomar como referencia elementos como ${joinNaturalLanguage(keyFeatures)}.`);
+    parts.push(
+      locale === "en"
+        ? `I would like to use elements such as ${joinNaturalLanguage(keyFeatures, locale)} as a reference.`
+        : `Quiero tomar como referencia elementos como ${joinNaturalLanguage(keyFeatures, locale)}.`
+    );
   }
 
   return parts.join(" ");
@@ -130,9 +146,9 @@ export function buildSimilarRequestPrefillFromValues({
 }: {
   modelName?: string | null;
   modelDescription?: string | null;
-}) {
+}, locale: Locale = "es") {
   return buildSimilarRequestPrefill({
     name: modelName ?? undefined,
     description: modelDescription ?? undefined
-  });
+  }, locale);
 }

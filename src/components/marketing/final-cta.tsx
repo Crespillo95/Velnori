@@ -1,7 +1,38 @@
+"use client";
+
+import { useLocale } from "@/components/i18n/locale-provider";
 import { Reveal, RevealCta, RevealText } from "@/components/motion/reveal";
 import { ProposalCtaGroup } from "@/components/marketing/proposal-cta-group";
 
 export function FinalCta() {
+  const { locale } = useLocale();
+  const copy =
+    locale === "en"
+      ? {
+          body:
+            "When you already have enough context, go through the proposal route. WhatsApp stays for quick questions; if it is not the right fit or you need to leave context, use contact or the full brief.",
+          eyebrow: "Next recommended step",
+          items: [
+            "Public catalog and demos to validate the level before you contact us.",
+            "Visible 6-step process from diagnosis to delivery.",
+            "Plans with reference pricing and a clear route back into contracting."
+          ],
+          title:
+            "If you need a professional website to sell your business better, you already have a clear next step."
+        }
+      : {
+          body:
+            "Cuando ya tengas contexto suficiente, entra por propuesta. WhatsApp queda para una duda rápida; si no se abre o necesitas dejar contexto, usa contacto o el briefing.",
+          eyebrow: "Siguiente paso recomendado",
+          items: [
+            "Catálogo y demos públicos para validar el nivel antes de contactar.",
+            "Proceso visible en 6 pasos desde diagnóstico hasta entrega.",
+            "Planes con precio de referencia y vuelta clara a la contratación."
+          ],
+          title:
+            "Si necesitas una web profesional para vender mejor tu negocio, aquí tienes un siguiente paso claro."
+        };
+
   return (
     <section className="section-space pb-8 sm:pb-10">
       <div className="container-shell">
@@ -17,16 +48,23 @@ export function FinalCta() {
                 className="mt-5 max-w-[15ch] font-display text-[clamp(3rem,6vw,5.2rem)] leading-[0.9] tracking-[-0.055em] text-white xl:max-w-[13ch]"
                 delay={0.05}
               >
-                Si necesitas una web profesional para vender mejor tu negocio, aquí tienes un siguiente paso claro.
+                {copy.title}
               </RevealText>
             </div>
 
             <div className="xl:col-span-5">
               <Reveal className="rounded-[28px] border border-white/10 bg-white/6 p-5 backdrop-blur-xl sm:p-6" delay={0.08} preset="card">
-                <p className="text-[11px] uppercase tracking-[0.28em] text-white/44">Siguiente paso recomendado</p>
+                <p className="text-[11px] uppercase tracking-[0.28em] text-white/44">{copy.eyebrow}</p>
                 <p className="mt-4 text-base leading-8 text-white/74">
-                  Cuando ya tengas contexto suficiente, entra por propuesta. Si todavía necesitas una confirmación rápida, mantén WhatsApp como alternativa secundaria.
+                  {copy.body}
                 </p>
+                <div className="mt-5 grid gap-3">
+                  {copy.items.map((item) => (
+                    <div className="rounded-[18px] border border-white/10 bg-white/6 px-4 py-3 text-sm leading-7 text-white/72" key={item}>
+                      {item}
+                    </div>
+                  ))}
+                </div>
                 <RevealCta className="mt-7 flex flex-wrap gap-3" delay={0.12}>
                   <ProposalCtaGroup quoteVariant="inverted" />
                 </RevealCta>

@@ -32,6 +32,8 @@ import {
   shouldUseDocumentNavigationHref
 } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type MinimalShopDemoPageProps = {
   demo?: MinimalShopDemoDefinition;
@@ -193,7 +195,7 @@ function TopBar({ demo }: { demo: MinimalShopDemoDefinition }) {
             href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}
             variant="secondary"
           >
-            Pedir algo similar
+            Contacto
           </ShopButton>
         </div>
       </div>
@@ -574,7 +576,7 @@ function CampaignStrip({
                     href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}
                     variant="secondary"
                   >
-                    Pedir algo similar
+                    Contacto
                   </ShopButton>
                   <ShopButton className="text-white/72 hover:bg-white/8 hover:text-white" href="#reviews" variant="ghost">
                     See the proof
@@ -661,7 +663,8 @@ function NewsletterSubmitButton({ label }: { label: string }) {
 }
 
 export function MinimalShopDemoPage({ demo = minimalShopDemo }: MinimalShopDemoPageProps) {
-  const reduceMotion = useReducedMotion();
+    const { locale: demoLocale } = useLocale();
+const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const heroSceneY = useTransform(scrollYProgress, [0, 0.24], [0, reduceMotion ? 0 : -34]);
   const heroDetailY = useTransform(scrollYProgress, [0, 0.24], [0, reduceMotion ? 0 : 22]);
@@ -670,7 +673,7 @@ export function MinimalShopDemoPage({ demo = minimalShopDemo }: MinimalShopDemoP
   const emailError = state.fieldErrors?.email?.[0];
   const privacyConsentError = state.fieldErrors?.privacyConsent?.[0];
 
-  return (
+  return localizeDemoNode( (
     <main
       className={cn(bodyFontClass, "relative min-h-screen overflow-hidden bg-[color:var(--shop-bg)] text-[color:var(--shop-ink)]")}
       style={getThemeStyle(demo)}
@@ -1093,5 +1096,5 @@ export function MinimalShopDemoPage({ demo = minimalShopDemo }: MinimalShopDemoP
       </footer>
       <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

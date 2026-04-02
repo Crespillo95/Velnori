@@ -3,15 +3,31 @@ function envValue(key: string, fallback: string) {
   return value || fallback;
 }
 
+function normalizePublicSiteUrl(value: string) {
+  try {
+    const url = new URL(value);
+
+    if (url.hostname === "velnoriweb.com" || url.hostname === "www.velnoriweb.com") {
+      url.protocol = "https:";
+      url.hostname = "www.velnoriweb.com";
+      url.port = "";
+    }
+
+    return url.toString().replace(/\/+$/, "");
+  } catch {
+    return value.replace(/\/+$/, "");
+  }
+}
+
 export const siteConfig = {
   name: envValue("NEXT_PUBLIC_SITE_NAME", "VELNORI-WEB"),
   title: envValue(
     "NEXT_PUBLIC_SITE_TITLE",
-    "VELNORI-WEB | Diseño y desarrollo web premium para negocios"
+    "VELNORI-WEB | Diseño web premium y automatización para negocios"
   ),
   description:
-    "Diseño y desarrollo web premium para negocios reales, con catálogo por sectores, demos aisladas y un siguiente paso claro para pedir propuesta.",
-  url: envValue("NEXT_PUBLIC_SITE_URL", "https://www.velnoriweb.com"),
+    "Diseño web premium, landing pages, webs corporativas y automatización para negocios que necesitan una presencia más seria y una operativa más clara.",
+  url: normalizePublicSiteUrl(envValue("NEXT_PUBLIC_SITE_URL", "https://www.velnoriweb.com")),
   email: envValue("NEXT_PUBLIC_SITE_EMAIL", "hello@velnoriweb.com"),
   phone: envValue("NEXT_PUBLIC_SITE_PHONE", "+34 600000000"),
   location: envValue("NEXT_PUBLIC_SITE_LOCATION", "Madrid, España"),

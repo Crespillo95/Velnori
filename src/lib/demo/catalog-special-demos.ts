@@ -1,4 +1,12 @@
 import { ashenOrderDemo, type AshenOrderDemoDefinition } from "@/lib/demo/ashen-order-demo";
+import {
+  atelierNorteBarberDemo,
+  type AtelierNorteBarberDemoDefinition
+} from "@/lib/demo/atelier-norte-barber-demo";
+import {
+  boutiqueHotelDemo,
+  type BoutiqueHotelDemoDefinition
+} from "@/lib/demo/boutique-hotel-demo";
 import { burgerRestaurantDemo, type BurgerDemoDefinition } from "@/lib/demo/burger-demo";
 import { curatedLibraryDemo, type CuratedLibraryDemoDefinition } from "@/lib/demo/curated-library-demo";
 import { dentalClinicDemo, type DentalClinicDemoDefinition } from "@/lib/demo/dental-demo";
@@ -30,6 +38,11 @@ import {
 } from "@/lib/demo/premium-architectural-ecommerce-demo";
 import { productSalesConfig, productSalesDemo, type ProductSalesDemoDefinition } from "@/lib/demo/product-sales-demo";
 import { retroBakeryDemo, type RetroBakeryDemoDefinition } from "@/lib/demo/retro-bakery-demo";
+import { realEstatePremiumDemo, type RealEstateDemoDefinition } from "@/lib/demo/real-estate-demo";
+import {
+  saasAutomationDemo,
+  type SaaSAutomationDemoDefinition
+} from "@/lib/demo/saas-automation-demo";
 import {
   shopifyPremiumEcommerceDemo,
   type ShopifyPremiumEcommerceDemoDefinition
@@ -56,6 +69,8 @@ type SpecialCatalogCategoryDefinition = {
 
 export type CatalogSpecialDemoDefinition =
   | AshenOrderDemoDefinition
+  | AtelierNorteBarberDemoDefinition
+  | BoutiqueHotelDemoDefinition
   | MonarchBarberDemoDefinition
   | ObsidianBarberDemoDefinition
   | BurgerDemoDefinition
@@ -71,7 +86,9 @@ export type CatalogSpecialDemoDefinition =
   | MinimalShopDemoDefinition
   | PremiumArchitecturalEcommerceDemoDefinition
   | ProductSalesDemoDefinition
+  | RealEstateDemoDefinition
   | RetroBakeryDemoDefinition
+  | SaaSAutomationDemoDefinition
   | ShopifyPremiumEcommerceDemoDefinition
   | SushiBuffetDemoDefinition
   | ToteBagStoreDemoDefinition
@@ -80,6 +97,8 @@ export type CatalogSpecialDemoDefinition =
 
 const specialCatalogDemos = [
   ashenOrderDemo,
+  atelierNorteBarberDemo,
+  boutiqueHotelDemo,
   monarchBarberDemo,
   obsidianBarberDemo,
   dentalClinicDemo,
@@ -91,11 +110,13 @@ const specialCatalogDemos = [
   forgeFitnessClubDemo,
   ...hospitalityNightlifeDemos,
   industrialManufacturingDemo,
+  realEstatePremiumDemo,
   luxuryEditorialEcommerceDemo,
   designStoreDemo,
   premiumArchitecturalEcommerceDemo,
   productSalesDemo,
   minimalShopDemo,
+  saasAutomationDemo,
   shopifyPremiumEcommerceDemo,
   toteBagStoreDemo,
   vetClinicCrmDemo,
@@ -111,6 +132,14 @@ const specialCatalogCategoryMap: Record<string, SpecialCatalogCategoryDefinition
     description: "Modelos para restaurantes, gastrobares, pubs, cocktail bars, rooftops, sports bars, cafeterias y wine bars con reservas, ambiente y venta de experiencia.",
     shortDescription: "Hospitality premium con atmosfera y conversion.",
     coverImage: "https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1200&q=80"
+  },
+  hoteles: {
+    id: "cat-hotel",
+    name: "Hoteles",
+    slug: "hoteles",
+    description: "Modelos para hoteles boutique y alojamientos premium con habitaciones, confianza y reserva directa.",
+    shortDescription: "Alojamiento premium con reserva directa.",
+    coverImage: "https://images.unsplash.com/photo-1566073771259-6a8506099945?auto=format&fit=crop&w=1200&q=80"
   },
   dentista: {
     id: "cat-dentista",
@@ -183,6 +212,14 @@ const specialCatalogCategoryMap: Record<string, SpecialCatalogCategoryDefinition
     description: "Demos corporativas para plantas y fabricantes que necesitan vender capacidad, infraestructura y confianza operativa.",
     shortDescription: "Capacidad industrial, proceso y solvencia.",
     coverImage: "/demos/industrial-manufacturing-plant-cover.svg"
+  },
+  "software-automatizacion": {
+    id: "cat-saas-automation",
+    name: "Software y automatización",
+    slug: "software-automatizacion",
+    description: "Demos SaaS para software de automatización, IA aplicada al negocio y equipos que necesitan claridad de producto con conversion B2B.",
+    shortDescription: "Producto claro, flujos visibles y conversion.",
+    coverImage: "https://images.unsplash.com/photo-1551288049-bebda4e38f71?auto=format&fit=crop&w=1600&q=80"
   }
 };
 
@@ -244,6 +281,13 @@ function toDemoPageAdminRecord(demo: CatalogSpecialDemoDefinition) {
           ctaMode: "booking",
           navigationMode: "catalog-custom",
           theme: "custom-barber-obsidian"
+        }
+      : demo.kind === "barber-booking-premium"
+      ? {
+          interactionProfile: "immersive",
+          ctaMode: "booking",
+          navigationMode: "catalog-custom",
+          theme: "custom-barber-atelier-norte"
         }
       : demo.kind === "sushi-buffet"
       ? {
@@ -364,12 +408,33 @@ function toDemoPageAdminRecord(demo: CatalogSpecialDemoDefinition) {
               navigationMode: "catalog-custom",
               theme: "custom-hospitality-nightlife"
             }
+        : demo.kind === "boutique-hotel"
+          ? {
+              interactionProfile: "immersive",
+              ctaMode: "booking",
+              navigationMode: "catalog-custom",
+              theme: "custom-boutique-hotel"
+            }
         : demo.kind === "industrial-manufacturing"
           ? {
               interactionProfile: "immersive",
               ctaMode: "consultation",
               navigationMode: "catalog-custom",
               theme: "custom-industrial-manufacturing"
+            }
+        : demo.kind === "real-estate-premium"
+          ? {
+              interactionProfile: "immersive",
+              ctaMode: "viewing",
+              navigationMode: "catalog-custom",
+              theme: "custom-real-estate-premium"
+            }
+        : demo.kind === "saas-automation-platform"
+          ? {
+              interactionProfile: "immersive",
+              ctaMode: "demo-or-trial",
+              navigationMode: "catalog-custom",
+              theme: "custom-saas-automation"
             }
         : {
             interactionProfile: "immersive",

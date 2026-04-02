@@ -26,6 +26,8 @@ import {
   shouldUseDocumentNavigationHref
 } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type PremiumArchitecturalEcommerceDemoPageProps = {
   demo?: PremiumArchitecturalEcommerceDemoDefinition;
@@ -200,7 +202,7 @@ function TopBar({ demo }: { demo: PremiumArchitecturalEcommerceDemoDefinition })
             href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}
             variant="secondary"
           >
-            Pedir algo similar
+            Contacto
           </DemoButton>
         </div>
       </div>
@@ -336,12 +338,13 @@ function CollectionCard({
 export function PremiumArchitecturalEcommerceDemoPage({
   demo = premiumArchitecturalEcommerceDemo
 }: PremiumArchitecturalEcommerceDemoPageProps) {
-  const reduceMotion = useReducedMotion();
+    const { locale: demoLocale } = useLocale();
+const reduceMotion = useReducedMotion();
   const { scrollYProgress } = useScroll();
   const heroWordY = useTransform(scrollYProgress, [0, 0.18], [0, reduceMotion ? 0 : 34]);
   const heroImageY = useTransform(scrollYProgress, [0, 0.18], [0, reduceMotion ? 0 : 18]);
 
-  return (
+  return localizeDemoNode( (
     <main
       className={cn(
         bodyFontClass,
@@ -429,7 +432,7 @@ export function PremiumArchitecturalEcommerceDemoPage({
                     </Reveal>
                     <RevealCta className="mt-7 flex flex-wrap gap-3">
                       <DemoButton href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}>
-                        {demo.pageMeta.primaryCta}
+                        Contacto
                         <ArrowUpRight className="h-4 w-4" />
                       </DemoButton>
                       <DemoButton href="#collection" variant="secondary">
@@ -588,7 +591,7 @@ export function PremiumArchitecturalEcommerceDemoPage({
 
                   <RevealCta className="mt-8 flex flex-wrap gap-3">
                     <DemoButton href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}>
-                      Request similar product flow
+                      Contacto
                       <ArrowUpRight className="h-4 w-4" />
                     </DemoButton>
                     <DemoButton href="#philosophy" variant="secondary">
@@ -687,7 +690,7 @@ export function PremiumArchitecturalEcommerceDemoPage({
                     </div>
                     <div className="mt-6 flex flex-wrap gap-3">
                       <DemoButton href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}>
-                        Pedir este enfoque
+                        Contacto
                         <ArrowUpRight className="h-4 w-4" />
                       </DemoButton>
                       <DemoButton href="/book" variant="secondary">
@@ -737,5 +740,5 @@ export function PremiumArchitecturalEcommerceDemoPage({
         />
       </div>
     </main>
-  );
+  ), { locale: demoLocale });
 }

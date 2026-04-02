@@ -14,6 +14,8 @@ import {
   shouldUseDocumentNavigationHref
 } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type AshenOrderDemoPageProps = {
   demo?: AshenOrderDemoDefinition;
@@ -131,7 +133,7 @@ function TopBar({ demo }: { demo: AshenOrderDemoDefinition }) {
               </span>
             ))}
             <AshenButton className="min-h-10 px-4 text-[11px]" href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)} variant="primary">
-              Summon
+              Contacto
             </AshenButton>
           </div>
         </div>
@@ -309,7 +311,8 @@ function HouseCard({ item }: { item: AshenOrderDemoDefinition["houses"]["items"]
 }
 
 export function AshenOrderDemoPage({ demo = ashenOrderDemo }: AshenOrderDemoPageProps) {
-  return (
+    const { locale: demoLocale } = useLocale();
+return localizeDemoNode( (
     <main
       className={cn(
         bodyFontClass,
@@ -625,5 +628,5 @@ export function AshenOrderDemoPage({ demo = ashenOrderDemo }: AshenOrderDemoPage
         sector={demo.pageMeta.sector}
       />
     </main>
-  );
+  ), { locale: demoLocale });
 }

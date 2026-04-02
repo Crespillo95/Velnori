@@ -1,4 +1,9 @@
-import { getCatalogSectorLabel, resolveCatalogSectorSlug } from "@/lib/seo/catalog-taxonomy";
+import type { Locale } from "@/lib/i18n/config";
+import {
+  getCatalogSectorLabel,
+  getCatalogSectorLocalizedLabel,
+  resolveCatalogSectorSlug
+} from "@/lib/seo/catalog-taxonomy";
 
 export type DemoRouteFallback = {
   categorySlug?: string | null;
@@ -238,6 +243,15 @@ const demoSeoRoutes = [
     reason: "La nueva URL describe el nicho de producto y evita un slug de marca interna poco escalable."
   },
   {
+    legacySlug: "nacar-estates-demo",
+    sectorSlug: "inmobiliarias",
+    sectorLabel: "Inmobiliarias",
+    seoSlug: "web-inmobiliaria-premium",
+    seoLabel: "Web inmobiliaria premium",
+    catalogSectorSlug: "inmobiliarias",
+    reason: "La URL publica aterriza la demo como búsqueda comercial clara para agencia inmobiliaria premium sin depender del nombre de marca interna."
+  },
+  {
     legacySlug: "web-para-eventos",
     sectorSlug: "eventos",
     sectorLabel: "Eventos",
@@ -346,6 +360,15 @@ const demoSeoRoutes = [
     reason: "La nueva URL explica el nicho de vino por copas y tapas contemporaneas con mucho mas valor semantico."
   },
   {
+    legacySlug: "casa-mares-boutique-hotel",
+    sectorSlug: "hoteles",
+    sectorLabel: "Hoteles boutique",
+    seoSlug: "web-hotel-boutique-premium",
+    seoLabel: "Web para hotel boutique premium",
+    catalogSectorSlug: "hoteles",
+    reason: "La URL publica aterriza la demo en una intención comercial clara para alojamiento boutique, sin arrastrar un slug de marca interna."
+  },
+  {
     legacySlug: "web-interiorismo-arquitectura",
     sectorSlug: "interiorismo-arquitectura",
     sectorLabel: "Interiorismo y arquitectura",
@@ -386,6 +409,15 @@ const demoSeoRoutes = [
     seoSlug: "mantenimiento-web-evolutivo",
     seoLabel: "Mantenimiento web evolutivo",
     reason: "Se aclara el servicio buscado y se evita un slug demasiado largo y genérico."
+  },
+  {
+    legacySlug: "atelier-norte-barber-demo",
+    sectorSlug: "barberias",
+    sectorLabel: "Barberías",
+    seoSlug: "web-barberia-premium-reservas-madrid",
+    seoLabel: "Web para barbería premium con reservas en Madrid",
+    catalogSectorSlug: "barberias",
+    reason: "La URL prioriza intención local y de reserva, que es la ruta comercial más clara para una barbería premium."
   },
   {
     legacySlug: "monarch-frame-barber-demo",
@@ -523,6 +555,15 @@ const demoSeoRoutes = [
     reason: "La nueva URL reemplaza una descripción interna en inglés por una consulta B2B mucho más natural y posicionable."
   },
   {
+    legacySlug: "business-automation-software",
+    sectorSlug: "software-automatizacion",
+    sectorLabel: "Software y automatización",
+    seoSlug: "business-automation-software",
+    seoLabel: "Software de automatización empresarial",
+    catalogSectorSlug: "software-automatizacion",
+    reason: "La demo se orienta a una intención SaaS B2B clara, con una URL que explica producto y tipo de comprador sin caer en buzzwords vacíos."
+  },
+  {
     legacySlug: "vanta-pulse-demo",
     sectorSlug: "marcas-de-producto",
     sectorLabel: "Marcas de producto",
@@ -535,6 +576,46 @@ const demoSeoRoutes = [
 
 const demoRouteByLegacySlug = new Map<string, DemoSeoRoute>();
 const demoRouteByPublicRoute = new Map<string, DemoSeoRoute>();
+
+const demoSectorLocalization = {
+  "agentic-ai": { es: { label: "Agentic AI", slug: "agentic-ai" }, en: { label: "Agentic AI", slug: "agentic-ai" } },
+  barberias: { es: { label: "Barberías", slug: "barberias" }, en: { label: "Barbershops", slug: "barbershops" } },
+  cafeterias: { es: { label: "Cafeterías", slug: "cafeterias" }, en: { label: "Cafes", slug: "cafes" } },
+  "captacion-de-leads": { es: { label: "Captación de leads", slug: "captacion-de-leads" }, en: { label: "Lead generation", slug: "lead-generation" } },
+  "clinicas-dentales": { es: { label: "Clínicas dentales", slug: "clinicas-dentales" }, en: { label: "Dental clinics", slug: "dental-clinics" } },
+  "clinicas-veterinarias": { es: { label: "Clínicas veterinarias", slug: "clinicas-veterinarias" }, en: { label: "Veterinary clinics", slug: "veterinary-clinics" } },
+  coctelerias: { es: { label: "Coctelerías", slug: "coctelerias" }, en: { label: "Cocktail bars", slug: "cocktail-bars" } },
+  consultoras: { es: { label: "Consultoras", slug: "consultoras" }, en: { label: "Consultancies", slug: "consultancies" } },
+  "despachos-de-abogados": { es: { label: "Despachos de abogados", slug: "despachos-de-abogados" }, en: { label: "Law firms", slug: "law-firms" } },
+  electricistas: { es: { label: "Electricistas", slug: "electricistas" }, en: { label: "Electricians", slug: "electricians" } },
+  "empresas-de-reformas": { es: { label: "Empresas de reformas", slug: "empresas-de-reformas" }, en: { label: "Renovation contractors", slug: "renovation-contractors" } },
+  "estudios-creativos": { es: { label: "Estudios creativos", slug: "estudios-creativos" }, en: { label: "Creative studios", slug: "creative-studios" } },
+  eventos: { es: { label: "Eventos", slug: "eventos" }, en: { label: "Events", slug: "events" } },
+  "fabricacion-industrial": { es: { label: "Fabricación industrial", slug: "fabricacion-industrial" }, en: { label: "Industrial manufacturing", slug: "industrial-manufacturing" } },
+  "fine-dining": { es: { label: "Fine dining", slug: "fine-dining" }, en: { label: "Fine dining", slug: "fine-dining" } },
+  "fotografia-de-eventos": { es: { label: "Fotografía de eventos", slug: "fotografia-de-eventos" }, en: { label: "Event photography", slug: "event-photography" } },
+  gastrobares: { es: { label: "Gastrobares", slug: "gastrobares" }, en: { label: "Gastro bars", slug: "gastro-bars" } },
+  hoteles: { es: { label: "Hoteles", slug: "hoteles" }, en: { label: "Hotels", slug: "hotels" } },
+  "gimnasios-fitness": { es: { label: "Gimnasios y fitness", slug: "gimnasios-fitness" }, en: { label: "Gyms and fitness", slug: "gyms-fitness" } },
+  hamburgueserias: { es: { label: "Hamburgueserías", slug: "hamburgueserias" }, en: { label: "Burger restaurants", slug: "burger-restaurants" } },
+  "interiorismo-arquitectura": { es: { label: "Interiorismo y arquitectura", slug: "interiorismo-arquitectura" }, en: { label: "Interior design and architecture", slug: "interior-design-architecture" } },
+  "mantenimiento-web": { es: { label: "Mantenimiento web", slug: "mantenimiento-web" }, en: { label: "Website maintenance", slug: "website-maintenance" } },
+  "marca-personal": { es: { label: "Marca personal", slug: "marca-personal" }, en: { label: "Personal branding", slug: "personal-branding" } },
+  "marcas-de-producto": { es: { label: "Marcas de producto", slug: "marcas-de-producto" }, en: { label: "Product brands", slug: "product-brands" } },
+  pastelerias: { es: { label: "Pastelerías", slug: "pastelerias" }, en: { label: "Bakeries", slug: "bakeries" } },
+  "plataformas-editoriales": { es: { label: "Plataformas editoriales", slug: "plataformas-editoriales" }, en: { label: "Editorial platforms", slug: "editorial-platforms" } },
+  pubs: { es: { label: "Pubs", slug: "pubs" }, en: { label: "Pubs", slug: "pubs" } },
+  "rediseno-web": { es: { label: "Rediseño web", slug: "rediseno-web" }, en: { label: "Website redesign", slug: "website-redesign" } },
+  restaurantes: { es: { label: "Restaurantes", slug: "restaurantes" }, en: { label: "Restaurants", slug: "restaurants" } },
+  "rooftop-bars": { es: { label: "Rooftop bars", slug: "rooftop-bars" }, en: { label: "Rooftop bars", slug: "rooftop-bars" } },
+  "software-automatizacion": {
+    es: { label: "Software y automatización", slug: "software-automatizacion" },
+    en: { label: "Automation software", slug: "automation-software" }
+  },
+  "sports-bars": { es: { label: "Sports bars", slug: "sports-bars" }, en: { label: "Sports bars", slug: "sports-bars" } },
+  "tiendas-online": { es: { label: "Tiendas online", slug: "tiendas-online" }, en: { label: "Ecommerce", slug: "ecommerce" } },
+  "wine-bars": { es: { label: "Wine bars", slug: "wine-bars" }, en: { label: "Wine bars", slug: "wine-bars" } }
+} as const;
 
 for (const route of demoSeoRoutes) {
   demoRouteByLegacySlug.set(route.legacySlug, route);
@@ -605,30 +686,95 @@ export function getCanonicalDemoBackHref(_legacySlug: string, _fallback?: DemoRo
   return "/catalogo";
 }
 
-export function getCanonicalDemoSectorLabel(legacySlug: string, fallback?: DemoRouteFallback) {
+export function getDemoSectorLocalizedSlug(slug?: string | null, locale: Locale = "es") {
+  const key = normalizeText(slug);
+
+  if (!key) {
+    return null;
+  }
+
+  const localized = demoSectorLocalization[key as keyof typeof demoSectorLocalization];
+
+  if (localized) {
+    return localized[locale].slug;
+  }
+
+  const catalogLabel = resolveCatalogSectorSlug(key);
+
+  if (catalogLabel) {
+    return catalogLabel;
+  }
+
+  return key;
+}
+
+export function resolveDemoSectorSlugFromLocale(slug?: string | null, locale: Locale = "es") {
+  const key = normalizeText(slug);
+
+  if (!key) {
+    return null;
+  }
+
+  const directMatch = demoSectorLocalization[key as keyof typeof demoSectorLocalization];
+
+  if (directMatch) {
+    return key;
+  }
+
+  for (const [internalSlug, localized] of Object.entries(demoSectorLocalization)) {
+    if (localized[locale].slug === key || localized.es.slug === key || localized.en.slug === key) {
+      return internalSlug;
+    }
+  }
+
+  return resolveCatalogSectorSlug(key) ?? key;
+}
+
+export function getDemoSectorLocalizedLabel(slug?: string | null, locale: Locale = "es") {
+  const key = normalizeText(slug);
+
+  if (!key) {
+    return locale === "en" ? "Catalog" : "Catálogo";
+  }
+
+  const localized = demoSectorLocalization[key as keyof typeof demoSectorLocalization];
+
+  if (localized) {
+    return localized[locale].label;
+  }
+
+  return getCatalogSectorLocalizedLabel(key, locale);
+}
+
+export function getCanonicalDemoSectorLabel(
+  legacySlug: string,
+  fallback?: DemoRouteFallback,
+  locale: Locale = "es"
+) {
   const route = getDemoSeoRouteByLegacySlug(legacySlug);
 
   if (route) {
-    return route.sectorLabel;
+    return getDemoSectorLocalizedLabel(route.sectorSlug, locale);
   }
 
   if (fallback?.categorySlug) {
-    return getCatalogSectorLabel(fallback.categorySlug);
+    return getCatalogSectorLocalizedLabel(fallback.categorySlug, locale);
   }
 
   const sectorValue = normalizeText(fallback?.sector);
 
   if (!sectorValue) {
-    return "Catálogo";
+    return locale === "en" ? "Catalog" : "Catálogo";
   }
 
-  return sectorValue;
+  return locale === "en" ? getCatalogSectorLocalizedLabel(sectorValue, locale) : sectorValue;
 }
 
 export function getCanonicalDemoTitle(
   legacySlug: string,
   fallbackTitle: string,
-  businessName?: string | null
+  businessName?: string | null,
+  locale: Locale = "es"
 ) {
   const route = getDemoSeoRouteByLegacySlug(legacySlug);
 
@@ -639,8 +785,10 @@ export function getCanonicalDemoTitle(
   const normalizedBusinessName = normalizeText(businessName);
 
   if (!normalizedBusinessName) {
-    return route.seoLabel;
+    return locale === "en" ? fallbackTitle : route.seoLabel;
   }
 
-  return `${route.seoLabel} | ${normalizedBusinessName}`;
+  return locale === "en"
+    ? `${fallbackTitle} | ${normalizedBusinessName}`
+    : `${route.seoLabel} | ${normalizedBusinessName}`;
 }

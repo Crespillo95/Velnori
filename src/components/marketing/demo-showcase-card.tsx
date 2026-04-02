@@ -1,6 +1,9 @@
+"use client";
+
 import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import type { DemoShowcaseItem } from "@/lib/marketing/demo-showcase";
@@ -79,6 +82,7 @@ const sectorToneMap: Record<
 const clampTwoLines = "overflow-hidden [display:-webkit-box] [-webkit-box-orient:vertical] [-webkit-line-clamp:2]";
 
 export function DemoShowcaseCard({ item, priority = false, className }: DemoShowcaseCardProps) {
+  const { locale } = useLocale();
   const tone = sectorToneMap[item.sectorSlug] ?? {
     glow: "from-[#87a9cb]/22 via-transparent to-[#08111c]/72",
     badge: "bg-white/10 text-white",
@@ -140,16 +144,22 @@ export function DemoShowcaseCard({ item, priority = false, className }: DemoShow
                     {item.badge}
                   </span>
                 ) : (
-                  <span className="text-[11px] uppercase tracking-[0.24em] text-white/52">Showcase real</span>
+                  <span className="text-[11px] uppercase tracking-[0.24em] text-white/52">
+                    {locale === "en" ? "Real showcase" : "Showcase real"}
+                  </span>
                 )}
               </div>
               <Button
-                aria-label={`Explorar demo para ${item.sector.toLowerCase()}: ${item.title}`}
+                aria-label={
+                  locale === "en"
+                    ? `Open demo for ${item.sector.toLowerCase()}: ${item.title}`
+                    : `Explorar demo para ${item.sector.toLowerCase()}: ${item.title}`
+                }
                 className="shrink-0 gap-2 px-4"
                 href={item.href}
                 variant="secondary"
               >
-                Explorar demo
+                {locale === "en" ? "Open demo" : "Explorar demo"}
                 <ArrowUpRight className="h-4 w-4" />
               </Button>
             </div>

@@ -21,6 +21,8 @@ import {
   shouldUseDocumentNavigationHref
 } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type PremiumEventLandingDemoPageProps = {
   demo?: PremiumEventLandingDemoDefinition;
@@ -198,7 +200,7 @@ function TopBar({ demo }: { demo: PremiumEventLandingDemoDefinition }) {
             href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}
             variant="secondary"
           >
-            Pedir algo similar
+            Contacto
           </EventButton>
         </div>
       </div>
@@ -311,10 +313,11 @@ function EventRegistrationSubmitButton({ label }: { label: string }) {
 }
 
 export function PremiumEventLandingDemoPage({ demo = premiumEventLandingDemo }: PremiumEventLandingDemoPageProps) {
-  const [state, formAction] = useActionState(submitEventRegistrationLeadAction, idleActionState);
+    const { locale: demoLocale } = useLocale();
+const [state, formAction] = useActionState(submitEventRegistrationLeadAction, idleActionState);
   const fieldErrors = state.fieldErrors ?? {};
 
-  return (
+  return localizeDemoNode( (
     <main
       className={cn(bodyFontClass, "relative min-h-screen overflow-hidden bg-[color:var(--event-bg)] pb-24 text-[color:var(--event-ink)] sm:pb-0")}
       style={getThemeStyle(demo)}
@@ -755,5 +758,5 @@ export function PremiumEventLandingDemoPage({ demo = premiumEventLandingDemo }: 
       </div>
       <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

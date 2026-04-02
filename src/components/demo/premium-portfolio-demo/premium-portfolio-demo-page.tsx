@@ -12,6 +12,8 @@ import { Button } from "@/components/ui/button";
 import type { PremiumPortfolioDemoDefinition } from "@/lib/demo/premium-portfolio-demo";
 import { premiumPortfolioDemo } from "@/lib/demo/premium-portfolio-demo";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type PremiumPortfolioDemoPageProps = {
   demo?: PremiumPortfolioDemoDefinition;
@@ -81,10 +83,11 @@ function PortfolioSectionIntro({
 }
 
 export function PremiumPortfolioDemoPage({ demo = premiumPortfolioDemo }: PremiumPortfolioDemoPageProps) {
-  const [activeProjectIndex, setActiveProjectIndex] = useState(0);
+    const { locale: demoLocale } = useLocale();
+const [activeProjectIndex, setActiveProjectIndex] = useState(0);
   const activeProject = demo.featuredProjects.items[activeProjectIndex] ?? demo.featuredProjects.items[0];
 
-  return (
+  return localizeDemoNode( (
     <main
       className="min-h-screen overflow-x-hidden bg-[var(--portfolio-bg)] text-[var(--portfolio-ink)] [background-image:radial-gradient(circle_at_top_left,rgba(214,191,151,0.12),transparent_22%),radial-gradient(circle_at_84%_14%,rgba(153,174,205,0.12),transparent_18%),linear-gradient(180deg,#0a0a0f,#0d0d12_42%,#09090d)]"
       style={getThemeStyle()}
@@ -486,5 +489,5 @@ export function PremiumPortfolioDemoPage({ demo = premiumPortfolioDemo }: Premiu
       </div>
       <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

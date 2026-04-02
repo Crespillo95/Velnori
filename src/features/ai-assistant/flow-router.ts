@@ -91,7 +91,7 @@ function getNextActionForContext(context: AssistantPageContext) {
   }
 
   if (context.id === "contact") {
-    return cta("contact", "Abrir contacto", "/contact", "secondary");
+    return cta("contact", "Contacto", "/contact", "secondary");
   }
 
   return cta("quote", "Pedir propuesta", "/quote", "primary");

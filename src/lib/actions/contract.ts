@@ -7,15 +7,12 @@ import { ZodError } from "zod";
 import { buildUserLookup } from "@/lib/auth/public-auth";
 import { requireAdminSession } from "@/lib/auth";
 import { isDatabaseReady } from "@/lib/database";
-import {
-  sendClientAccessInviteEmail,
-  sendContractNotificationEmail
-} from "@/lib/portal/email";
+import { sendContractNotificationEmail } from "@/lib/portal/email";
 import {
   buildContractFieldErrors,
   type ContractActionState
 } from "@/lib/portal/contract-state";
-import { createClientAccessInvite } from "@/lib/portal/invites";
+import { sendClientActivationInvite } from "@/lib/portal/invites";
 import { prisma } from "@/lib/prisma";
 import { slugifyRouteSegment } from "@/lib/seo/demo-routes";
 import { contractSchema } from "@/lib/validation/forms";
@@ -176,6 +173,26 @@ export async function submitContractAction(
       }
     });
 
+    await prisma.contractRequest.create({
+      data: {
+        userId: user.id,
+        projectId: project.id,
+        name: parsed.name,
+        email: parsed.email,
+        phone: parsed.phone,
+        companyName: parsed.companyName,
+        companyLegalName: parsed.companyLegalName ?? parsed.companyName,
+        vatNumber: parsed.vatNumber,
+        billingAddress: parsed.billingAddress,
+        projectName: parsed.projectName,
+        serviceType: parsed.serviceType,
+        recurringPlan: parsed.recurringPlan,
+        projectBrief: parsed.projectBrief,
+        privacyConsentAccepted: true,
+        privacyConsentAcceptedAt: new Date()
+      }
+    });
+
     if (parsed.recurringPlan && parsed.recurringPlan.toLowerCase() !== "sin plan") {
       const existingSubscription = await prisma.clientSubscription.findFirst({
         where: {
@@ -203,28 +220,25 @@ export async function submitContractAction(
       "Contratacion registrada. Hemos preparado tu proyecto y tu acceso al portal.";
 
     if (!existingUser?.passwordHash) {
-      const invite = await createClientAccessInvite(user.id, parsed.email);
-      nextUrl = invite.activationUrl;
-      nextLabel = "Activar acceso";
-
       try {
-        await Promise.all([
-          sendClientAccessInviteEmail({
-            to: parsed.email,
-            clientName: parsed.name,
-            companyName: parsed.companyName,
-            activationUrl: invite.activationUrl,
-            projectName: parsed.projectName
-          }),
-          sendContractNotificationEmail({
-            clientName: parsed.name,
-            email: parsed.email,
-            companyName: parsed.companyName,
-            serviceType: parsed.serviceType,
-            projectName: parsed.projectName,
-            projectBrief: parsed.projectBrief
-          })
-        ]);
+        const invite = await sendClientActivationInvite({
+          userId: user.id,
+          email: parsed.email,
+          clientName: parsed.name,
+          companyName: parsed.companyName,
+          projectName: parsed.projectName
+        });
+        nextUrl = invite.activationUrl;
+        nextLabel = "Activar acceso";
+
+        await sendContractNotificationEmail({
+          clientName: parsed.name,
+          email: parsed.email,
+          companyName: parsed.companyName,
+          serviceType: parsed.serviceType,
+          projectName: parsed.projectName,
+          projectBrief: parsed.projectBrief
+        });
 
         message =
           "Contratacion registrada. Ya hemos enviado el enlace de activacion del portal a tu email.";

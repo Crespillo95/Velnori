@@ -10,25 +10,40 @@ const items = [
   { href: "/portal/account", label: "Cuenta" },
   { href: "/portal/billing", label: "Facturacion" },
   { href: "/portal/project", label: "Proyecto" },
-  { href: "/portal/files", label: "Archivos" }
+  { href: "/portal/tracking", label: "Seguimiento" },
+  { href: "/portal/files", label: "Documentos" }
 ];
 
-export function PortalNav() {
+export function PortalNav({
+  canAccessTrackingView
+}: {
+  canAccessTrackingView: boolean;
+}) {
   const pathname = usePathname();
 
   return (
-    <nav className="flex flex-wrap gap-2">
+    <nav aria-label="Navegación del portal" className="grid gap-2">
       {items.map((item) => {
+        const isDisabled = item.href === "/portal/tracking" && !canAccessTrackingView;
         const isActive =
           item.href === "/portal" ? pathname === item.href : pathname.startsWith(item.href);
+
+        if (isDisabled) {
+          return (
+            <span
+              className="portal-tab portal-tab-disabled justify-start cursor-not-allowed"
+              key={item.href}
+            >
+              {item.label} bloqueado
+            </span>
+          );
+        }
 
         return (
           <Link
             className={cn(
-              "inline-flex min-h-11 items-center rounded-full px-4 text-sm font-medium transition",
-              isActive
-                ? "bg-[linear-gradient(135deg,#0f5f8e,#16a3bf)] text-white shadow-[0_16px_34px_rgba(2,8,17,0.22)]"
-                : "border border-black/10 bg-white/72 text-black/65 hover:border-black/18 hover:text-black"
+              "portal-tab justify-start",
+              isActive ? "portal-tab-active" : "portal-tab-idle"
             )}
             href={item.href}
             key={item.href}

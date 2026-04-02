@@ -1,1072 +1,690 @@
-"use client";
-
-import type { CSSProperties, ReactNode } from "react";
-import { useRef } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { motion, useReducedMotion, useScroll, useTransform } from "framer-motion";
-import {
-  Activity,
-  ArrowLeft,
-  ArrowUpRight,
-  CalendarDays,
-  Check,
-  Clock3,
-  Dumbbell,
-  Flame,
-  HeartPulse,
-  Medal,
-  MessageCircle,
-  Salad,
-  Scale,
-  ShieldCheck,
-  Sparkles,
-  Star,
-  TrendingUp,
-  Users,
-  Zap
-} from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Clock3, MapPin, Phone, Sparkles } from "lucide-react";
 
 import { CatalogDemoBridge } from "@/components/demo/catalog-demo-bridge";
-import { Reveal, RevealCta, RevealText } from "@/components/motion/reveal";
+import { ContactForm } from "@/components/marketing/contact-form";
 import { AnimatedGrid } from "@/components/motion/stagger";
+import { Reveal, RevealCta, RevealImage, RevealText } from "@/components/motion/reveal";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import type { GymFitnessDemoDefinition } from "@/lib/demo/gym-fitness-demo";
-import {
-  getSimilarRequestHrefFromQuoteHref,
-  shouldUseDocumentNavigationHref
-} from "@/lib/marketing/similar-request";
+import { getGymFitnessDemoContent } from "@/lib/demo/gym-fitness-demo-content";
+import type { Locale } from "@/lib/i18n/config";
 import { cn } from "@/lib/utils";
 
 type GymFitnessDemoPageProps = {
   demo: GymFitnessDemoDefinition;
+  locale: Locale;
 };
 
-const containerClass = "mx-auto w-full max-w-[1560px] px-4 sm:px-6 lg:px-8";
-const sectionClass = "relative py-20 sm:py-24 lg:py-32";
-const displayFontClass = "[font-family:var(--gym-font-display)]";
-const bodyFontClass = "[font-family:var(--gym-font-body)]";
-const pillClass =
-  "inline-flex items-center gap-2 rounded-full border border-[color:var(--gym-line)] bg-white/[0.04] px-4 py-2 text-[10px] font-medium uppercase tracking-[0.3em] text-[color:var(--gym-muted)] backdrop-blur-xl";
-const panelClass =
-  "rounded-[30px] border border-[color:var(--gym-line)] bg-[linear-gradient(180deg,var(--gym-panel),rgba(5,8,11,0.94))] shadow-[0_34px_120px_rgba(0,0,0,0.4)] backdrop-blur-2xl";
-const softPanelClass =
-  "rounded-[26px] border border-[color:var(--gym-line)] bg-[linear-gradient(180deg,var(--gym-panel-soft),rgba(9,13,18,0.72))] backdrop-blur-2xl";
-
-const programIconMap = {
-  dumbbell: Dumbbell,
-  zap: Zap,
-  scale: Scale,
-  shield: ShieldCheck,
-  heart: HeartPulse,
-  salad: Salad
+const heroImages = {
+  main: "https://images.unsplash.com/photo-1549476464-37392f717541?auto=format&fit=crop&w=1600&q=80",
+  secondary: "https://images.unsplash.com/photo-1518611012118-696072aa579a?auto=format&fit=crop&w=1200&q=80",
+  tertiary: "https://images.unsplash.com/photo-1571019614242-c5c5dee9f50b?auto=format&fit=crop&w=1200&q=80"
 } as const;
 
-function getThemeStyle(demo: GymFitnessDemoDefinition): CSSProperties {
-  const palette = demo.palette;
-
-  return {
-    ["--gym-bg" as string]: palette.bg,
-    ["--gym-bg-soft" as string]: palette.bgSoft,
-    ["--gym-panel" as string]: palette.panel,
-    ["--gym-panel-soft" as string]: palette.panelSoft,
-    ["--gym-line" as string]: palette.line,
-    ["--gym-ink" as string]: palette.ink,
-    ["--gym-muted" as string]: palette.muted,
-    ["--gym-accent" as string]: palette.accent,
-    ["--gym-accent-strong" as string]: palette.accentStrong,
-    ["--gym-accent-soft" as string]: palette.accentSoft,
-    ["--gym-accent-contrast" as string]: palette.accentContrast,
-    ["--gym-steel" as string]: palette.steel,
-    ["--gym-ember" as string]: palette.ember,
-    ["--gym-glow" as string]: palette.glow,
-    ["--gym-cta-ink" as string]: palette.ctaInk,
-    ["--gym-font-display" as string]: "\"Arial Narrow\", \"Avenir Next Condensed\", \"Franklin Gothic Medium\", sans-serif",
-    ["--gym-font-body" as string]: "\"Avenir Next\", \"Plus Jakarta Sans\", \"Segoe UI\", sans-serif"
-  };
+function formatPrice(locale: Locale, amount: number) {
+  return new Intl.NumberFormat(locale === "en" ? "en-GB" : "es-ES", {
+    style: "currency",
+    currency: "EUR",
+    maximumFractionDigits: 0
+  }).format(amount);
 }
 
-function Surface({
-  children,
-  className,
-  strong = false
-}: {
-  children: ReactNode;
-  className?: string;
-  strong?: boolean;
-}) {
-  return (
-    <div
-      className={cn(strong ? panelClass : softPanelClass, className)}
-      style={{
-        boxShadow: strong ? "0 34px 120px rgba(0, 0, 0, 0.4)" : "0 24px 80px rgba(0, 0, 0, 0.26)"
-      }}
-    >
-      {children}
-    </div>
-  );
-}
-
-function DemoButton({
-  href,
-  children,
-  variant = "primary",
-  className
-}: {
-  href: string;
-  children: ReactNode;
-  variant?: "primary" | "secondary";
-  className?: string;
-}) {
-  const primary = variant === "primary";
-
-  const classNames = cn(
-    "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium tracking-[0.05em] transition duration-300 hover:-translate-y-0.5",
-    primary
-      ? "border border-white/20 text-[color:var(--gym-cta-ink)] shadow-[0_22px_60px_var(--gym-glow)]"
-      : "border border-[color:var(--gym-line)] bg-white/[0.04] text-[color:var(--gym-ink)] hover:bg-white/[0.08]",
-    className
-  );
-  const style = primary
+function getSectionIds(locale: Locale) {
+  return locale === "en"
     ? {
-        background:
-          "linear-gradient(135deg, color-mix(in srgb, var(--gym-accent) 92%, white), color-mix(in srgb, var(--gym-accent-strong) 82%, white))"
+        classes: "classes",
+        coaches: "coaches",
+        memberships: "memberships",
+        schedule: "schedule",
+        trial: "trial"
       }
-    : undefined;
-
-  if (shouldUseDocumentNavigationHref(href)) {
-    return (
-      <a className={classNames} href={href} style={style}>
-        {children}
-      </a>
-    );
-  }
-
-  return (
-    <Link className={classNames} href={href} style={style}>
-      {children}
-    </Link>
-  );
+    : {
+        classes: "clases",
+        coaches: "coaches",
+        memberships: "membresias",
+        schedule: "horarios",
+        trial: "prueba"
+      };
 }
 
-function SectionIntro({
+function SectionHeader({
   eyebrow,
   title,
-  body,
+  description,
   align = "left"
 }: {
   eyebrow: string;
   title: string;
-  body: string;
+  description: string;
   align?: "left" | "center";
 }) {
   return (
     <div className={cn("space-y-5", align === "center" ? "mx-auto max-w-3xl text-center" : "max-w-3xl")}>
       <Reveal preset="metric">
-        <span className={cn(pillClass, align === "center" ? "justify-center" : undefined)}>
-          <Sparkles className="h-3.5 w-3.5 text-[color:var(--gym-accent)]" />
-          {eyebrow}
-        </span>
-      </Reveal>
-      <RevealText
-        as="h2"
+        <Badge
         className={cn(
-          displayFontClass,
-          "text-[clamp(2.85rem,5vw,5.3rem)] leading-[0.88] tracking-[-0.06em] text-[color:var(--gym-ink)]",
-          align === "center" ? "mx-auto max-w-[12ch]" : "max-w-[11ch]"
+          "border-[#d6ff57]/22 bg-[#d6ff57]/10 text-[#d6ff57]",
+          align === "center" ? "justify-center" : undefined
         )}
       >
+        <Sparkles aria-hidden="true" className="mr-2 h-3.5 w-3.5" />
+        {eyebrow}
+        </Badge>
+      </Reveal>
+      <RevealText as="h2" className="font-display text-[clamp(2.2rem,5vw,4.8rem)] leading-[0.9] tracking-[-0.05em] text-white [text-wrap:balance]" delay={0.04}>
         {title}
       </RevealText>
-      <Reveal as="p" className="text-base leading-8 text-[color:var(--gym-muted)] sm:text-lg" delay={0.08} preset="text">
-        {body}
+      <Reveal as="p" className="max-w-[65ch] text-base leading-8 text-white/70 sm:text-lg" delay={0.08} preset="text">
+        {description}
       </Reveal>
     </div>
-  );
-}
-
-function HeroNoteCard({
-  note
-}: {
-  note: GymFitnessDemoDefinition["hero"]["notes"][number];
-}) {
-  return (
-    <Surface className="p-5 sm:p-6">
-      <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--gym-accent)]">{note.label}</p>
-      <h3 className="mt-3 text-lg font-medium text-[color:var(--gym-ink)]">{note.title}</h3>
-      <p className="mt-3 text-sm leading-7 text-[color:var(--gym-muted)]">{note.body}</p>
-    </Surface>
-  );
-}
-
-function MetricCard({
-  item
-}: {
-  item: GymFitnessDemoDefinition["metrics"][number];
-}) {
-  return (
-    <Surface className="h-full px-5 py-5 sm:px-6">
-      <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--gym-muted)]">{item.label}</p>
-      <p className={cn(displayFontClass, "mt-3 text-[2.3rem] leading-[0.88] tracking-[-0.06em] text-[color:var(--gym-ink)]")}>
-        {item.value}
-      </p>
-      <p className="mt-3 text-sm leading-7 text-[color:var(--gym-muted)]">{item.detail}</p>
-    </Surface>
-  );
-}
-
-function ProgramCard({
-  item
-}: {
-  item: GymFitnessDemoDefinition["programs"]["items"][number];
-}) {
-  const Icon = programIconMap[item.icon];
-
-  return (
-    <motion.article className={cn(panelClass, "group h-full p-6 sm:p-7")} transition={{ duration: 0.35 }} whileHover={{ y: -6 }}>
-      <div className="flex h-full flex-col gap-6">
-        <div className="flex items-start justify-between gap-4">
-          <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[color:var(--gym-line)] bg-[color:var(--gym-accent-soft)]">
-            <Icon className="h-5 w-5 text-[color:var(--gym-accent)]" />
-          </span>
-          <span className="rounded-full border border-[color:var(--gym-line)] bg-white/[0.04] px-3 py-1 text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]">
-            {item.meta}
-          </span>
-        </div>
-        <div>
-          <h3 className="text-[1.4rem] leading-tight text-[color:var(--gym-ink)]">{item.name}</h3>
-          <p className="mt-4 text-sm leading-7 text-[color:var(--gym-muted)]">{item.detail}</p>
-        </div>
-      </div>
-    </motion.article>
-  );
-}
-
-function RhythmCard({
-  item
-}: {
-  item: GymFitnessDemoDefinition["rhythm"]["steps"][number];
-}) {
-  return (
-    <Surface className="h-full p-6 sm:p-7">
-      <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--gym-accent)]">{item.label}</p>
-      <h3 className="mt-4 text-[1.25rem] leading-tight text-[color:var(--gym-ink)]">{item.title}</h3>
-      <p className="mt-4 text-sm leading-7 text-[color:var(--gym-muted)]">{item.body}</p>
-      <div className="mt-6 inline-flex rounded-full border border-[color:var(--gym-line)] bg-white/[0.04] px-3 py-1.5 text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]">
-        {item.metric}
-      </div>
-    </Surface>
-  );
-}
-
-function ScheduleDayCard({
-  day
-}: {
-  day: GymFitnessDemoDefinition["schedule"]["days"][number];
-}) {
-  return (
-    <Surface className="h-full p-5 sm:p-6">
-      <div className="flex items-start justify-between gap-4">
-        <div>
-          <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--gym-muted)]">{day.label}</p>
-          <h3 className="mt-3 text-[1.3rem] leading-tight text-[color:var(--gym-ink)]">{day.focus}</h3>
-        </div>
-        <span className="rounded-full bg-[color:var(--gym-accent-soft)] px-3 py-1 text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-accent)]">
-          {day.energy}
-        </span>
-      </div>
-      <div className="mt-6 space-y-3">
-        {day.slots.map((slot) => (
-          <div className="rounded-[22px] border border-[color:var(--gym-line)] bg-white/[0.03] p-4" key={`${day.label}-${slot.time}-${slot.className}`}>
-            <div className="flex items-start justify-between gap-4">
-              <div>
-                <p className="text-[11px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]">{slot.time}</p>
-                <h4 className="mt-2 text-base font-medium text-[color:var(--gym-ink)]">{slot.className}</h4>
-              </div>
-              <span className="rounded-full border border-[color:var(--gym-line)] px-3 py-1 text-[10px] uppercase tracking-[0.2em] text-[color:var(--gym-muted)]">
-                {slot.focus}
-              </span>
-            </div>
-            <p className="mt-3 text-sm text-[color:var(--gym-muted)]">Coach {slot.coach}</p>
-          </div>
-        ))}
-      </div>
-    </Surface>
-  );
-}
-
-function ConciergeCard({
-  concierge
-}: {
-  concierge: GymFitnessDemoDefinition["schedule"]["concierge"];
-}) {
-  return (
-    <Surface className="h-full p-6 sm:p-7" strong>
-      <div className="flex items-center gap-3">
-        <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[color:var(--gym-line)] bg-white/[0.08]">
-          <MessageCircle className="h-5 w-5 text-[color:var(--gym-accent)]" />
-        </span>
-        <div>
-          <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--gym-muted)]">Inquiry widget</p>
-          <h3 className="mt-1 text-[1.35rem] text-[color:var(--gym-ink)]">{concierge.title}</h3>
-        </div>
-      </div>
-      <p className="mt-5 text-sm leading-7 text-[color:var(--gym-muted)]">{concierge.body}</p>
-      <div className="mt-6 space-y-3">
-        {concierge.messages.map((message, index) => (
-          <div
-            className={cn(
-              "max-w-[88%] rounded-[22px] border px-4 py-3 text-sm leading-7",
-              message.from === "coach"
-                ? "border-[color:var(--gym-line)] bg-white/[0.05] text-[color:var(--gym-ink)]"
-                : "ml-auto border-transparent bg-[color:var(--gym-accent-soft)] text-[color:var(--gym-ink)]"
-            )}
-            key={`${message.from}-${index}`}
-          >
-            {message.text}
-          </div>
-        ))}
-      </div>
-      <div className="mt-6 flex flex-wrap gap-2">
-        {concierge.bullets.map((bullet) => (
-          <span
-            className="rounded-full border border-[color:var(--gym-line)] bg-white/[0.04] px-3 py-1.5 text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]"
-            key={bullet}
-          >
-            {bullet}
-          </span>
-        ))}
-      </div>
-    </Surface>
-  );
-}
-
-function CoachCard({
-  item
-}: {
-  item: GymFitnessDemoDefinition["coaches"]["items"][number];
-}) {
-  return (
-    <motion.article className={cn(panelClass, "group h-full overflow-hidden p-0")} transition={{ duration: 0.35 }} whileHover={{ y: -6 }}>
-      <div className="relative aspect-[4/4.8] overflow-hidden">
-        <Image alt={item.name} className="object-cover transition duration-700 group-hover:scale-[1.04]" fill sizes="(max-width: 1024px) 100vw, 24vw" src={item.image} />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(6,8,11,0.08),rgba(6,8,11,0.18)_28%,rgba(6,8,11,0.74)_82%,rgba(6,8,11,0.92)_100%)]" />
-        <div className="absolute inset-x-5 bottom-5">
-          <span className="inline-flex rounded-full border border-white/14 bg-white/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.24em] text-white/80 backdrop-blur-xl">
-            {item.specialty}
-          </span>
-        </div>
-      </div>
-      <div className="space-y-5 p-6 sm:p-7">
-        <div>
-          <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--gym-muted)]">{item.role}</p>
-          <h3 className="mt-3 text-[1.45rem] leading-tight text-[color:var(--gym-ink)]">{item.name}</h3>
-          <p className="mt-4 text-sm leading-7 text-[color:var(--gym-muted)]">{item.bio}</p>
-        </div>
-        <div className="flex flex-wrap gap-2">
-          {item.metrics.map((metric) => (
-            <span
-              className="rounded-full border border-[color:var(--gym-line)] bg-white/[0.04] px-3 py-1.5 text-[10px] uppercase tracking-[0.22em] text-[color:var(--gym-muted)]"
-              key={metric}
-            >
-              {metric}
-            </span>
-          ))}
-        </div>
-      </div>
-    </motion.article>
   );
 }
 
 function MembershipCard({
-  item,
-  featured = false
+  locale,
+  plan,
+  trialHref
 }: {
-  item: GymFitnessDemoDefinition["memberships"]["items"][number];
-  featured?: boolean;
+  locale: Locale;
+  plan: ReturnType<typeof getGymFitnessDemoContent>["memberships"]["plans"][number];
+  trialHref: string;
 }) {
   return (
-    <motion.article
+    <Card
       className={cn(
-        featured ? panelClass : softPanelClass,
-        "relative h-full p-6 sm:p-7",
-        featured ? "border-[color:var(--gym-accent)] shadow-[0_28px_90px_var(--gym-glow)]" : undefined
+        "flex h-full flex-col border-white/10 bg-[linear-gradient(180deg,rgba(9,16,18,0.92),rgba(9,15,20,0.8))] text-white",
+        plan.featured ? "border-[#d6ff57]/34 shadow-[0_30px_100px_rgba(214,255,87,0.12)]" : undefined
       )}
-      transition={{ duration: 0.35 }}
-      whileHover={{ y: -6 }}
+      variant="dark"
     >
-      {featured ? (
-        <div
-          className="absolute inset-x-6 top-0 h-px"
-          style={{
-            backgroundImage: "linear-gradient(90deg, transparent, color-mix(in srgb, var(--gym-accent) 95%, white), transparent)"
-          }}
-        />
-      ) : null}
-      <div className="flex h-full flex-col gap-6">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--gym-muted)]">{item.badge}</p>
-            <h3 className="mt-3 text-[1.4rem] leading-tight text-[color:var(--gym-ink)]">{item.name}</h3>
-          </div>
-          {featured ? (
-            <span className="rounded-full bg-[color:var(--gym-accent)] px-3 py-1 text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-accent-contrast)]">
-              Recommended
-            </span>
-          ) : null}
-        </div>
-
+      <div className="flex items-start justify-between gap-4">
         <div>
-          <div className="flex items-end gap-2">
-            <p className={cn(displayFontClass, "text-[3rem] leading-[0.84] tracking-[-0.06em] text-[color:var(--gym-ink)]")}>{item.price}</p>
-            <p className="pb-1 text-sm text-[color:var(--gym-muted)]">{item.cadence}</p>
-          </div>
-          <p className="mt-4 text-sm leading-7 text-[color:var(--gym-muted)]">{item.description}</p>
-        </div>
-
-        <div className="space-y-3">
-          {item.perks.map((perk) => (
-            <div className="flex items-start gap-3 text-sm text-[color:var(--gym-ink)]" key={perk}>
-              <span className="mt-0.5 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--gym-accent-soft)]">
-                <Check className="h-3.5 w-3.5 text-[color:var(--gym-accent)]" />
-              </span>
-              <span className="leading-7">{perk}</span>
-            </div>
-          ))}
-        </div>
-
-        <div className="mt-auto rounded-[22px] border border-[color:var(--gym-line)] bg-white/[0.03] px-4 py-4 text-sm leading-7 text-[color:var(--gym-muted)]">
-          {item.note}
+          <Badge className={cn(plan.featured ? "border-[#d6ff57]/22 bg-[#d6ff57]/10 text-[#d6ff57]" : "text-white/72")}>
+            {plan.badge}
+          </Badge>
+          <h3 className="mt-5 font-display text-[2rem] leading-none tracking-[-0.04em] text-white">{plan.name}</h3>
         </div>
       </div>
-    </motion.article>
-  );
-}
 
-function TransformationCard({
-  item,
-  featured = false
-}: {
-  item: GymFitnessDemoDefinition["transformations"]["items"][number];
-  featured?: boolean;
-}) {
-  return (
-    <motion.article className={cn(panelClass, "group h-full overflow-hidden p-0")} transition={{ duration: 0.35 }} whileHover={{ y: -6 }}>
-      <div className={cn("grid h-full", featured ? "lg:grid-cols-[1.08fr_0.92fr]" : undefined)}>
-        <div className={cn("relative overflow-hidden", featured ? "min-h-[30rem]" : "min-h-[20rem]")}>
-          <Image alt={item.name} className="object-cover transition duration-700 group-hover:scale-[1.04]" fill sizes={featured ? "(max-width: 1024px) 100vw, 42vw" : "(max-width: 1024px) 100vw, 32vw"} src={item.image} />
-          <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(7,10,14,0.06),rgba(7,10,14,0.24)_28%,rgba(7,10,14,0.78)_86%,rgba(7,10,14,0.92)_100%)]" />
-          <div className="absolute inset-x-5 bottom-5 space-y-3">
-            <span className="inline-flex rounded-full border border-white/14 bg-white/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.24em] text-white/82 backdrop-blur-xl">
-              {item.duration}
-            </span>
-            <h3 className={cn(displayFontClass, "text-[clamp(2.3rem,5vw,3.8rem)] leading-[0.88] tracking-[-0.06em] text-white")}>{item.name}</h3>
-            <p className="max-w-[30rem] text-sm leading-7 text-white/72">{item.result}</p>
-          </div>
-        </div>
-        <div className="flex flex-col gap-5 p-6 sm:p-7">
-          <div className="grid gap-4 sm:grid-cols-2">
-            <div className="rounded-[22px] border border-[color:var(--gym-line)] bg-white/[0.03] p-4">
-              <p className="text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]">Before</p>
-              <p className="mt-3 text-sm leading-7 text-[color:var(--gym-ink)]">{item.before}</p>
-            </div>
-            <div className="rounded-[22px] border border-[color:var(--gym-line)] bg-[color:var(--gym-accent-soft)] p-4">
-              <p className="text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-accent)]">After</p>
-              <p className="mt-3 text-sm leading-7 text-[color:var(--gym-ink)]">{item.after}</p>
-            </div>
-          </div>
-          <div className="rounded-[24px] border border-[color:var(--gym-line)] bg-white/[0.03] p-5">
-            <div className="flex items-center gap-3">
-              <Star className="h-5 w-5 text-[color:var(--gym-accent)]" />
-              <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--gym-muted)]">{item.stat}</p>
-            </div>
-            <p className="mt-4 text-base leading-8 text-[color:var(--gym-ink)]">"{item.quote}"</p>
-          </div>
-        </div>
-      </div>
-    </motion.article>
-  );
-}
-
-function TestimonialCard({
-  item
-}: {
-  item: GymFitnessDemoDefinition["testimonials"]["items"][number];
-}) {
-  return (
-    <Surface className="h-full p-6 sm:p-7">
-      <div className="flex items-center gap-2 text-[color:var(--gym-accent)]">
-        <Star className="h-4 w-4" />
-        <Star className="h-4 w-4" />
-        <Star className="h-4 w-4" />
-        <Star className="h-4 w-4" />
-        <Star className="h-4 w-4" />
-      </div>
-      <p className="mt-5 text-base leading-8 text-[color:var(--gym-ink)]">"{item.quote}"</p>
-      <div className="mt-6 border-t border-[color:var(--gym-line)] pt-5">
-        <p className="text-sm font-medium text-[color:var(--gym-ink)]">{item.author}</p>
-        <p className="mt-2 text-sm leading-7 text-[color:var(--gym-muted)]">{item.role}</p>
-        <p className="mt-3 inline-flex rounded-full border border-[color:var(--gym-line)] bg-white/[0.04] px-3 py-1.5 text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]">
-          {item.highlight}
+      <div className="mt-8 flex items-end gap-2">
+        <p className="font-display text-[3rem] leading-none tracking-[-0.06em] text-white">
+          {formatPrice(locale, plan.price)}
         </p>
+        <p className="pb-1 text-sm text-white/58">{plan.cadence}</p>
       </div>
-    </Surface>
-  );
-}
 
-function FaqCard({
-  item,
-  defaultOpen = false
-}: {
-  item: GymFitnessDemoDefinition["faq"]["items"][number];
-  defaultOpen?: boolean;
-}) {
-  return (
-    <Surface className="p-0">
-      <details className="group p-6 sm:p-7" open={defaultOpen}>
-        <summary className="flex cursor-pointer list-none items-center justify-between gap-4">
-          <h3 className="text-left text-[1.12rem] leading-tight text-[color:var(--gym-ink)]">{item.question}</h3>
-          <span className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[color:var(--gym-line)] bg-white/[0.04] text-[color:var(--gym-muted)] transition duration-300 group-open:rotate-180">
-            <ArrowUpRight className="h-4 w-4 rotate-45" />
-          </span>
-        </summary>
-        <p className="mt-5 pr-8 text-sm leading-8 text-[color:var(--gym-muted)]">{item.answer}</p>
-      </details>
-    </Surface>
-  );
-}
+      <p className="mt-5 text-sm leading-7 text-white/72">{plan.description}</p>
 
-function TopBar({ demo }: { demo: GymFitnessDemoDefinition }) {
-  return (
-    <div className="pointer-events-none fixed inset-x-0 top-4 z-50 px-4 sm:px-6 lg:px-8">
-      <div className="pointer-events-auto mx-auto flex max-w-[1560px] items-center justify-between gap-3 rounded-full border border-[color:var(--gym-line)] bg-[rgba(8,11,15,0.56)] px-3 py-3 shadow-[0_20px_50px_rgba(0,0,0,0.28)] backdrop-blur-2xl sm:px-5">
-        <Link
-          className="inline-flex items-center gap-2 rounded-full border border-[color:var(--gym-line)] bg-white/[0.04] px-4 py-2 text-[11px] uppercase tracking-[0.24em] text-[color:var(--gym-ink)] transition duration-300 hover:-translate-y-0.5"
-          href={demo.backHref}
+      <div className="mt-6 space-y-3">
+        {plan.features.map((feature) => (
+          <div className="flex items-start gap-3 text-sm text-white/80" key={feature}>
+            <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-[#d6ff57]/12">
+              <Check aria-hidden="true" className="h-3.5 w-3.5 text-[#d6ff57]" />
+            </span>
+            <span>{feature}</span>
+          </div>
+        ))}
+      </div>
+
+      <div className="mt-6 rounded-[22px] border border-white/10 bg-white/5 px-4 py-4 text-sm leading-7 text-white/64">
+        {plan.note}
+      </div>
+
+      <div className="mt-6">
+        <Button
+          className="w-full"
+          data-analytics-event={plan.featured ? "cta_membership_primary_clicked" : "cta_membership_secondary_clicked"}
+          href={trialHref}
+          variant={plan.featured ? "primary" : "secondary"}
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Volver al catalogo
-        </Link>
-
-        <nav className="hidden items-center gap-2 lg:flex">
-          {demo.navigation.map((item) => (
-            <a
-              className="rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)] transition duration-300 hover:bg-white/[0.06] hover:text-[color:var(--gym-ink)]"
-              href={item.href}
-              key={item.href}
-            >
-              {item.label}
-            </a>
-          ))}
-        </nav>
-
-        <DemoButton className="min-h-11 px-5 text-[11px] uppercase tracking-[0.24em]" href={demo.quoteHref}>
-          {demo.pageMeta.primaryCta}
-          <ArrowUpRight className="h-3.5 w-3.5" />
-        </DemoButton>
+          {plan.cta}
+        </Button>
       </div>
-    </div>
+    </Card>
   );
 }
 
-function HeroStage({ demo }: { demo: GymFitnessDemoDefinition }) {
-  const rootRef = useRef<HTMLDivElement | null>(null);
-  const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: rootRef,
-    offset: ["start start", "end start"]
-  });
-  const mediaY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : -72]);
-  const mediaScale = useTransform(scrollYProgress, [0, 1], [1, reduceMotion ? 1 : 1.06]);
-  const noteY = useTransform(scrollYProgress, [0, 1], [0, reduceMotion ? 0 : 46]);
+export function GymFitnessDemoPage({ demo, locale }: GymFitnessDemoPageProps) {
+  const content = getGymFitnessDemoContent(locale);
+  const ids = getSectionIds(locale);
+  const trialHref = `#${ids.trial}`;
 
   return (
-    <section className="relative overflow-hidden pt-28 sm:pt-32 lg:pt-36" ref={rootRef}>
-      <div className={containerClass}>
-        <div className="grid gap-10 xl:grid-cols-[0.9fr_1.1fr] xl:items-center">
+    <main className="relative min-h-screen overflow-hidden bg-[#050816] text-white">
+      <div className="absolute inset-0">
+        <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(214,255,87,0.16),transparent_28%),radial-gradient(circle_at_82%_10%,rgba(255,126,82,0.12),transparent_24%),linear-gradient(180deg,#050816_0%,#08101a_42%,#050816_100%)]" />
+        <div className="absolute inset-0 opacity-20 [background-image:linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.04)_1px,transparent_1px)] [background-size:120px_120px]" />
+      </div>
+
+      <div className="sticky top-0 z-40 border-b border-white/10 bg-[rgba(5,8,22,0.72)] backdrop-blur-2xl">
+        <div className="mx-auto flex max-w-[1440px] items-center justify-between gap-4 px-4 py-4 sm:px-6 lg:px-8">
+          <div className="flex items-center gap-3">
+            <Button href={demo.backHref} variant="ghost">
+              <ArrowLeft aria-hidden="true" className="mr-2 h-4 w-4" />
+              {content.topBar.backLabel}
+            </Button>
+            <div className="hidden h-8 w-px bg-white/10 lg:block" />
+            <p className="hidden text-[11px] uppercase tracking-[0.28em] text-white/40 lg:block">
+              {demo.pageMeta.sector}
+            </p>
+          </div>
+
+          <nav aria-label="Fitness demo navigation" className="hidden items-center gap-2 lg:flex">
+            {content.nav.map((item) => (
+              <a
+                className="motion-pill rounded-full px-4 py-2 text-[11px] uppercase tracking-[0.24em] text-white/60 transition hover:bg-white/8 hover:text-white"
+                href={item.href}
+                key={item.href}
+              >
+                {item.label}
+              </a>
+            ))}
+          </nav>
+
+          <Button data-analytics-event="cta_topbar_trial_clicked" href={trialHref}>
+            {content.topBar.primaryCta}
+          </Button>
+        </div>
+      </div>
+
+      <section className="relative overflow-hidden px-4 pb-20 pt-12 sm:px-6 sm:pb-24 sm:pt-16 lg:px-8 lg:pb-32 lg:pt-20">
+        <div className="mx-auto grid max-w-[1440px] gap-10 xl:grid-cols-[0.94fr_1.06fr] xl:items-center">
           <div className="relative z-10">
             <Reveal preset="metric">
-              <span className={pillClass}>
-                <Sparkles className="h-3.5 w-3.5 text-[color:var(--gym-accent)]" />
-                {demo.hero.eyebrow}
-              </span>
+              <Badge className="border-[#d6ff57]/22 bg-[#d6ff57]/10 text-[#d6ff57]">
+              <Sparkles aria-hidden="true" className="mr-2 h-3.5 w-3.5" />
+              {content.hero.eyebrow}
+              </Badge>
             </Reveal>
-            <RevealText
-              as="h1"
-              className={cn(
-                displayFontClass,
-                "mt-7 max-w-[8ch] text-[clamp(3.7rem,8vw,8rem)] leading-[0.82] tracking-[-0.08em] text-[color:var(--gym-ink)]"
-              )}
-            >
-              {demo.hero.title}
+
+            <RevealText as="h1" className="mt-6 max-w-[12ch] font-display text-[clamp(3.3rem,8vw,7rem)] leading-[0.84] tracking-[-0.07em] text-white [text-wrap:balance]" delay={0.04}>
+              {content.hero.title}
             </RevealText>
-            <Reveal
-              as="p"
-              className="mt-6 max-w-[24ch] text-[1.3rem] leading-[1.2] text-[color:var(--gym-ink)] sm:text-[1.45rem]"
-              delay={0.08}
-              preset="text"
-            >
-              {demo.hero.statement}
+            <Reveal as="p" className="mt-6 max-w-[42rem] text-lg leading-8 text-white/74 sm:text-xl" delay={0.08} preset="text">
+              {content.hero.description}
             </Reveal>
-            <Reveal
-              as="p"
-              className="mt-6 max-w-[38rem] text-base leading-8 text-[color:var(--gym-muted)] sm:text-lg"
-              delay={0.14}
-              preset="text"
-            >
-              {demo.hero.description}
+            <Reveal className="mt-8 rounded-[28px] border border-[#d6ff57]/18 bg-[#d6ff57]/10 px-5 py-4 text-sm leading-7 text-[#f4ffd4]" delay={0.12} preset="card">
+              {content.hero.offer}
             </Reveal>
 
-            <Reveal className="mt-8 flex flex-wrap gap-3" delay={0.18} preset="cta">
-              <DemoButton href={demo.quoteHref}>
-                {demo.pageMeta.primaryCta}
-                <ArrowUpRight className="h-4 w-4" />
-              </DemoButton>
-              <DemoButton href="#schedule" variant="secondary">
-                {demo.pageMeta.secondaryCta}
-                <CalendarDays className="h-4 w-4" />
-              </DemoButton>
-            </Reveal>
+            <RevealCta className="mt-8 flex flex-col gap-3 sm:flex-row sm:flex-wrap" delay={0.16}>
+              <Button data-analytics-event="cta_hero_trial_clicked" href={trialHref}>
+                {content.hero.primaryCta}
+              </Button>
+              <Button
+                data-analytics-event="cta_hero_memberships_clicked"
+                href={`#${ids.memberships}`}
+                variant="secondary"
+              >
+                {content.hero.secondaryCta}
+              </Button>
+            </RevealCta>
 
-            <Reveal className="mt-8 flex flex-wrap gap-2.5" delay={0.22} preset="metric">
-              {demo.hero.badges.map((badge) => (
-                <span
-                  className="rounded-full border border-[color:var(--gym-line)] bg-white/[0.04] px-3 py-1.5 text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]"
-                  key={badge}
-                >
-                  {badge}
-                </span>
+            <Reveal className="mt-8 flex flex-wrap gap-2.5" delay={0.2} preset="metric">
+              {content.hero.quickFacts.map((fact) => (
+                <Badge className="text-white/68" key={fact}>
+                  {fact}
+                </Badge>
               ))}
             </Reveal>
 
-            <AnimatedGrid className="mt-10 grid gap-4 sm:grid-cols-3" delay={0.24} preset="metric">
-              {demo.hero.stats.map((stat) => (
-                <Surface className="px-4 py-4 sm:px-5" key={stat.label}>
-                  <p className="text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]">{stat.label}</p>
-                  <p className={cn(displayFontClass, "mt-3 text-[2rem] leading-[0.88] tracking-[-0.06em] text-[color:var(--gym-ink)]")}>
-                    {stat.value}
-                  </p>
-                </Surface>
-              ))}
-            </AnimatedGrid>
+            <Reveal as="p" className="mt-8 text-sm leading-7 text-white/50" delay={0.24} preset="text">
+              {content.hero.statFootnote}
+            </Reveal>
           </div>
 
-          <motion.div className="relative" style={{ y: mediaY }}>
-            <div className="grid gap-4 sm:grid-cols-[0.78fr_0.58fr]">
-              <motion.div className={cn(panelClass, "relative overflow-hidden sm:row-span-2")} style={{ scale: mediaScale }}>
-                <div className="relative min-h-[26rem] sm:min-h-[36rem]">
-                  <Image alt={demo.model.name} className="object-cover" fill priority sizes="(max-width: 1280px) 100vw, 44vw" src={demo.hero.primaryImage} />
-                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,10,0.04),rgba(5,7,10,0.14)_26%,rgba(5,7,10,0.7)_78%,rgba(5,7,10,0.92)_100%)]" />
-                  <div className="absolute inset-x-5 top-5 flex items-center justify-between gap-3">
-                    <span className="rounded-full border border-white/14 bg-white/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.24em] text-white/84 backdrop-blur-xl">
-                      {demo.pageMeta.sector}
-                    </span>
-                    <span className="rounded-full border border-white/14 bg-black/26 px-3 py-1.5 text-[10px] uppercase tracking-[0.24em] text-white/70 backdrop-blur-xl">
-                      2026 concept
-                    </span>
-                  </div>
+          <div className="grid gap-4 lg:grid-cols-[1.05fr_0.95fr]">
+            <Card className="relative overflow-hidden p-0" variant="dark">
+              <RevealImage className="motion-media relative min-h-[25rem] sm:min-h-[34rem]">
+                <Image
+                  alt={demo.model.name}
+                  className="object-cover"
+                  fill
+                  priority
+                  sizes="(max-width: 1280px) 100vw, 42vw"
+                  src={heroImages.main}
+                />
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,8,22,0.08),rgba(5,8,22,0.2)_32%,rgba(5,8,22,0.82)_100%)]" />
+                <div className="absolute inset-x-5 top-5 flex flex-wrap items-center gap-2">
+                  <Badge className="border-white/12 bg-black/20 text-white/80">{demo.pageMeta.businessName}</Badge>
+                  <Badge className="border-white/12 bg-black/20 text-white/62">2026 demo</Badge>
+                </div>
+                <div className="absolute inset-x-5 bottom-5 grid gap-3 sm:grid-cols-3">
+                  {content.hero.heroCards.map((card) => (
+                    <div
+                      className="rounded-[22px] border border-white/12 bg-black/28 p-4 backdrop-blur-xl"
+                      key={card.label}
+                    >
+                      <p className="text-[10px] uppercase tracking-[0.24em] text-white/54">{card.label}</p>
+                      <p className="mt-3 font-display text-[2rem] leading-none tracking-[-0.05em] text-white">{card.value}</p>
+                      <p className="mt-2 text-sm leading-6 text-white/64">{card.detail}</p>
+                    </div>
+                  ))}
+                </div>
+              </RevealImage>
+            </Card>
+
+            <AnimatedGrid className="grid gap-4" preset="image" delay={0.08}>
+              <Card className="relative overflow-hidden p-0" variant="dark">
+                <div className="motion-media relative min-h-[16rem]">
+                  <Image
+                    alt={locale === "en" ? "Recovery zone" : "Zona recovery"}
+                    className="object-cover"
+                    fill
+                    sizes="(max-width: 1280px) 100vw, 24vw"
+                    src={heroImages.secondary}
+                  />
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,8,22,0.16),rgba(5,8,22,0.8)_100%)]" />
                   <div className="absolute inset-x-5 bottom-5">
-                    <div className="grid gap-3 sm:grid-cols-3">
-                      <div className="rounded-[22px] border border-white/12 bg-black/24 p-4 backdrop-blur-xl">
-                        <p className="text-[10px] uppercase tracking-[0.24em] text-white/62">Power score</p>
-                        <p className={cn(displayFontClass, "mt-3 text-[2rem] leading-[0.86] tracking-[-0.06em] text-white")}>+18%</p>
-                      </div>
-                      <div className="rounded-[22px] border border-white/12 bg-black/24 p-4 backdrop-blur-xl">
-                        <p className="text-[10px] uppercase tracking-[0.24em] text-white/62">Recovery ready</p>
-                        <p className={cn(displayFontClass, "mt-3 text-[2rem] leading-[0.86] tracking-[-0.06em] text-white")}>24/7</p>
-                      </div>
-                      <div className="rounded-[22px] border border-white/12 bg-black/24 p-4 backdrop-blur-xl">
-                        <p className="text-[10px] uppercase tracking-[0.24em] text-white/62">Club vibe</p>
-                        <p className={cn(displayFontClass, "mt-3 text-[2rem] leading-[0.86] tracking-[-0.06em] text-white")}>4.9/5</p>
-                      </div>
-                    </div>
+                    <p className="text-[10px] uppercase tracking-[0.24em] text-white/54">
+                      {locale === "en" ? "Recovery zone" : "Zona recovery"}
+                    </p>
+                    <p className="mt-2 max-w-[24ch] text-lg leading-7 text-white">
+                      {locale === "en"
+                        ? "Mobility, breathwork, and reset sessions as part of the product."
+                        : "Movilidad, respiración y reset integrados en el propio producto."}
+                    </p>
                   </div>
                 </div>
-              </motion.div>
+              </Card>
 
-              <div className="space-y-4">
-                <div className={cn(panelClass, "relative overflow-hidden")}>
-                  <div className="relative min-h-[15rem]">
-                    <Image alt="Recovery training" className="object-cover" fill sizes="(max-width: 1280px) 100vw, 24vw" src={demo.hero.secondaryImage} />
-                    <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,10,0.12),rgba(5,7,10,0.72)_100%)]" />
-                    <div className="absolute inset-x-5 bottom-5">
-                      <p className="text-[10px] uppercase tracking-[0.24em] text-white/62">Recovery lab</p>
-                      <p className="mt-2 text-lg text-white">Cold, mobility, breath, and reset in one flow.</p>
-                    </div>
+              <Card className="relative overflow-hidden p-0" variant="dark">
+                <div className="motion-media relative min-h-[16rem]">
+                  <Image
+                    alt={locale === "en" ? "Evening club energy" : "Energía de tarde"}
+                    className="object-cover"
+                    fill
+                    sizes="(max-width: 1280px) 100vw, 24vw"
+                    src={heroImages.tertiary}
+                  />
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,8,22,0.08),rgba(5,8,22,0.82)_100%)]" />
+                  <div className="absolute inset-x-5 bottom-5">
+                    <p className="text-[10px] uppercase tracking-[0.24em] text-white/54">
+                      {locale === "en" ? "Club atmosphere" : "Ambiente de club"}
+                    </p>
+                    <p className="mt-2 max-w-[24ch] text-lg leading-7 text-white">
+                      {locale === "en"
+                        ? "A stronger visual system for trust, motivation, and local conversion."
+                        : "Un sistema visual más fuerte para confianza, motivación y conversión local."}
+                    </p>
                   </div>
                 </div>
-
-                <motion.div style={{ y: noteY }}>
-                  <HeroNoteCard note={demo.hero.notes[0]} />
-                </motion.div>
-              </div>
-            </div>
-
-            <div className="mt-4 grid gap-4 lg:grid-cols-[0.9fr_1.1fr]">
-              <HeroNoteCard note={demo.hero.notes[1]} />
-              <div className="grid gap-4 sm:grid-cols-[0.68fr_0.92fr]">
-                <div className={cn(panelClass, "relative overflow-hidden")}>
-                  <div className="relative min-h-[14rem]">
-                    <Image alt="Training rhythm" className="object-cover" fill sizes="(max-width: 1280px) 100vw, 22vw" src={demo.hero.tertiaryImage} />
-                    <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,7,10,0.06),rgba(5,7,10,0.78)_100%)]" />
-                    <div className="absolute inset-x-4 bottom-4">
-                      <p className="text-[10px] uppercase tracking-[0.24em] text-white/62">Team energy</p>
-                      <p className="mt-2 text-base text-white">Move harder. Recover smarter. Stay longer.</p>
-                    </div>
-                  </div>
-                </div>
-                <HeroNoteCard note={demo.hero.notes[2]} />
-              </div>
-            </div>
-          </motion.div>
+              </Card>
+            </AnimatedGrid>
+          </div>
         </div>
 
-        <div className="mt-12 sm:mt-14 lg:mt-18">
-          <AnimatedGrid className="grid gap-4 md:grid-cols-2 xl:grid-cols-5" delay={0.1} preset="card">
-            {demo.metrics.map((item) => (
-              <MetricCard item={item} key={item.label} />
+        <AnimatedGrid className="mx-auto mt-10 grid max-w-[1440px] gap-3 md:grid-cols-3" delay={0.18} preset="metric">
+          {content.trustBar.map((item) => (
+            <div
+              className="motion-surface rounded-[24px] border border-white/10 bg-white/6 px-5 py-4 text-sm leading-7 text-white/72 backdrop-blur-xl"
+              key={item}
+            >
+              {item}
+            </div>
+          ))}
+        </AnimatedGrid>
+      </section>
+
+      <section className="px-4 py-20 sm:px-6 lg:px-8 lg:py-28" id={ids.memberships}>
+        <div className="mx-auto max-w-[1440px]">
+          <div className="grid gap-8 xl:grid-cols-[0.7fr_1.3fr] xl:items-end">
+            <SectionHeader
+              description={content.memberships.description}
+              eyebrow={content.memberships.eyebrow}
+              title={content.memberships.title}
+            />
+            <Card className="border-[#d6ff57]/18 bg-[#d6ff57]/8 text-white" variant="dark">
+              <p className="text-[11px] uppercase tracking-[0.28em] text-[#d6ff57]">
+                {locale === "en" ? "Conversion note" : "Nota CRO"}
+              </p>
+              <p className="mt-4 text-sm leading-7 text-white/74">{content.memberships.guarantee}</p>
+            </Card>
+          </div>
+
+          <AnimatedGrid className="mt-10 grid gap-5 lg:grid-cols-3" preset="card">
+            {content.memberships.plans.map((plan) => (
+              <MembershipCard key={plan.name} locale={locale} plan={plan} trialHref={trialHref} />
             ))}
           </AnimatedGrid>
         </div>
-      </div>
-    </section>
-  );
-}
+      </section>
 
-export function GymFitnessDemoPage({ demo }: GymFitnessDemoPageProps) {
-  return (
-    <main className={cn(bodyFontClass, "relative min-h-screen overflow-hidden bg-[color:var(--gym-bg)] text-[color:var(--gym-ink)]")} style={getThemeStyle(demo)}>
-      <div className="pointer-events-none absolute inset-0">
-        <div
-          className="absolute inset-0 opacity-95"
-          style={{
-            backgroundImage: `
-              linear-gradient(180deg, rgba(5,7,11,0.98) 0%, rgba(7,10,14,0.98) 44%, rgba(6,9,13,1) 100%),
-              radial-gradient(circle at 12% 10%, rgba(216,255,84,0.18), transparent 24%),
-              radial-gradient(circle at 85% 12%, rgba(81,229,182,0.12), transparent 28%),
-              radial-gradient(circle at 52% 72%, rgba(255,139,100,0.08), transparent 26%)
-            `
-          }}
-        />
-        <div
-          className="absolute inset-0 opacity-25"
-          style={{
-            backgroundImage:
-              "linear-gradient(to right, rgba(255,255,255,0.04) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,0.03) 1px, transparent 1px)",
-            backgroundSize: "140px 140px"
-          }}
-        />
-        <div
-          className="absolute left-[-8rem] top-[22rem] h-64 w-64 rounded-full blur-[110px]"
-          style={{ backgroundColor: "var(--gym-accent-soft)" }}
-        />
-        <div
-          className="absolute right-[-6rem] top-[10rem] h-72 w-72 rounded-full blur-[120px]"
-          style={{ backgroundColor: "color-mix(in srgb, var(--gym-accent-strong) 18%, transparent)" }}
-        />
-      </div>
+      <section className="px-4 py-20 sm:px-6 lg:px-8 lg:py-28" id={ids.classes}>
+        <div className="mx-auto max-w-[1440px]">
+          <SectionHeader
+            description={content.classes.description}
+            eyebrow={content.classes.eyebrow}
+            title={content.classes.title}
+          />
 
-      <TopBar demo={demo} />
+          <AnimatedGrid className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4" preset="card">
+            {content.classes.items.map((item) => (
+              <Card className="h-full border-white/10 bg-[linear-gradient(180deg,rgba(9,16,18,0.92),rgba(9,15,20,0.8))] text-white" key={item.name} variant="dark">
+                <Badge className="border-[#ff7e52]/22 bg-[#ff7e52]/10 text-[#ffb08f]">{item.tag}</Badge>
+                <h3 className="mt-5 font-display text-[1.8rem] leading-none tracking-[-0.04em] text-white">{item.name}</h3>
+                <p className="mt-4 text-sm leading-7 text-white/72">{item.detail}</p>
+                <div className="mt-6 inline-flex rounded-full border border-white/10 bg-white/6 px-3 py-1.5 text-[11px] uppercase tracking-[0.22em] text-white/56">
+                  {item.meta}
+                </div>
+              </Card>
+            ))}
+          </AnimatedGrid>
+        </div>
+      </section>
 
-      <div className="relative z-10">
-        <HeroStage demo={demo} />
+      <section className="px-4 py-20 sm:px-6 lg:px-8 lg:py-28" id={ids.schedule}>
+        <div className="mx-auto max-w-[1440px]">
+          <div className="grid gap-8 xl:grid-cols-[0.74fr_1.26fr] xl:items-end">
+            <SectionHeader
+              description={content.schedule.description}
+              eyebrow={content.schedule.eyebrow}
+              title={content.schedule.title}
+            />
+            <Card className="border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.06),rgba(255,255,255,0.03))] text-white" variant="dark">
+              <p className="text-sm leading-7 text-white/72">{content.schedule.coachPrompt}</p>
+              <div className="mt-5">
+                <Button data-analytics-event="cta_schedule_recommendation_clicked" href={trialHref} variant="secondary">
+                  {content.schedule.contactCta}
+                </Button>
+              </div>
+            </Card>
+          </div>
 
-        <section className={sectionClass} id="programs">
-          <div className={containerClass}>
-            <div className="grid gap-6 xl:grid-cols-[0.74fr_1.26fr] xl:items-end">
-              <SectionIntro eyebrow="Programs" body={demo.programs.body} title={demo.programs.heading} />
-              <Reveal className="xl:justify-self-end" preset="card">
-                <Surface className="p-6 sm:p-7">
-                  <div className="flex items-start gap-4">
-                    <span className="inline-flex h-12 w-12 items-center justify-center rounded-2xl border border-[color:var(--gym-line)] bg-[color:var(--gym-accent-soft)]">
-                      <TrendingUp className="h-5 w-5 text-[color:var(--gym-accent)]" />
-                    </span>
+          <Tabs className="mt-10" defaultValue={content.schedule.days[0]?.value ?? "monday"}>
+            <TabsList aria-label={content.schedule.tabLabel}>
+              {content.schedule.days.map((day) => (
+                <TabsTrigger key={day.value} value={day.value}>
+                  {day.label}
+                </TabsTrigger>
+              ))}
+            </TabsList>
+
+            {content.schedule.days.map((day) => (
+              <TabsContent className="mt-6" key={day.value} value={day.value}>
+                <Card className="border-white/10 bg-[linear-gradient(180deg,rgba(9,16,18,0.92),rgba(9,15,20,0.8))] text-white" variant="dark">
+                  <div className="grid gap-6 lg:grid-cols-[0.42fr_0.58fr]">
                     <div>
-                      <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--gym-muted)]">Why this demo works</p>
-                      <h3 className="mt-3 text-[1.3rem] leading-tight text-[color:var(--gym-ink)]">{demo.demoMeta.title}</h3>
-                      <p className="mt-4 text-sm leading-7 text-[color:var(--gym-muted)]">{demo.demoMeta.description}</p>
+                      <Badge className="border-[#d6ff57]/22 bg-[#d6ff57]/10 text-[#d6ff57]">{day.highlight}</Badge>
+                      <h3 className="mt-5 font-display text-[2.2rem] leading-[0.92] tracking-[-0.04em] text-white">
+                        {day.label}
+                      </h3>
+                      <p className="mt-4 text-sm leading-7 text-white/72">{day.detail}</p>
                     </div>
-                  </div>
-                  <div className="mt-6 flex flex-wrap gap-2">
-                    {demo.demoMeta.adaptableTo.map((item) => (
-                      <span
-                        className="rounded-full border border-[color:var(--gym-line)] bg-white/[0.04] px-3 py-1.5 text-[10px] uppercase tracking-[0.22em] text-[color:var(--gym-muted)]"
-                        key={item}
-                      >
-                        {item}
-                      </span>
-                    ))}
-                  </div>
-                </Surface>
-              </Reveal>
-            </div>
 
-            <AnimatedGrid className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-3" delay={0.08} preset="card">
-              {demo.programs.items.map((item) => (
-                <ProgramCard item={item} key={item.name} />
-              ))}
-            </AnimatedGrid>
-          </div>
-        </section>
-
-        <section className={cn(sectionClass, "pt-0")}>
-          <div className={containerClass}>
-            <SectionIntro align="center" eyebrow="Club rhythm" body={demo.rhythm.body} title={demo.rhythm.heading} />
-            <div className="relative mt-10">
-              <div className="absolute left-0 right-0 top-9 hidden h-px bg-[linear-gradient(90deg,transparent,rgba(216,255,84,0.5),transparent)] lg:block" />
-              <AnimatedGrid className="grid gap-5 lg:grid-cols-4" delay={0.08} preset="card">
-                {demo.rhythm.steps.map((item) => (
-                  <RhythmCard item={item} key={item.label} />
-                ))}
-              </AnimatedGrid>
-            </div>
-          </div>
-        </section>
-
-        <section className={sectionClass} id="schedule">
-          <div className={containerClass}>
-            <div className="grid gap-6 xl:grid-cols-[0.72fr_1.28fr]">
-              <SectionIntro eyebrow="Schedule preview" body={demo.schedule.body} title={demo.schedule.heading} />
-              <Reveal preset="card">
-                <ConciergeCard concierge={demo.schedule.concierge} />
-              </Reveal>
-            </div>
-
-            <AnimatedGrid className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4" delay={0.08} preset="card">
-              {demo.schedule.days.map((day) => (
-                <ScheduleDayCard day={day} key={day.label} />
-              ))}
-            </AnimatedGrid>
-          </div>
-        </section>
-
-        <section className={cn(sectionClass, "pt-0")} id="coaches">
-          <div className={containerClass}>
-            <SectionIntro align="center" eyebrow="Coaches" body={demo.coaches.body} title={demo.coaches.heading} />
-            <AnimatedGrid className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4" delay={0.08} preset="card">
-              {demo.coaches.items.map((item) => (
-                <CoachCard item={item} key={item.name} />
-              ))}
-            </AnimatedGrid>
-          </div>
-        </section>
-
-        <section className={sectionClass} id="membership">
-          <div className={containerClass}>
-            <div className="grid gap-6 xl:grid-cols-[0.72fr_1.28fr] xl:items-end">
-              <SectionIntro eyebrow="Membership" body={demo.memberships.body} title={demo.memberships.heading} />
-              <Reveal preset="card">
-                <Surface className="p-6 sm:p-7">
-                  <div className="grid gap-4 sm:grid-cols-3">
-                    <div className="rounded-[22px] border border-[color:var(--gym-line)] bg-white/[0.03] p-4">
-                      <Users className="h-5 w-5 text-[color:var(--gym-accent)]" />
-                      <p className="mt-4 text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]">Community</p>
-                      <p className="mt-3 text-sm leading-7 text-[color:var(--gym-ink)]">Clubs, group energy, and accountability built into the offer.</p>
-                    </div>
-                    <div className="rounded-[22px] border border-[color:var(--gym-line)] bg-white/[0.03] p-4">
-                      <Medal className="h-5 w-5 text-[color:var(--gym-accent)]" />
-                      <p className="mt-4 text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]">Coaching</p>
-                      <p className="mt-3 text-sm leading-7 text-[color:var(--gym-ink)]">Every plan has a coaching logic, not just entry permission.</p>
-                    </div>
-                    <div className="rounded-[22px] border border-[color:var(--gym-line)] bg-white/[0.03] p-4">
-                      <HeartPulse className="h-5 w-5 text-[color:var(--gym-accent)]" />
-                      <p className="mt-4 text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]">Recovery</p>
-                      <p className="mt-3 text-sm leading-7 text-[color:var(--gym-ink)]">Premium support keeps the promise believable and sticky.</p>
-                    </div>
-                  </div>
-                </Surface>
-              </Reveal>
-            </div>
-
-            <AnimatedGrid className="mt-10 grid gap-5 lg:grid-cols-3" delay={0.08} preset="card">
-              {demo.memberships.items.map((item, index) => (
-                <MembershipCard featured={index === 1} item={item} key={item.name} />
-              ))}
-            </AnimatedGrid>
-          </div>
-        </section>
-
-        <section className={cn(sectionClass, "pt-0")} id="results">
-          <div className={containerClass}>
-            <SectionIntro eyebrow={demo.transformations.eyebrow} body={demo.transformations.body} title={demo.transformations.title} />
-            <div className="mt-10 grid gap-5 xl:grid-cols-12">
-              {demo.transformations.items.map((item, index) => (
-                <Reveal
-                  className={cn(index === 0 ? "xl:col-span-7" : index === 1 ? "xl:col-span-5" : "xl:col-span-12")}
-                  delay={index * 0.06}
-                  key={item.name}
-                  preset="card"
-                >
-                  <TransformationCard featured={index === 0} item={item} />
-                </Reveal>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className={sectionClass}>
-          <div className={containerClass}>
-            <div className="grid gap-6 xl:grid-cols-[0.74fr_1.26fr] xl:items-end">
-              <SectionIntro eyebrow="Testimonials" body={demo.testimonials.body} title={demo.testimonials.heading} />
-              <Reveal preset="card">
-                <Surface className="p-6 sm:p-7">
-                  <div className="grid gap-4 sm:grid-cols-3">
-                    <div className="rounded-[22px] border border-[color:var(--gym-line)] bg-white/[0.03] p-4">
-                      <Flame className="h-5 w-5 text-[color:var(--gym-accent)]" />
-                      <p className="mt-4 text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]">Atmosphere</p>
-                      <p className="mt-3 text-sm leading-7 text-[color:var(--gym-ink)]">Dark, energetic, and polished enough to feel aspirational.</p>
-                    </div>
-                    <div className="rounded-[22px] border border-[color:var(--gym-line)] bg-white/[0.03] p-4">
-                      <Activity className="h-5 w-5 text-[color:var(--gym-accent)]" />
-                      <p className="mt-4 text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]">Progress</p>
-                      <p className="mt-3 text-sm leading-7 text-[color:var(--gym-ink)]">Performance, energy, and retention all reinforced by the page story.</p>
-                    </div>
-                    <div className="rounded-[22px] border border-[color:var(--gym-line)] bg-white/[0.03] p-4">
-                      <Clock3 className="h-5 w-5 text-[color:var(--gym-accent)]" />
-                      <p className="mt-4 text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]">Cadence</p>
-                      <p className="mt-3 text-sm leading-7 text-[color:var(--gym-ink)]">The layout moves like a training week instead of a generic template.</p>
-                    </div>
-                  </div>
-                </Surface>
-              </Reveal>
-            </div>
-
-            <AnimatedGrid className="mt-10 grid gap-5 lg:grid-cols-3" delay={0.08} preset="card">
-              {demo.testimonials.items.map((item) => (
-                <TestimonialCard item={item} key={item.author} />
-              ))}
-            </AnimatedGrid>
-          </div>
-        </section>
-
-        <section className={cn(sectionClass, "pt-0")} id="faq">
-          <div className={containerClass}>
-            <div className="grid gap-6 xl:grid-cols-[0.72fr_1.28fr]">
-              <div className="space-y-6">
-                <SectionIntro eyebrow="FAQ" body={demo.faq.body} title={demo.faq.heading} />
-                <Reveal preset="card">
-                  <Surface className="p-6 sm:p-7">
-                    <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--gym-muted)]">Included demo modules</p>
-                    <div className="mt-5 flex flex-wrap gap-2">
-                      {demo.demoMeta.modules.map((item) => (
-                        <span
-                          className="rounded-full border border-[color:var(--gym-line)] bg-white/[0.04] px-3 py-1.5 text-[10px] uppercase tracking-[0.22em] text-[color:var(--gym-muted)]"
-                          key={item}
+                    <div className="grid gap-4">
+                      {day.sessions.map((session) => (
+                        <div
+                          className="rounded-[24px] border border-white/10 bg-white/6 px-5 py-4"
+                          key={`${day.value}-${session.time}-${session.name}`}
                         >
-                          {item}
-                        </span>
-                      ))}
-                    </div>
-                  </Surface>
-                </Reveal>
-              </div>
-              <div className="space-y-4">
-                {demo.faq.items.map((item, index) => (
-                  <Reveal delay={index * 0.05} key={item.question} preset="card">
-                    <FaqCard defaultOpen={index === 0} item={item} />
-                  </Reveal>
-                ))}
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section className="relative pb-16 sm:pb-20 lg:pb-24">
-          <div className={containerClass}>
-            <RevealCta>
-              <Surface className="overflow-hidden p-0" strong>
-                <div className="grid gap-0 xl:grid-cols-[1.12fr_0.88fr]">
-                  <div className="space-y-6 p-6 sm:p-8 lg:p-10 xl:p-12">
-                    <span className={pillClass}>
-                      <Sparkles className="h-3.5 w-3.5 text-[color:var(--gym-accent)]" />
-                      Final CTA
-                    </span>
-                    <h2 className={cn(displayFontClass, "max-w-[9ch] text-[clamp(3rem,5vw,5.2rem)] leading-[0.86] tracking-[-0.07em] text-[color:var(--gym-ink)]")}>
-                      {demo.finalCta.heading}
-                    </h2>
-                    <p className="max-w-[34rem] text-base leading-8 text-[color:var(--gym-muted)] sm:text-lg">{demo.finalCta.body}</p>
-                    <div className="flex flex-wrap gap-2">
-                      {demo.finalCta.chips.map((chip) => (
-                        <span
-                          className="rounded-full border border-[color:var(--gym-line)] bg-white/[0.04] px-3 py-1.5 text-[10px] uppercase tracking-[0.22em] text-[color:var(--gym-muted)]"
-                          key={chip}
-                        >
-                          {chip}
-                        </span>
-                      ))}
-                    </div>
-                    <div className="flex flex-wrap gap-3 pt-2">
-                      <DemoButton href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}>
-                        Pedir algo similar
-                        <ArrowUpRight className="h-4 w-4" />
-                      </DemoButton>
-                      <DemoButton href="#programs" variant="secondary">
-                        Explore sections
-                        <ArrowUpRight className="h-4 w-4" />
-                      </DemoButton>
-                    </div>
-                  </div>
-
-                  <div className="relative border-t border-[color:var(--gym-line)] xl:border-l xl:border-t-0">
-                    <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.03),transparent)]" />
-                    <div className="relative flex h-full flex-col justify-between gap-8 p-6 sm:p-8 lg:p-10 xl:p-12">
-                      <div>
-                        <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--gym-muted)]">Closing note</p>
-                        <p className="mt-5 text-[1.45rem] leading-tight text-[color:var(--gym-ink)]">{demo.finalCta.note}</p>
-                      </div>
-                      <div className="space-y-4">
-                        <div className="rounded-[24px] border border-[color:var(--gym-line)] bg-white/[0.03] p-5">
-                          <div className="flex items-center gap-3">
-                            <Users className="h-5 w-5 text-[color:var(--gym-accent)]" />
-                            <p className="text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]">Brand fit</p>
+                          <div className="flex flex-wrap items-start justify-between gap-3">
+                            <div>
+                              <p className="text-[11px] uppercase tracking-[0.26em] text-white/46">{session.time}</p>
+                              <h4 className="mt-2 text-lg font-medium text-white">{session.name}</h4>
+                            </div>
+                            <Badge className="text-white/70">{session.focus}</Badge>
                           </div>
-                          <p className="mt-4 text-sm leading-7 text-[color:var(--gym-ink)]">
-                            Premium gyms, transformation studios, PT clubs, HYROX concepts, and recovery-led wellness brands.
+                          <p className="mt-3 text-sm leading-7 text-white/62">
+                            {locale === "en" ? "Coach" : "Coach"} {session.coach}
                           </p>
                         </div>
-                        <div className="rounded-[24px] border border-[color:var(--gym-line)] bg-white/[0.03] p-5">
-                          <div className="flex items-center gap-3">
-                            <CalendarDays className="h-5 w-5 text-[color:var(--gym-accent)]" />
-                            <p className="text-[10px] uppercase tracking-[0.24em] text-[color:var(--gym-muted)]">Demo adaptable</p>
-                          </div>
-                          <p className="mt-4 text-sm leading-7 text-[color:var(--gym-ink)]">
-                            Una referencia con identidad propia para valorar encaje, tono visual y siguiente paso dentro del catalogo.
-                          </p>
-                        </div>
-                      </div>
+                      ))}
                     </div>
+                  </div>
+                </Card>
+              </TabsContent>
+            ))}
+          </Tabs>
+        </div>
+      </section>
+
+      <section className="px-4 py-20 sm:px-6 lg:px-8 lg:py-28" id={ids.coaches}>
+        <div className="mx-auto max-w-[1440px]">
+          <SectionHeader
+            description={content.coaches.description}
+            eyebrow={content.coaches.eyebrow}
+            title={content.coaches.title}
+          />
+
+          <div className="mt-10 grid gap-5 lg:grid-cols-3">
+            {content.coaches.items.map((coach) => (
+              <Card className="overflow-hidden p-0" key={coach.name} variant="dark">
+                <div className="relative min-h-[22rem]">
+                  <Image
+                    alt={coach.name}
+                    className="object-cover"
+                    fill
+                    sizes="(max-width: 1280px) 100vw, 30vw"
+                    src={coach.image}
+                  />
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(5,8,22,0.06),rgba(5,8,22,0.3)_36%,rgba(5,8,22,0.92)_100%)]" />
+                  <div className="absolute inset-x-5 bottom-5">
+                    <Badge className="border-white/12 bg-white/10 text-white/82">{coach.specialty}</Badge>
                   </div>
                 </div>
-              </Surface>
-            </RevealCta>
-
-            <footer className="mt-8 flex flex-col gap-5 border-t border-[color:var(--gym-line)] pt-6 text-sm text-[color:var(--gym-muted)] sm:flex-row sm:items-center sm:justify-between">
-              <p className="max-w-[44rem] leading-7">{demo.footer.tagline}</p>
-              <div className="flex flex-wrap gap-3">
-                {demo.footer.links.map((item) => (
-                  shouldUseDocumentNavigationHref(item.href) ? (
-                    <a
-                      className="rounded-full border border-[color:var(--gym-line)] bg-white/[0.04] px-4 py-2 text-[11px] uppercase tracking-[0.22em] text-[color:var(--gym-ink)] transition duration-300 hover:bg-white/[0.08]"
-                      href={item.href}
-                      key={item.href}
-                    >
-                      {item.label}
-                    </a>
-                  ) : (
-                    <Link
-                      className="rounded-full border border-[color:var(--gym-line)] bg-white/[0.04] px-4 py-2 text-[11px] uppercase tracking-[0.22em] text-[color:var(--gym-ink)] transition duration-300 hover:bg-white/[0.08]"
-                      href={item.href}
-                      key={item.href}
-                    >
-                      {item.label}
-                    </Link>
-                  )
-                ))}
-              </div>
-            </footer>
+                <div className="p-6 sm:p-7">
+                  <p className="text-[11px] uppercase tracking-[0.26em] text-white/44">{coach.role}</p>
+                  <h3 className="mt-4 font-display text-[1.9rem] leading-none tracking-[-0.04em] text-white">{coach.name}</h3>
+                  <p className="mt-4 text-sm leading-7 text-white/72">{coach.bio}</p>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {coach.chips.map((chip) => (
+                      <Badge className="text-white/64" key={chip}>
+                        {chip}
+                      </Badge>
+                    ))}
+                  </div>
+                </div>
+              </Card>
+            ))}
           </div>
-        </section>
-      </div>
-      <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
+        </div>
+      </section>
+
+      <section className="px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+        <div className="mx-auto max-w-[1440px]">
+          <SectionHeader
+            align="center"
+            description={content.results.description}
+            eyebrow={content.results.eyebrow}
+            title={content.results.title}
+          />
+
+          <div className="mt-10 grid gap-5 xl:grid-cols-2">
+            {content.results.stories.map((story) => (
+              <Card className="border-white/10 bg-[linear-gradient(180deg,rgba(9,16,18,0.92),rgba(9,15,20,0.8))] text-white" key={story.name} variant="dark">
+                <div className="flex flex-wrap items-center gap-3">
+                  <Badge className="border-[#ff7e52]/22 bg-[#ff7e52]/10 text-[#ffb08f]">{story.duration}</Badge>
+                  <p className="text-[11px] uppercase tracking-[0.26em] text-white/46">{story.name}</p>
+                </div>
+                <h3 className="mt-5 font-display text-[2rem] leading-[0.94] tracking-[-0.04em] text-white">{story.headline}</h3>
+
+                <div className="mt-6 grid gap-4 md:grid-cols-2">
+                  <div className="rounded-[24px] border border-white/10 bg-white/5 p-5">
+                    <p className="text-[11px] uppercase tracking-[0.26em] text-white/44">{story.beforeLabel}</p>
+                    <p className="mt-4 text-sm leading-7 text-white/72">{story.before}</p>
+                  </div>
+                  <div className="rounded-[24px] border border-[#d6ff57]/16 bg-[#d6ff57]/8 p-5">
+                    <p className="text-[11px] uppercase tracking-[0.26em] text-[#d6ff57]">{story.afterLabel}</p>
+                    <p className="mt-4 text-sm leading-7 text-white/78">{story.after}</p>
+                  </div>
+                </div>
+
+                <div className="mt-6 rounded-[24px] border border-white/10 bg-white/5 px-5 py-4 text-sm leading-7 text-white/72">
+                  {story.result}
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+        <div className="mx-auto max-w-[1440px]">
+          <SectionHeader
+            description={content.testimonials.description}
+            eyebrow={content.testimonials.eyebrow}
+            title={content.testimonials.title}
+          />
+
+          <div className="mt-10 grid gap-5 lg:grid-cols-3">
+            {content.testimonials.items.map((item) => (
+              <Card className="h-full border-white/10 bg-[linear-gradient(180deg,rgba(9,16,18,0.92),rgba(9,15,20,0.8))] text-white" key={`${item.author}-${item.highlight}`} variant="dark">
+                <p className="text-base leading-8 text-white/82">“{item.quote}”</p>
+                <div className="mt-8 border-t border-white/10 pt-5">
+                  <p className="font-medium text-white">{item.author}</p>
+                  <p className="mt-2 text-sm leading-7 text-white/60">{item.role}</p>
+                  <Badge className="mt-4 text-white/68">{item.highlight}</Badge>
+                </div>
+              </Card>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <section className="px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+        <div className="mx-auto max-w-[1440px]">
+          <SectionHeader
+            align="center"
+            description={content.faq.description}
+            eyebrow={content.faq.eyebrow}
+            title={content.faq.title}
+          />
+
+          <Accordion className="mx-auto mt-10 max-w-4xl">
+            {content.faq.items.map((item, index) => (
+              <AccordionItem defaultOpen={index === 0} key={item.question}>
+                <AccordionTrigger>{item.question}</AccordionTrigger>
+                <AccordionContent>{item.answer}</AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </div>
+      </section>
+
+      <section className="px-4 py-20 sm:px-6 lg:px-8 lg:py-28" id={ids.trial}>
+        <div className="mx-auto max-w-[1440px]">
+          <div className="grid gap-8 xl:grid-cols-[0.72fr_1.28fr]">
+            <div>
+              <SectionHeader
+                description={content.trial.description}
+                eyebrow={content.trial.eyebrow}
+                title={content.trial.title}
+              />
+              <Card className="mt-8 border-[#d6ff57]/16 bg-[#d6ff57]/8 text-white" variant="dark">
+                <h3 className="font-display text-[1.8rem] leading-none tracking-[-0.04em] text-white">
+                  {content.trial.sideCardTitle}
+                </h3>
+                <p className="mt-4 text-sm leading-7 text-white/72">{content.trial.sideCardBody}</p>
+                <div className="mt-6 space-y-3">
+                  {content.trial.sideCardBullets.map((bullet) => (
+                    <div className="flex items-start gap-3 text-sm text-white/78" key={bullet}>
+                      <span className="mt-0.5 inline-flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-white/10">
+                        <Check aria-hidden="true" className="h-3.5 w-3.5 text-[#d6ff57]" />
+                      </span>
+                      <span>{bullet}</span>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            </div>
+
+            <Card className="border-white/10 bg-[linear-gradient(180deg,rgba(9,16,18,0.92),rgba(9,15,20,0.8))] text-white" variant="dark">
+              <ContactForm
+                defaultSubject={locale === "en" ? "Gym trial request" : "Solicitud de prueba gimnasio"}
+                expectationText={content.trial.expectationText}
+                hideSubject
+                introEyebrow={content.trial.formIntroEyebrow}
+                introText={content.trial.formIntroText}
+                messageLabel={content.trial.messageLabel}
+                messagePlaceholder={content.trial.messagePlaceholder}
+                showAttachments={false}
+                source="demo-gym-fitness-trial"
+                submitLabel={content.trial.submitLabel}
+                successTitle={content.trial.successTitle}
+              />
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      <section className="px-4 py-20 sm:px-6 lg:px-8 lg:py-28">
+        <div className="mx-auto grid max-w-[1440px] gap-6 xl:grid-cols-[0.76fr_1.24fr]">
+          <SectionHeader
+            description={content.location.description}
+            eyebrow={content.location.eyebrow}
+            title={content.location.title}
+          />
+
+          <div className="grid gap-5 md:grid-cols-3">
+            <Card className="border-white/10 bg-[linear-gradient(180deg,rgba(9,16,18,0.92),rgba(9,15,20,0.8))] text-white" variant="dark">
+              <MapPin aria-hidden="true" className="h-5 w-5 text-[#d6ff57]" />
+              <p className="mt-5 text-[11px] uppercase tracking-[0.26em] text-white/44">{content.location.addressLabel}</p>
+              <p className="mt-3 text-sm leading-7 text-white/76">{content.location.address}</p>
+            </Card>
+            <Card className="border-white/10 bg-[linear-gradient(180deg,rgba(9,16,18,0.92),rgba(9,15,20,0.8))] text-white" variant="dark">
+              <Clock3 aria-hidden="true" className="h-5 w-5 text-[#d6ff57]" />
+              <p className="mt-5 text-[11px] uppercase tracking-[0.26em] text-white/44">{content.location.hoursLabel}</p>
+              <p className="mt-3 text-sm leading-7 text-white/76">{content.location.hours}</p>
+            </Card>
+            <Card className="border-white/10 bg-[linear-gradient(180deg,rgba(9,16,18,0.92),rgba(9,15,20,0.8))] text-white" variant="dark">
+              <Phone aria-hidden="true" className="h-5 w-5 text-[#d6ff57]" />
+              <p className="mt-5 text-[11px] uppercase tracking-[0.26em] text-white/44">{content.location.contactLabel}</p>
+              <p className="mt-3 text-sm leading-7 text-white/76">{content.location.contact}</p>
+            </Card>
+          </div>
+        </div>
+
+        <div className="mx-auto mt-5 grid max-w-[1440px] gap-3 md:grid-cols-3">
+          {content.location.details.map((detail) => (
+            <div
+              className="rounded-[24px] border border-white/10 bg-white/6 px-5 py-4 text-sm leading-7 text-white/68"
+              key={detail}
+            >
+              {detail}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      <section className="px-4 pb-20 pt-10 sm:px-6 sm:pb-24 lg:px-8 lg:pb-32">
+        <div className="mx-auto max-w-[1440px]">
+          <Card className="overflow-hidden border-[#d6ff57]/16 bg-[linear-gradient(135deg,rgba(214,255,87,0.12),rgba(255,255,255,0.04))] text-white" variant="dark">
+            <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
+              <div>
+                <Badge className="border-[#d6ff57]/22 bg-[#d6ff57]/10 text-[#d6ff57]">{content.finalCta.eyebrow}</Badge>
+                <h2 className="mt-6 max-w-[14ch] font-display text-[clamp(2.4rem,5vw,4.8rem)] leading-[0.9] tracking-[-0.05em] text-white [text-wrap:balance]">
+                  {content.finalCta.title}
+                </h2>
+                <p className="mt-5 max-w-[54ch] text-base leading-8 text-white/74">{content.finalCta.description}</p>
+              </div>
+              <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:justify-end">
+                <Button data-analytics-event="cta_final_demo_clicked" href={demo.quoteHref}>
+                  {content.finalCta.primaryCta}
+                  <ArrowRight aria-hidden="true" className="ml-2 h-4 w-4" />
+                </Button>
+                <Button data-analytics-event="cta_final_trial_clicked" href={trialHref} variant="secondary">
+                  {content.finalCta.secondaryCta}
+                </Button>
+              </div>
+            </div>
+          </Card>
+        </div>
+      </section>
+
+      <CatalogDemoBridge
+        backHref={demo.backHref}
+        businessName={demo.pageMeta.businessName}
+        className="pt-0"
+        quoteHref={demo.quoteHref}
+        sector={demo.pageMeta.sector}
+      />
     </main>
   );
 }

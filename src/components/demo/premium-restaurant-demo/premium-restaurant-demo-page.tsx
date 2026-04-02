@@ -1,35 +1,24 @@
-"use client";
-
-import type { CSSProperties, ReactNode } from "react";
+import type { CSSProperties } from "react";
 import Image from "next/image";
-import Link from "next/link";
-import { motion, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowUpRight, Check, Clock3, Mail, MapPin, PhoneCall, Sparkles } from "lucide-react";
+import { ArrowLeft, ArrowUpRight, CalendarDays, Check, ChevronDown, Clock3, Mail, MapPin, PhoneCall, Sparkles, Star, Users } from "lucide-react";
 
 import { CatalogDemoBridge } from "@/components/demo/catalog-demo-bridge";
+import { RestaurantReservationForm } from "@/components/demo/premium-restaurant-demo/restaurant-reservation-form";
+import { LocalizedLink } from "@/components/i18n/localized-link";
 import { AnimatedGrid } from "@/components/motion/stagger";
 import { Reveal, RevealCta, RevealImage, RevealText } from "@/components/motion/reveal";
-import { premiumRestaurantDemo, type PremiumRestaurantDemoDefinition } from "@/lib/demo/premium-restaurant-demo";
-import {
-  getSimilarRequestHrefFromQuoteHref,
-  shouldUseDocumentNavigationHref
-} from "@/lib/marketing/similar-request";
+import { Badge } from "@/components/ui/badge";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { cn } from "@/lib/utils";
+import {
+  premiumRestaurantDemo,
+  type PremiumRestaurantDemoDefinition
+} from "@/lib/demo/premium-restaurant-demo";
+import { getSimilarRequestHrefFromQuoteHref } from "@/lib/marketing/similar-request";
 
-type PremiumRestaurantDemoPageProps = {
-  demo?: PremiumRestaurantDemoDefinition;
-};
-
-const containerClass = "mx-auto w-full max-w-[1600px] px-4 sm:px-6 lg:px-8";
-const sectionClass = "relative py-16 sm:py-20 lg:py-28";
-const displayFontClass = "[font-family:var(--restaurant-font-display)]";
-const bodyFontClass = "[font-family:var(--restaurant-font-body)]";
-const panelClass =
-  "rounded-[32px] border border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)] shadow-[0_30px_110px_rgba(6,2,1,0.34)] backdrop-blur-2xl";
-const softPanelClass =
-  "rounded-[28px] border border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel-soft)] shadow-[0_20px_70px_rgba(6,2,1,0.22)] backdrop-blur-2xl";
-const pillClass =
-  "inline-flex items-center gap-2 rounded-full border border-[color:var(--restaurant-line)] bg-white/7 px-4 py-2 text-[10px] font-medium uppercase tracking-[0.3em] text-[color:var(--restaurant-muted)]";
+const containerClass = "mx-auto w-full max-w-[1560px] px-4 sm:px-6 lg:px-8";
+const sectionClass = "relative py-16 sm:py-20 lg:py-24";
 
 function getThemeStyle(demo: PremiumRestaurantDemoDefinition): CSSProperties {
   const palette = demo.palette;
@@ -49,572 +38,843 @@ function getThemeStyle(demo: PremiumRestaurantDemoDefinition): CSSProperties {
     ["--restaurant-olive" as string]: palette.olive,
     ["--restaurant-saffron" as string]: palette.saffron,
     ["--restaurant-cocoa" as string]: palette.cocoa,
-    ["--restaurant-cta-ink" as string]: palette.ctaInk,
-    ["--restaurant-font-display" as string]:
-      "\"Cormorant Garamond\", \"Iowan Old Style\", \"Palatino Linotype\", Georgia, serif",
-    ["--restaurant-font-body" as string]: "\"Avenir Next\", \"Plus Jakarta Sans\", \"Segoe UI\", sans-serif"
+    ["--restaurant-cta-ink" as string]: palette.ctaInk
   };
 }
 
-function RestaurantButton({
-  href,
+function RestaurantBadge({
   children,
-  variant = "primary",
   className
 }: {
-  href: string;
-  children: ReactNode;
-  variant?: "primary" | "secondary" | "ghost";
+  children: React.ReactNode;
   className?: string;
 }) {
-  const classes =
-    variant === "primary"
-      ? "border-transparent bg-[linear-gradient(135deg,var(--restaurant-accent),var(--restaurant-accent-strong))] text-[color:var(--restaurant-cta-ink)] shadow-[0_18px_44px_rgba(207,125,76,0.28)] hover:-translate-y-0.5 hover:brightness-105"
-      : variant === "secondary"
-        ? "border border-[color:var(--restaurant-line-strong)] bg-white/8 text-[color:var(--restaurant-ink)] hover:-translate-y-0.5 hover:bg-white/12"
-        : "border border-transparent bg-transparent text-[color:var(--restaurant-muted)] hover:bg-white/8 hover:text-[color:var(--restaurant-ink)]";
-
-  const classNames = cn(
-    "inline-flex min-h-12 items-center justify-center gap-2 rounded-full px-6 text-sm font-medium tracking-[0.04em] transition duration-300",
-    classes,
-    className
-  );
-
-  if (shouldUseDocumentNavigationHref(href)) {
-    return (
-      <a className={classNames} href={href}>
-        {children}
-      </a>
-    );
-  }
-
   return (
-    <Link className={classNames} href={href}>
+    <Badge
+      className={cn(
+        "border-[color:var(--restaurant-line)] bg-white/6 text-[color:var(--restaurant-muted)]",
+        className
+      )}
+    >
       {children}
-    </Link>
+    </Badge>
   );
 }
 
-function SectionIntro({
+function SectionHeading({
   eyebrow,
   title,
-  body,
-  align = "left"
+  body
 }: {
   eyebrow: string;
   title: string;
   body: string;
-  align?: "left" | "center";
 }) {
   return (
-    <div className={cn("max-w-3xl", align === "center" ? "mx-auto text-center" : undefined)}>
-      <Reveal preset="metric">
-        <span className={cn(pillClass, align === "center" ? "justify-center" : undefined)}>
-          <Sparkles className="h-3.5 w-3.5 text-[color:var(--restaurant-accent-strong)]" />
-          {eyebrow}
-        </span>
+    <div className="max-w-3xl">
+      <Reveal preset="metric" className="text-[11px] uppercase tracking-[0.32em] text-[color:var(--restaurant-accent-strong)]">
+        {eyebrow}
       </Reveal>
-      <RevealText
-        as="h2"
-        className={cn(
-          displayFontClass,
-          "mt-5 text-[clamp(3rem,5vw,5.4rem)] leading-[0.9] tracking-[-0.055em] text-[color:var(--restaurant-ink)]",
-          align === "center" ? "mx-auto max-w-[12ch]" : "max-w-[12ch]"
-        )}
-      >
+      <RevealText as="h2" className="mt-5 font-display text-[clamp(2.6rem,5vw,4.8rem)] leading-[0.9] tracking-[-0.055em] text-[color:var(--restaurant-ink)]" delay={0.04}>
         {title}
       </RevealText>
-      <Reveal as="p" className={cn(bodyFontClass, "mt-5 text-base leading-8 text-[color:var(--restaurant-muted)] sm:text-lg")} delay={0.08} preset="text">
+      <Reveal as="p" className="mt-5 text-base leading-8 text-[color:var(--restaurant-muted)] sm:text-lg" delay={0.08} preset="text">
         {body}
       </Reveal>
     </div>
   );
 }
 
-function MarqueeStrip({ items }: { items: string[] }) {
-  const reduceMotion = useReducedMotion();
-  const repeated = [...items, ...items, ...items];
+function FooterAnchor({
+  href,
+  label
+}: {
+  href: string;
+  label: string;
+}) {
+  if (href.startsWith("#")) {
+    return (
+      <a
+        className="text-sm text-[color:var(--restaurant-muted)] transition duration-300 hover:text-[color:var(--restaurant-ink)]"
+        href={href}
+      >
+        {label}
+      </a>
+    );
+  }
 
   return (
-    <div className="overflow-hidden rounded-full border border-[color:var(--restaurant-line)] bg-[rgba(255,255,255,0.05)] py-3 shadow-[inset_0_1px_0_rgba(255,255,255,0.05)]">
-      <motion.div
-        animate={reduceMotion ? undefined : { x: ["0%", "-33.333%"] }}
-        className="flex w-max min-w-full gap-3 pr-3"
-        transition={{ duration: 28, ease: "linear", repeat: Infinity }}
-      >
-        {repeated.map((item, index) => (
-          <span
-            className="inline-flex items-center gap-3 rounded-full border border-[color:var(--restaurant-line)] bg-[rgba(255,255,255,0.05)] px-4 py-1.5 text-[11px] uppercase tracking-[0.24em] text-[color:var(--restaurant-muted)]"
-            key={`${item}-${index}`}
-          >
-            <span className="h-2 w-2 rounded-full bg-[color:var(--restaurant-accent)]" />
-            {item}
-          </span>
-        ))}
-      </motion.div>
-    </div>
+    <LocalizedLink
+      className="text-sm text-[color:var(--restaurant-muted)] transition duration-300 hover:text-[color:var(--restaurant-ink)]"
+      href={href}
+    >
+      {label}
+    </LocalizedLink>
   );
 }
 
-function TopBar({ demo }: { demo: PremiumRestaurantDemoDefinition }) {
+export function PremiumRestaurantDemoPage({
+  demo = premiumRestaurantDemo
+}: {
+  demo?: PremiumRestaurantDemoDefinition;
+}) {
+  const isEnglish = demo.pageMeta.sector === "Restaurants";
+  const uiCopy = {
+    address: isEnglish ? "Address" : "Dirección",
+    openingHours: isEnglish ? "Opening hours" : "Horarios",
+    phone: isEnglish ? "Phone" : "Teléfono",
+    reviews: isEnglish ? "Reviews" : "Reseñas",
+    visitNotes: isEnglish ? "Visit notes" : "Notas de visita",
+    email: "Email"
+  };
+  const contactHref = getSimilarRequestHrefFromQuoteHref(demo.quoteHref, {
+    modelName: demo.pageMeta.businessName
+  });
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@type": "Restaurant",
+    name: demo.pageMeta.businessName,
+    description: demo.demoDescription,
+    servesCuisine: demo.pageMeta.cuisine,
+    priceRange: demo.pageMeta.priceRange,
+    telephone: demo.visit.phone,
+    email: demo.visit.email,
+    acceptsReservations: true,
+    image: [demo.hero.image, demo.story.image, demo.gallery.items[0]?.image].filter(Boolean),
+    address: {
+      "@type": "PostalAddress",
+      ...demo.contact.structuredAddress
+    },
+    openingHoursSpecification: demo.contact.structuredHours.map((item) => ({
+      "@type": "OpeningHoursSpecification",
+      dayOfWeek: `https://schema.org/${item.dayOfWeek}`,
+      opens: item.opens,
+      closes: item.closes
+    })),
+    sameAs: demo.contact.social.map((item) => item.href)
+  };
+
   return (
-    <div className="sticky top-0 z-40 px-3 pt-3 sm:px-6 sm:pt-5 lg:px-8">
-      <div className={containerClass}>
-        <div className="flex items-center justify-between gap-3 rounded-full border border-[color:var(--restaurant-line)] bg-[rgba(22,13,11,0.72)] px-3 py-3 shadow-[0_18px_42px_rgba(6,2,1,0.3)] backdrop-blur-2xl sm:px-5">
+    <>
+      <script
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
+        type="application/ld+json"
+      />
+      <main
+        className="relative min-h-screen overflow-x-hidden bg-[color:var(--restaurant-bg)] text-[color:var(--restaurant-ink)]"
+        style={getThemeStyle(demo)}
+      >
+      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(234,185,114,0.12),transparent_28%),radial-gradient(circle_at_16%_18%,rgba(201,111,67,0.16),transparent_20%),radial-gradient(circle_at_84%_14%,rgba(104,112,85,0.16),transparent_18%)]" />
+      <div className="pointer-events-none absolute inset-0 opacity-15 [background-image:linear-gradient(to_right,rgba(255,255,255,0.04)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] [background-size:120px_120px]" />
+
+      <div className="sticky top-0 z-40 border-b border-[color:var(--restaurant-line)] bg-[rgba(17,11,9,0.82)] backdrop-blur-2xl">
+        <div className={cn(containerClass, "flex items-center justify-between gap-4 py-4")}>
           <div className="flex min-w-0 items-center gap-3">
-            <Link
-              className="inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-sm text-[color:var(--restaurant-muted)] transition duration-300 hover:bg-white/8 hover:text-[color:var(--restaurant-ink)]"
+            <LocalizedLink
+              className="inline-flex items-center gap-2 rounded-full border border-[color:var(--restaurant-line)] bg-white/6 px-4 py-2 text-sm text-[color:var(--restaurant-muted)] transition duration-300 hover:bg-white/10 hover:text-[color:var(--restaurant-ink)]"
               href={demo.backHref}
             >
               <ArrowLeft className="h-4 w-4" />
-              Volver
-            </Link>
+              {demo.pageMeta.sector}
+            </LocalizedLink>
             <div className="min-w-0">
-              <p className="truncate text-[11px] uppercase tracking-[0.28em] text-[color:var(--restaurant-muted)]">Restaurant demo</p>
-              <p className="truncate text-sm font-medium text-[color:var(--restaurant-ink)]">{demo.model.name}</p>
+              <p className="truncate text-[10px] uppercase tracking-[0.26em] text-[color:var(--restaurant-muted)]">
+                {demo.demoTitle}
+              </p>
+              <p className="truncate text-sm font-medium text-[color:var(--restaurant-ink)]">
+                {demo.pageMeta.businessName}
+              </p>
             </div>
           </div>
 
           <nav className="hidden items-center gap-2 lg:flex">
             {demo.navigation.map((item) => (
-              <Link
-                className="rounded-full px-4 py-2 text-xs uppercase tracking-[0.22em] text-[color:var(--restaurant-muted)] transition duration-300 hover:bg-white/8 hover:text-[color:var(--restaurant-ink)]"
+              <a
+                className="motion-pill rounded-full px-4 py-2 text-xs uppercase tracking-[0.22em] text-[color:var(--restaurant-muted)] transition duration-300 hover:bg-white/8 hover:text-[color:var(--restaurant-ink)]"
                 href={item.href}
                 key={item.href}
               >
                 {item.label}
-              </Link>
+              </a>
             ))}
           </nav>
 
-          <RestaurantButton
-            className="min-h-10 px-4 text-xs sm:px-5 sm:text-sm"
-            href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}
+          <Button
+            className="min-h-10 px-4 text-xs sm:text-sm"
+            data-cta="restaurant-top-booking"
+            href="#booking"
             variant="secondary"
           >
-            Pedir algo similar
-          </RestaurantButton>
+            {demo.pageMeta.primaryCta}
+          </Button>
         </div>
       </div>
-    </div>
-  );
-}
 
-function StatCard({ label, value }: { label: string; value: string }) {
-  return (
-    <div className={cn(softPanelClass, "px-4 py-4 sm:px-5")}>
-      <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--restaurant-muted)]">{label}</p>
-      <p className={cn(displayFontClass, "mt-3 text-[2rem] leading-[0.92] tracking-[-0.05em] text-[color:var(--restaurant-ink)]")}>{value}</p>
-    </div>
-  );
-}
-
-function SignatureCard({ item }: { item: PremiumRestaurantDemoDefinition["signatures"]["items"][number] }) {
-  return (
-    <article className={cn(panelClass, "h-full overflow-hidden")}>
-      <div className="relative aspect-[1/1.08] overflow-hidden">
-        <Image alt={item.name} className="object-cover" fill sizes="(min-width: 1024px) 28vw, 100vw" src={item.image} />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(22,13,11,0.04),rgba(22,13,11,0.2)_36%,rgba(22,13,11,0.74)_100%)]" />
-        <div className="absolute inset-x-5 bottom-5">
-          <div className="flex items-center justify-between gap-3">
-            <span className="inline-flex items-center rounded-full border border-white/14 bg-white/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.24em] text-white/84">
-              {item.course}
-            </span>
-            <span className="text-sm font-medium uppercase tracking-[0.18em] text-white/84">{item.price}</span>
-          </div>
-        </div>
-      </div>
-      <div className="space-y-3 p-5 sm:p-6">
-        <h3 className={cn(displayFontClass, "text-[2rem] leading-[0.96] tracking-[-0.04em] text-[color:var(--restaurant-ink)]")}>{item.name}</h3>
-        <p className={cn(bodyFontClass, "text-sm leading-7 text-[color:var(--restaurant-muted)]")}>{item.description}</p>
-        <div className="flex flex-wrap gap-2">
-          {item.tags.map((tag) => (
-            <span className="rounded-full border border-[color:var(--restaurant-line)] bg-white/6 px-3 py-1 text-[10px] uppercase tracking-[0.22em] text-[color:var(--restaurant-muted)]" key={tag}>
-              {tag}
-            </span>
-          ))}
-        </div>
-        <div className="border-t border-[color:var(--restaurant-line)] pt-4 text-[11px] uppercase tracking-[0.22em] text-[color:var(--restaurant-accent-strong)]">
-          {item.note}
-        </div>
-      </div>
-    </article>
-  );
-}
-
-function MenuCategoryCard({ item }: { item: PremiumRestaurantDemoDefinition["menu"]["categories"][number] }) {
-  return (
-    <article className={cn(softPanelClass, "h-full p-5 sm:p-6")}>
-      <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--restaurant-accent-strong)]">{item.eyebrow}</p>
-      <h3 className={cn(displayFontClass, "mt-3 text-[2rem] leading-[0.96] tracking-[-0.04em] text-[color:var(--restaurant-ink)]")}>{item.title}</h3>
-      <p className={cn(bodyFontClass, "mt-3 text-sm leading-7 text-[color:var(--restaurant-muted)]")}>{item.summary}</p>
-      <div className="mt-6 grid gap-4 border-t border-[color:var(--restaurant-line)] pt-5">
-        {item.items.map((entry) => (
-          <div className="grid gap-2 border-b border-[color:var(--restaurant-line)] pb-4 last:border-b-0 last:pb-0" key={entry.name}>
-            <div className="flex items-start justify-between gap-4">
-              <p className="text-sm font-medium uppercase tracking-[0.12em] text-[color:var(--restaurant-ink)]">{entry.name}</p>
-              <span className="shrink-0 text-sm font-medium text-[color:var(--restaurant-accent-strong)]">{entry.price}</span>
-            </div>
-            <p className="text-sm leading-7 text-[color:var(--restaurant-muted)]">{entry.detail}</p>
-          </div>
-        ))}
-      </div>
-    </article>
-  );
-}
-
-function GalleryCard({ item }: { item: PremiumRestaurantDemoDefinition["gallery"]["items"][number] }) {
-  return (
-    <article className={cn(panelClass, "overflow-hidden", item.span)}>
-      <div className="relative aspect-[1.08/1] sm:aspect-[1.18/1]">
-        <Image alt={item.title} className="object-cover" fill sizes="(min-width: 1024px) 48vw, 100vw" src={item.image} />
-        <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(22,13,11,0.04),rgba(22,13,11,0.18)_34%,rgba(22,13,11,0.76)_100%)]" />
-      </div>
-      <div className="space-y-3 p-5 sm:p-6">
-        <h3 className={cn(displayFontClass, "text-[2rem] leading-[0.96] tracking-[-0.04em] text-[color:var(--restaurant-ink)]")}>{item.title}</h3>
-        <p className={cn(bodyFontClass, "text-sm leading-7 text-[color:var(--restaurant-muted)]")}>{item.caption}</p>
-      </div>
-    </article>
-  );
-}
-
-export function PremiumRestaurantDemoPage({ demo = premiumRestaurantDemo }: PremiumRestaurantDemoPageProps) {
-  return (
-    <main
-      className={cn(bodyFontClass, "relative min-h-screen overflow-hidden bg-[color:var(--restaurant-bg)] pb-24 text-[color:var(--restaurant-ink)] sm:pb-0")}
-      style={getThemeStyle(demo)}
-    >
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(239,187,104,0.1),transparent_28%),radial-gradient(circle_at_14%_18%,rgba(207,125,76,0.16),transparent_20%),radial-gradient(circle_at_84%_16%,rgba(113,117,84,0.18),transparent_20%)]" />
-      <div className="pointer-events-none absolute inset-0 opacity-20 [background-image:linear-gradient(to_right,rgba(255,255,255,0.035)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.03)_1px,transparent_1px)] [background-size:128px_128px]" />
-
-      <TopBar demo={demo} />
-
-      <section className="relative overflow-hidden pb-14 pt-10 sm:pb-16 sm:pt-12 lg:pb-24 lg:pt-16">
+      <section className="relative overflow-hidden pb-14 pt-10 sm:pb-18 sm:pt-14 lg:pb-24 lg:pt-18">
         <div className={containerClass}>
-          <div className="grid gap-10 lg:grid-cols-[0.98fr_1.02fr] lg:items-start lg:gap-8 xl:gap-12">
+          <div className="grid gap-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-start lg:gap-8 xl:gap-12">
             <div className="space-y-8 lg:pt-8">
               <Reveal preset="metric">
-                <span className={pillClass}>{demo.hero.eyebrow}</span>
+                <RestaurantBadge className="w-fit justify-center text-[10px] tracking-[0.3em]">
+                <Sparkles className="mr-2 h-3.5 w-3.5 text-[color:var(--restaurant-accent-strong)]" />
+                {demo.hero.eyebrow}
+                </RestaurantBadge>
               </Reveal>
-              <RevealText
-                as="h1"
-                className={cn(displayFontClass, "max-w-[11ch] text-[clamp(3.4rem,8vw,7.2rem)] leading-[0.84] tracking-[-0.065em] text-[color:var(--restaurant-ink)]")}
-                delay={0.04}
-              >
+
+              <RevealText as="h1" className="max-w-[11ch] font-display text-[clamp(3.4rem,8vw,7rem)] leading-[0.82] tracking-[-0.07em] text-[color:var(--restaurant-ink)]" delay={0.04}>
                 {demo.hero.title}
               </RevealText>
-              <Reveal as="p" className="max-w-[36rem] text-lg leading-8 text-[color:var(--restaurant-ink)] opacity-84 sm:text-[1.15rem]" delay={0.08} preset="text">
+
+              <Reveal as="p" className="max-w-[38rem] text-lg leading-8 text-[color:var(--restaurant-ink)] opacity-90 sm:text-[1.15rem]" delay={0.08} preset="text">
                 {demo.hero.statement}
               </Reveal>
-              <Reveal as="p" className="max-w-[38rem] text-base leading-8 text-[color:var(--restaurant-muted)]" delay={0.12} preset="text">
+
+              <Reveal as="p" className="max-w-[40rem] text-base leading-8 text-[color:var(--restaurant-muted)]" delay={0.12} preset="text">
                 {demo.hero.description}
               </Reveal>
 
-              <div className="flex flex-wrap gap-2">
+              <Reveal className="flex flex-wrap gap-2.5" delay={0.16} preset="metric">
                 {demo.hero.badges.map((badge) => (
-                  <Reveal className="inline-flex" delay={0.14} key={badge} preset="metric">
-                    <span className="rounded-full border border-[color:var(--restaurant-line)] bg-white/6 px-3 py-1.5 text-[11px] uppercase tracking-[0.22em] text-[color:var(--restaurant-muted)]">
-                      {badge}
-                    </span>
-                  </Reveal>
+                  <RestaurantBadge key={badge}>{badge}</RestaurantBadge>
                 ))}
-              </div>
+              </Reveal>
 
-              <RevealCta className="flex flex-col gap-3 sm:flex-row" delay={0.18}>
-                <RestaurantButton href="#booking">{demo.pageMeta.primaryCta}</RestaurantButton>
-                <RestaurantButton href="#menu" variant="secondary">
+              <RevealCta className="flex flex-col gap-3 sm:flex-row" delay={0.2}>
+                <Button
+                  className="min-h-14 px-7 text-base"
+                  data-analytics-event="restaurant_primary_booking_cta"
+                  data-cta="restaurant-hero-booking"
+                  href="#booking"
+                >
+                  {demo.pageMeta.primaryCta}
+                </Button>
+                <Button
+                  className="min-h-14 px-7 text-base"
+                  data-cta="restaurant-hero-menu"
+                  href="#menu"
+                  variant="secondary"
+                >
                   {demo.pageMeta.secondaryCta}
-                </RestaurantButton>
+                </Button>
               </RevealCta>
 
-              <AnimatedGrid className="grid gap-4 sm:grid-cols-3" delay={0.22} preset="metric">
+              <AnimatedGrid className="grid gap-4 sm:grid-cols-3" delay={0.24} preset="metric">
                 {demo.hero.stats.map((item) => (
-                  <StatCard key={item.label} label={item.label} value={item.value} />
+                  <Card
+                    className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel-soft)] p-5 text-[color:var(--restaurant-ink)]"
+                    key={item.label}
+                    variant="dark"
+                  >
+                    <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--restaurant-muted)]">
+                      {item.label}
+                    </p>
+                    <p className="mt-3 font-display text-[2.3rem] leading-[0.92] tracking-[-0.05em]">
+                      {item.value}
+                    </p>
+                  </Card>
                 ))}
               </AnimatedGrid>
             </div>
 
             <div className="grid gap-5 lg:grid-cols-[1.16fr_0.84fr]">
-              <RevealImage className={cn(panelClass, "overflow-hidden p-4 sm:p-5 lg:row-span-2")} delay={0.08}>
-                <div className="relative overflow-hidden rounded-[28px] border border-white/10">
-                  <div className="relative aspect-[0.96/1.12] sm:aspect-[1.12/1] lg:aspect-[0.9/1]">
-                    <Image alt={`${demo.pageMeta.businessName} hero`} className="object-cover" fill priority sizes="(max-width: 1024px) 100vw, 38vw" src={demo.hero.image} />
+              <Card className="overflow-hidden border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)] p-0" variant="dark">
+                <RevealImage className="motion-media relative aspect-[0.92/1.12] overflow-hidden">
+                  <Image
+                    alt={demo.pageMeta.businessName}
+                    className="object-cover"
+                    fill
+                    priority
+                    sizes="(min-width: 1024px) 40vw, 100vw"
+                    src={demo.hero.image}
+                  />
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,11,9,0.08),rgba(17,11,9,0.2)_36%,rgba(17,11,9,0.82)_100%)]" />
+                  <div className="absolute inset-x-6 bottom-6">
+                    <RestaurantBadge className="border-white/12 bg-white/10 text-white/76">
+                      {demo.pageMeta.cuisine}
+                    </RestaurantBadge>
+                    <p className="mt-4 max-w-[18ch] font-display text-[2.5rem] leading-[0.92] tracking-[-0.05em] text-white">
+                      {demo.pageMeta.tagline}
+                    </p>
                   </div>
-                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(22,13,11,0.04),rgba(22,13,11,0.2)_34%,rgba(22,13,11,0.78)_100%)]" />
-                </div>
-              </RevealImage>
+                </RevealImage>
+              </Card>
 
-              <Reveal className={cn(softPanelClass, "p-5 sm:p-6 lg:col-start-2")} delay={0.14} preset="card">
-                <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--restaurant-accent-strong)]">{demo.hero.bookingCard.label}</p>
-                <h2 className={cn(displayFontClass, "mt-3 text-[2rem] leading-[0.94] tracking-[-0.045em] text-[color:var(--restaurant-ink)]")}>{demo.hero.bookingCard.title}</h2>
-                <p className="mt-3 text-sm leading-7 text-[color:var(--restaurant-muted)]">{demo.hero.bookingCard.body}</p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {demo.hero.bookingCard.notes.map((note) => (
-                    <span className="rounded-full border border-[color:var(--restaurant-line)] bg-white/6 px-3 py-1.5 text-[10px] uppercase tracking-[0.22em] text-[color:var(--restaurant-muted)]" key={note}>
-                      {note}
-                    </span>
-                  ))}
-                </div>
-              </Reveal>
+              <AnimatedGrid className="grid gap-5" delay={0.08} preset="card">
+                <Card className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel-soft)] p-6 text-[color:var(--restaurant-ink)]" variant="dark">
+                  <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--restaurant-accent-strong)]">
+                    {demo.hero.bookingCard.label}
+                  </p>
+                  <h2 className="mt-4 font-display text-[2rem] leading-[0.94] tracking-[-0.045em]">
+                    {demo.hero.bookingCard.title}
+                  </h2>
+                  <p className="mt-4 text-sm leading-7 text-[color:var(--restaurant-muted)]">
+                    {demo.hero.bookingCard.body}
+                  </p>
+                  <div className="mt-5 grid gap-2">
+                    {demo.hero.bookingCard.notes.map((note) => (
+                      <div className="flex items-start gap-3" key={note}>
+                        <span className="mt-1 inline-flex h-6 w-6 items-center justify-center rounded-full bg-[color:var(--restaurant-accent-soft)] text-[color:var(--restaurant-accent-strong)]">
+                          <Check className="h-3.5 w-3.5" />
+                        </span>
+                        <p className="text-sm leading-7 text-[color:var(--restaurant-muted)]">
+                          {note}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
 
-              <RevealImage className="lg:col-start-2" delay={0.2}>
-                <div className={cn(panelClass, "overflow-hidden p-3 sm:p-4")}>
-                  <div className="relative overflow-hidden rounded-[24px] border border-white/10">
-                    <div className="relative aspect-[0.94/1]">
-                      <Image alt={`${demo.pageMeta.businessName} detail`} className="object-cover" fill sizes="(max-width: 1024px) 100vw, 18vw" src={demo.hero.secondaryImage} />
+                <Card className="overflow-hidden border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)] p-0" variant="dark">
+                  <div className="motion-media relative aspect-[1/1.05]">
+                    <Image
+                      alt={demo.story.title}
+                      className="object-cover"
+                      fill
+                      sizes="(min-width: 1024px) 18vw, 100vw"
+                      src={demo.hero.secondaryImage}
+                    />
+                    <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,11,9,0.06),rgba(17,11,9,0.72)_100%)]" />
+                    <div className="absolute inset-x-5 bottom-5 flex items-end justify-between gap-4">
+                      <div>
+                        <p className="text-[10px] uppercase tracking-[0.26em] text-white/68">
+                          {demo.pageMeta.businessName}
+                        </p>
+                        <p className="mt-2 font-display text-[1.8rem] leading-[0.94] tracking-[-0.045em] text-white">
+                          {demo.pageMeta.priceRange}
+                        </p>
+                      </div>
+                      <Button href="#visit" variant="secondary">
+                        {demo.visit.mapLabel}
+                      </Button>
                     </div>
-                    <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(22,13,11,0.04),rgba(22,13,11,0.26)_100%)]" />
                   </div>
-                </div>
-              </RevealImage>
-            </div>
-          </div>
-
-          <Reveal className="mt-8" delay={0.24} preset="metric">
-            <MarqueeStrip items={demo.marquee} />
-          </Reveal>
-        </div>
-      </section>
-
-      <section className={sectionClass} id="story">
-        <div className={containerClass}>
-          <div className="grid gap-8 lg:grid-cols-[1.04fr_0.96fr] lg:items-center">
-            <RevealImage>
-              <div className={cn(panelClass, "overflow-hidden p-4 sm:p-5")}>
-                <div className="relative overflow-hidden rounded-[28px] border border-white/10">
-                  <div className="relative aspect-[0.96/1.06] sm:aspect-[1.08/1]">
-                    <Image alt={`${demo.pageMeta.businessName} story`} className="object-cover" fill sizes="(max-width: 1024px) 100vw, 46vw" src={demo.story.image} />
-                  </div>
-                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(22,13,11,0.04),rgba(22,13,11,0.22)_42%,rgba(22,13,11,0.74)_100%)]" />
-                </div>
-              </div>
-            </RevealImage>
-
-            <div className="space-y-6">
-              <SectionIntro eyebrow={demo.story.eyebrow} title={demo.story.title} body={demo.story.body} />
-              <AnimatedGrid className="grid gap-3" delay={0.06} preset="card">
-                {demo.story.points.map((point) => (
-                  <div className={cn(softPanelClass, "flex items-start gap-3 px-4 py-4")} key={point}>
-                    <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[color:var(--restaurant-accent-soft)] text-[color:var(--restaurant-accent-strong)]">
-                      <Check className="h-4 w-4" />
-                    </span>
-                    <p className="text-sm leading-7 text-[color:var(--restaurant-muted)]">{point}</p>
-                  </div>
-                ))}
+                </Card>
               </AnimatedGrid>
-              <Reveal className={cn(panelClass, "p-6 sm:p-7")} delay={0.12} preset="card">
-                <p className={cn(displayFontClass, "text-[2rem] leading-[1.02] tracking-[-0.04em] text-[color:var(--restaurant-ink)]")}>“{demo.story.quote.body}”</p>
-                <p className="mt-5 text-base font-medium text-[color:var(--restaurant-ink)]">{demo.story.quote.name}</p>
-                <p className="mt-1 text-sm text-[color:var(--restaurant-muted)]">{demo.story.quote.role}</p>
-              </Reveal>
             </div>
           </div>
-        </div>
-      </section>
 
-      <section className={sectionClass} id="signatures">
-        <div className={containerClass}>
-          <SectionIntro eyebrow="Signature menu" title={demo.signatures.heading} body={demo.signatures.body} />
-          <AnimatedGrid className="mt-10 grid gap-5 lg:grid-cols-3" delay={0.08} preset="card">
-            {demo.signatures.items.map((item) => (
-              <SignatureCard item={item} key={item.name} />
-            ))}
-          </AnimatedGrid>
+          <div className="mt-10 overflow-hidden rounded-full border border-[color:var(--restaurant-line)] bg-white/5 py-3">
+            <div className="mobile-scroll-row flex gap-3 overflow-x-auto px-3">
+              {demo.marquee.map((item) => (
+                <RestaurantBadge className="shrink-0" key={item}>
+                  {item}
+                </RestaurantBadge>
+              ))}
+            </div>
+          </div>
         </div>
       </section>
 
       <section className={sectionClass} id="menu">
         <div className={containerClass}>
-          <SectionIntro align="center" eyebrow="Full menu preview" title={demo.menu.heading} body={demo.menu.body} />
-          <AnimatedGrid className="mt-10 grid gap-5 lg:grid-cols-3" delay={0.1} preset="card">
-            {demo.menu.categories.map((item) => (
-              <MenuCategoryCard item={item} key={item.title} />
+          <SectionHeading
+            body={demo.menu.body}
+            eyebrow={demo.pageMeta.secondaryCta}
+            title={demo.menu.heading}
+          />
+
+          <AnimatedGrid className="mt-10 grid gap-5 lg:grid-cols-3" preset="card">
+            {demo.signatures.items.map((item) => (
+              <Card
+                className="overflow-hidden border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)] p-0"
+                key={item.name}
+                variant="dark"
+              >
+                <div className="relative aspect-[1/1.04] overflow-hidden">
+                  <Image
+                    alt={item.name}
+                    className="object-cover"
+                    fill
+                    sizes="(min-width: 1024px) 28vw, 100vw"
+                    src={item.image}
+                  />
+                  <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,11,9,0.04),rgba(17,11,9,0.72)_100%)]" />
+                  <div className="absolute inset-x-5 bottom-5 flex items-center justify-between gap-3">
+                    <RestaurantBadge className="border-white/12 bg-white/10 text-white/76">
+                      {item.course}
+                    </RestaurantBadge>
+                    <span className="text-sm font-medium uppercase tracking-[0.18em] text-white/84">
+                      {item.price}
+                    </span>
+                  </div>
+                </div>
+                <div className="space-y-4 p-6">
+                  <h3 className="font-display text-[2rem] leading-[0.96] tracking-[-0.04em] text-[color:var(--restaurant-ink)]">
+                    {item.name}
+                  </h3>
+                  <p className="text-sm leading-7 text-[color:var(--restaurant-muted)]">
+                    {item.description}
+                  </p>
+                  <div className="flex flex-wrap gap-2">
+                    {item.tags.map((tag) => (
+                      <RestaurantBadge key={tag}>{tag}</RestaurantBadge>
+                    ))}
+                  </div>
+                </div>
+              </Card>
             ))}
           </AnimatedGrid>
+
+          <AnimatedGrid className="mt-10 grid gap-5 lg:grid-cols-3" preset="card">
+            {demo.menu.categories.map((category) => (
+              <Card
+                className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel-soft)] p-6"
+                key={category.title}
+                variant="dark"
+              >
+                <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--restaurant-accent-strong)]">
+                  {category.eyebrow}
+                </p>
+                <h3 className="mt-4 font-display text-[2rem] leading-[0.96] tracking-[-0.04em] text-[color:var(--restaurant-ink)]">
+                  {category.title}
+                </h3>
+                <p className="mt-4 text-sm leading-7 text-[color:var(--restaurant-muted)]">
+                  {category.summary}
+                </p>
+                <div className="mt-6 grid gap-4 border-t border-[color:var(--restaurant-line)] pt-5">
+                  {category.items.map((entry) => (
+                    <div className="border-b border-[color:var(--restaurant-line)] pb-4 last:border-b-0 last:pb-0" key={entry.name}>
+                      <div className="flex items-start justify-between gap-4">
+                        <p className="text-sm font-medium uppercase tracking-[0.12em] text-[color:var(--restaurant-ink)]">
+                          {entry.name}
+                        </p>
+                        <span className="shrink-0 text-sm font-medium text-[color:var(--restaurant-accent-strong)]">
+                          {entry.price}
+                        </span>
+                      </div>
+                      <p className="mt-2 text-sm leading-7 text-[color:var(--restaurant-muted)]">
+                        {entry.detail}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+            ))}
+          </AnimatedGrid>
+        </div>
+      </section>
+
+      <section className={sectionClass} id="story">
+        <div className={containerClass}>
+          <div className="grid gap-6 lg:grid-cols-[1.02fr_0.98fr] lg:items-start">
+            <Card className="overflow-hidden border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)] p-0" variant="dark">
+              <div className="relative aspect-[1.06/1]">
+                <Image
+                  alt={demo.story.title}
+                  className="object-cover"
+                  fill
+                  sizes="(min-width: 1024px) 48vw, 100vw"
+                  src={demo.story.image}
+                />
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,11,9,0.06),rgba(17,11,9,0.74)_100%)]" />
+                <div className="absolute inset-x-6 bottom-6">
+                  <p className="max-w-[18ch] font-display text-[2rem] leading-[0.96] tracking-[-0.045em] text-white">
+                    “{demo.story.quote.body}”
+                  </p>
+                  <p className="mt-5 text-base font-medium text-white">{demo.story.quote.name}</p>
+                  <p className="mt-1 text-sm text-white/68">{demo.story.quote.role}</p>
+                </div>
+              </div>
+            </Card>
+
+            <div className="grid gap-5">
+              <Card className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel-soft)]" variant="dark">
+                <SectionHeading
+                  body={demo.story.body}
+                  eyebrow={demo.story.eyebrow}
+                  title={demo.story.title}
+                />
+
+                <div className="mt-8 grid gap-4">
+                  {demo.story.points.map((point) => (
+                    <div className="flex items-start gap-3" key={point}>
+                      <span className="mt-1 inline-flex h-8 w-8 items-center justify-center rounded-full bg-[color:var(--restaurant-accent-soft)] text-[color:var(--restaurant-accent-strong)]">
+                        <Check className="h-4 w-4" />
+                      </span>
+                      <p className="text-sm leading-7 text-[color:var(--restaurant-muted)]">
+                        {point}
+                      </p>
+                    </div>
+                  ))}
+                </div>
+              </Card>
+
+              <div className="grid gap-5 md:grid-cols-3">
+                {demo.experiences.cards.map((card) => (
+                  <Card
+                    className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)] p-5"
+                    key={card.title}
+                    variant="dark"
+                  >
+                    <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--restaurant-accent-strong)]">
+                      {demo.experiences.heading}
+                    </p>
+                    <h3 className="mt-4 font-display text-[1.9rem] leading-[0.96] tracking-[-0.04em] text-[color:var(--restaurant-ink)]">
+                      {card.title}
+                    </h3>
+                    <p className="mt-4 text-sm leading-7 text-[color:var(--restaurant-muted)]">
+                      {card.body}
+                    </p>
+                  </Card>
+                ))}
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 
       <section className={sectionClass} id="gallery">
         <div className={containerClass}>
-          <SectionIntro eyebrow="Ambiance gallery" title={demo.gallery.heading} body={demo.gallery.body} />
-          <AnimatedGrid className="mt-10 grid gap-5 lg:grid-cols-12" delay={0.08} preset="card">
-            {demo.gallery.items.map((item) => (
-              <GalleryCard item={item} key={item.title} />
+          <div className="grid gap-6 lg:grid-cols-[1.02fr_0.98fr]">
+            <div>
+              <SectionHeading
+                body={demo.gallery.body}
+                eyebrow={demo.navigation[1]?.label ?? demo.pageMeta.secondaryCta}
+                title={demo.gallery.heading}
+              />
+              <div className="mt-10 grid gap-5">
+                {demo.gallery.items.map((item) => (
+                  <Card
+                    className="overflow-hidden border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)] p-0"
+                    key={item.title}
+                    variant="dark"
+                  >
+                    <div className="relative aspect-[1.2/1]">
+                      <Image
+                        alt={item.title}
+                        className="object-cover"
+                        fill
+                        sizes="(min-width: 1024px) 40vw, 100vw"
+                        src={item.image}
+                      />
+                      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(17,11,9,0.08),rgba(17,11,9,0.74)_100%)]" />
+                      <div className="absolute inset-x-6 bottom-6">
+                        <h3 className="font-display text-[2rem] leading-[0.96] tracking-[-0.04em] text-white">
+                          {item.title}
+                        </h3>
+                        <p className="mt-3 max-w-[40rem] text-sm leading-7 text-white/72">
+                          {item.caption}
+                        </p>
+                      </div>
+                    </div>
+                  </Card>
+                ))}
+              </div>
+            </div>
+
+            <div className="grid gap-5">
+              <Card className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel-soft)]" variant="dark">
+                <SectionHeading
+                  body={demo.testimonials.body}
+                  eyebrow={uiCopy.reviews}
+                  title={demo.testimonials.heading}
+                />
+              </Card>
+
+              {demo.testimonials.items.map((item) => (
+                <Card
+                  className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)] p-6"
+                  key={item.name}
+                  variant="dark"
+                >
+                  <div className="flex items-center gap-1 text-[color:var(--restaurant-accent-strong)]">
+                    {Array.from({ length: 5 }).map((_, index) => (
+                      <Star className="h-4 w-4 fill-current" key={index} />
+                    ))}
+                  </div>
+                  <p className="mt-5 text-base leading-8 text-[color:var(--restaurant-ink)]">
+                    “{item.quote}”
+                  </p>
+                  <div className="mt-6 border-t border-[color:var(--restaurant-line)] pt-4">
+                    <p className="font-medium text-[color:var(--restaurant-ink)]">{item.name}</p>
+                    <p className="mt-1 text-sm text-[color:var(--restaurant-muted)]">{item.role}</p>
+                  </div>
+                </Card>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section className={sectionClass} id="private-dining">
+        <div className={containerClass}>
+          <div className="grid gap-6 lg:grid-cols-[0.96fr_1.04fr] lg:items-start">
+            <div className="grid gap-5">
+              <SectionHeading
+                body={demo.privateDining.body}
+                eyebrow={demo.navigation[2]?.label ?? demo.pageMeta.primaryCta}
+                title={demo.privateDining.heading}
+              />
+              {demo.privateDining.cards.map((card) => (
+                <Card
+                  className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)] p-6"
+                  key={card.title}
+                  variant="dark"
+                >
+                  <h3 className="font-display text-[2rem] leading-[0.96] tracking-[-0.04em] text-[color:var(--restaurant-ink)]">
+                    {card.title}
+                  </h3>
+                  <p className="mt-4 text-sm leading-7 text-[color:var(--restaurant-muted)]">
+                    {card.body}
+                  </p>
+                  <div className="mt-5 grid gap-3">
+                    {card.bullets.map((bullet) => (
+                      <div className="flex items-start gap-3" key={bullet}>
+                        <span className="mt-1 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[color:var(--restaurant-accent-soft)] text-[color:var(--restaurant-accent-strong)]">
+                          <Check className="h-4 w-4" />
+                        </span>
+                        <p className="text-sm leading-7 text-[color:var(--restaurant-muted)]">
+                          {bullet}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+              ))}
+            </div>
+
+            <Card className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel-soft)]" id="visit" variant="dark">
+              <SectionHeading
+                body={demo.visit.body}
+                eyebrow={demo.navigation[3]?.label ?? demo.pageMeta.sector}
+                title={demo.visit.heading}
+              />
+
+              <div className="mt-8 grid gap-4 sm:grid-cols-3">
+                <Card className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)] p-5" variant="dark">
+                  <div className="flex items-start gap-3">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--restaurant-accent-soft)] text-[color:var(--restaurant-accent-strong)]">
+                      <MapPin className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--restaurant-muted)]">
+                        {uiCopy.address}
+                      </p>
+                      <p className="mt-2 text-sm leading-7 text-[color:var(--restaurant-ink)]">
+                        {demo.visit.address}
+                      </p>
+                    </div>
+                  </div>
+                </Card>
+                <Card className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)] p-5" variant="dark">
+                  <div className="flex items-start gap-3">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--restaurant-accent-soft)] text-[color:var(--restaurant-accent-strong)]">
+                      <PhoneCall className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--restaurant-muted)]">
+                        {uiCopy.phone}
+                      </p>
+                      <p className="mt-2 text-sm leading-7 text-[color:var(--restaurant-ink)]">
+                        {demo.visit.phone}
+                      </p>
+                    </div>
+                  </div>
+                </Card>
+                <Card className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)] p-5" variant="dark">
+                  <div className="flex items-start gap-3">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--restaurant-accent-soft)] text-[color:var(--restaurant-accent-strong)]">
+                      <Mail className="h-4 w-4" />
+                    </span>
+                    <div>
+                      <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--restaurant-muted)]">
+                        {uiCopy.email}
+                      </p>
+                      <p className="mt-2 text-sm leading-7 text-[color:var(--restaurant-ink)]">
+                        {demo.visit.email}
+                      </p>
+                    </div>
+                  </div>
+                </Card>
+              </div>
+
+              <div className="mt-6 grid gap-6 lg:grid-cols-[1fr_0.9fr]">
+                <Card className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)] p-5" variant="dark">
+                  <div className="flex items-center gap-2">
+                    <Clock3 className="h-4 w-4 text-[color:var(--restaurant-accent-strong)]" />
+                    <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--restaurant-muted)]">
+                      {uiCopy.openingHours}
+                    </p>
+                  </div>
+                  <div className="mt-5 grid gap-4">
+                    {demo.visit.hours.map((item) => (
+                      <div className="flex items-start justify-between gap-4 border-b border-[color:var(--restaurant-line)] pb-4 last:border-b-0 last:pb-0" key={item.day}>
+                        <p className="text-sm font-medium uppercase tracking-[0.12em] text-[color:var(--restaurant-ink)]">
+                          {item.day}
+                        </p>
+                        <p className="text-right text-sm leading-7 text-[color:var(--restaurant-muted)]">
+                          {item.value}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                </Card>
+
+                <Card className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)] p-5" variant="dark">
+                  <div className="flex items-center gap-2">
+                    <CalendarDays className="h-4 w-4 text-[color:var(--restaurant-accent-strong)]" />
+                    <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--restaurant-muted)]">
+                      {uiCopy.visitNotes}
+                    </p>
+                  </div>
+                  <div className="mt-5 flex flex-wrap gap-2">
+                    {demo.visit.badges.map((item) => (
+                      <RestaurantBadge key={item}>{item}</RestaurantBadge>
+                    ))}
+                  </div>
+                  <div className="mt-5 grid gap-3">
+                    {demo.visit.directions.map((item) => (
+                      <div className="flex items-start gap-3" key={item}>
+                        <span className="mt-1 inline-flex h-7 w-7 items-center justify-center rounded-full bg-[color:var(--restaurant-accent-soft)] text-[color:var(--restaurant-accent-strong)]">
+                          <Users className="h-4 w-4" />
+                        </span>
+                        <p className="text-sm leading-7 text-[color:var(--restaurant-muted)]">
+                          {item}
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <Button data-cta="restaurant-map-open" href={demo.visit.mapHref} rel="noopener noreferrer" target="_blank">
+                      {demo.visit.mapLabel}
+                    </Button>
+                    <Button href={contactHref} variant="secondary">
+                      {demo.finalCta.secondaryLabel}
+                    </Button>
+                  </div>
+                </Card>
+              </div>
+            </Card>
+          </div>
+        </div>
+      </section>
+
+      <section className={sectionClass}>
+        <div className={containerClass}>
+          <SectionHeading
+            body={demo.faq.body}
+            eyebrow="FAQ"
+            title={demo.faq.heading}
+          />
+
+          <div className="mt-10 grid gap-4">
+            {demo.faq.items.map((item) => (
+              <details
+                className="group rounded-[28px] border border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)] p-6 open:bg-[color:var(--restaurant-panel-soft)]"
+                key={item.question}
+              >
+                <summary className="flex cursor-pointer list-none items-start justify-between gap-4">
+                  <h3 className="font-display text-[1.8rem] leading-[0.96] tracking-[-0.04em] text-[color:var(--restaurant-ink)]">
+                    {item.question}
+                  </h3>
+                  <span className="mt-1 inline-flex h-10 w-10 items-center justify-center rounded-full border border-[color:var(--restaurant-line)] bg-white/6 text-[color:var(--restaurant-muted)] transition duration-300 group-open:rotate-180 group-open:text-[color:var(--restaurant-ink)]">
+                    <ChevronDown className="h-4 w-4" />
+                  </span>
+                </summary>
+                <p className="mt-5 max-w-[58rem] text-sm leading-8 text-[color:var(--restaurant-muted)]">
+                  {item.answer}
+                </p>
+              </details>
             ))}
-          </AnimatedGrid>
+          </div>
         </div>
       </section>
 
       <section className={sectionClass} id="booking">
         <div className={containerClass}>
-          <Reveal preset="card">
-            <div className={cn(panelClass, "overflow-hidden p-6 sm:p-8 lg:p-10")}>
-              <div className="grid gap-8 lg:grid-cols-[0.98fr_1.02fr] lg:items-start">
-                <div>
-                  <span className={pillClass}>CTA de reserva</span>
-                  <h2 className={cn(displayFontClass, "mt-5 max-w-[10ch] text-[clamp(3rem,5vw,5.3rem)] leading-[0.9] tracking-[-0.055em] text-[color:var(--restaurant-ink)]")}>
-                    {demo.booking.heading}
-                  </h2>
-                  <p className="mt-5 max-w-[36rem] text-base leading-8 text-[color:var(--restaurant-muted)] sm:text-lg">{demo.booking.body}</p>
-
-                  <div className="mt-5 flex flex-wrap gap-2">
-                    {demo.booking.chips.map((chip) => (
-                      <span className="rounded-full border border-[color:var(--restaurant-line)] bg-white/6 px-3 py-1.5 text-[11px] uppercase tracking-[0.22em] text-[color:var(--restaurant-muted)]" key={chip}>
-                        {chip}
-                      </span>
-                    ))}
-                  </div>
-
-                  <div className="mt-6 grid gap-4 sm:grid-cols-3">
-                    {demo.booking.summary.map((item) => (
-                      <StatCard key={item.label} label={item.label} value={item.value} />
-                    ))}
-                  </div>
-                </div>
-
-                <div className="grid gap-4">
-                  {demo.booking.bullets.map((item) => (
-                    <div className={cn(softPanelClass, "flex items-start gap-3 px-4 py-4")} key={item}>
-                      <span className="mt-0.5 inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[color:var(--restaurant-accent-soft)] text-[color:var(--restaurant-accent-strong)]">
-                        <Check className="h-4 w-4" />
-                      </span>
-                      <p className="text-sm leading-7 text-[color:var(--restaurant-muted)]">{item}</p>
-                    </div>
-                  ))}
-
-                  <div className={cn(softPanelClass, "p-5 sm:p-6")}>
-                    <div className="flex flex-col gap-3 sm:flex-row">
-                      <RestaurantButton className="sm:flex-1" href="#contact">
-                        {demo.booking.ctaLabel}
-                      </RestaurantButton>
-                      <RestaurantButton className="sm:flex-1" href={demo.quoteHref} variant="secondary">
-                        {demo.booking.secondaryCta}
-                        <ArrowUpRight className="h-4 w-4" />
-                      </RestaurantButton>
-                    </div>
-                    <p className="mt-4 text-sm leading-7 text-[color:var(--restaurant-muted)]">{demo.booking.note}</p>
-                  </div>
-                </div>
+          <div className="grid gap-6 xl:grid-cols-[0.76fr_1.24fr] xl:items-start">
+            <Card className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel-soft)]" variant="dark">
+              <p className="text-[11px] uppercase tracking-[0.32em] text-[color:var(--restaurant-accent-strong)]">
+                {demo.finalCta.primaryLabel}
+              </p>
+              <h2 className="mt-5 font-display text-[clamp(2.5rem,4vw,4rem)] leading-[0.9] tracking-[-0.055em] text-[color:var(--restaurant-ink)]">
+                {demo.finalCta.heading}
+              </h2>
+              <p className="mt-5 text-base leading-8 text-[color:var(--restaurant-muted)]">
+                {demo.finalCta.body}
+              </p>
+              <div className="mt-6 flex flex-wrap gap-2">
+                {demo.finalCta.chips.map((chip) => (
+                  <RestaurantBadge key={chip}>{chip}</RestaurantBadge>
+                ))}
               </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section className={sectionClass} id="contact">
-        <div className={containerClass}>
-          <div className="grid gap-8 lg:grid-cols-[0.94fr_1.06fr] lg:items-start">
-            <div className="space-y-6">
-              <SectionIntro eyebrow="Ubicacion y horarios" title={demo.contact.heading} body={demo.contact.body} />
-              <div className={cn(panelClass, "grid gap-4 p-5 sm:p-6")}>
-                <div className="flex items-start gap-3">
-                  <span className="mt-1 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--restaurant-accent-soft)] text-[color:var(--restaurant-accent-strong)]">
-                    <MapPin className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--restaurant-muted)]">Address</p>
-                    <p className="mt-2 text-sm leading-7 text-[color:var(--restaurant-ink)]">{demo.contact.address}</p>
+              <div className="mt-8 grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
+                <Card className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)] p-5" variant="dark">
+                  <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--restaurant-accent-strong)]">
+                    {demo.pageMeta.primaryCta}
+                  </p>
+                  <p className="mt-3 text-sm leading-7 text-[color:var(--restaurant-muted)]">
+                    {demo.reservationForm.expectation}
+                  </p>
+                </Card>
+                <Card className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)] p-5" variant="dark">
+                  <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--restaurant-accent-strong)]">
+                    {demo.finalCta.secondaryLabel}
+                  </p>
+                  <div className="mt-4 flex flex-wrap gap-3">
+                    <Button href={`tel:${demo.visit.phone.replace(/\s+/g, "")}`}>
+                      {demo.visit.phone}
+                    </Button>
+                    <Button href={`mailto:${demo.visit.email}`} variant="secondary">
+                      {demo.visit.email}
+                    </Button>
                   </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="mt-1 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--restaurant-accent-soft)] text-[color:var(--restaurant-accent-strong)]">
-                    <PhoneCall className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--restaurant-muted)]">Phone</p>
-                    <p className="mt-2 text-sm leading-7 text-[color:var(--restaurant-ink)]">{demo.contact.phone}</p>
-                  </div>
-                </div>
-                <div className="flex items-start gap-3">
-                  <span className="mt-1 inline-flex h-10 w-10 items-center justify-center rounded-full bg-[color:var(--restaurant-accent-soft)] text-[color:var(--restaurant-accent-strong)]">
-                    <Mail className="h-4 w-4" />
-                  </span>
-                  <div>
-                    <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--restaurant-muted)]">Email</p>
-                    <p className="mt-2 text-sm leading-7 text-[color:var(--restaurant-ink)]">{demo.contact.email}</p>
-                  </div>
-                </div>
+                </Card>
               </div>
-            </div>
+            </Card>
 
-            <div className="grid gap-5 lg:grid-cols-[0.92fr_1.08fr]">
-              <div className={cn(softPanelClass, "p-5 sm:p-6")}>
-                <div className="flex items-center gap-2">
-                  <Clock3 className="h-4 w-4 text-[color:var(--restaurant-accent-strong)]" />
-                  <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--restaurant-muted)]">Opening hours</p>
-                </div>
-                <div className="mt-5 grid gap-4">
-                  {demo.contact.hours.map((item) => (
-                    <div className="flex items-start justify-between gap-4 border-b border-[color:var(--restaurant-line)] pb-4 last:border-b-0 last:pb-0" key={item.day}>
-                      <p className="text-sm font-medium uppercase tracking-[0.12em] text-[color:var(--restaurant-ink)]">{item.day}</p>
-                      <p className="text-sm leading-7 text-right text-[color:var(--restaurant-muted)]">{item.value}</p>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              <div className={cn(panelClass, "p-5 sm:p-6")}>
-                <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--restaurant-muted)]">Visit notes</p>
-                <div className="mt-5 flex flex-wrap gap-2">
-                  {demo.contact.badges.map((item) => (
-                    <span className="rounded-full border border-[color:var(--restaurant-line)] bg-white/6 px-3 py-1.5 text-[10px] uppercase tracking-[0.22em] text-[color:var(--restaurant-muted)]" key={item}>
-                      {item}
-                    </span>
-                  ))}
-                </div>
-                <div className="mt-6 flex flex-wrap gap-x-6 gap-y-3">
-                  {demo.contact.social.map((item) => (
-                    <Link className="text-sm text-[color:var(--restaurant-muted)] transition duration-300 hover:text-[color:var(--restaurant-ink)]" href={item.href} key={item.label}>
-                      {item.label}
-                    </Link>
-                  ))}
-                </div>
-                <div className="mt-6">
-                  <RestaurantButton href="#booking">Reservar mesa</RestaurantButton>
-                </div>
-              </div>
-            </div>
+            <Card className="border-[color:var(--restaurant-line)] bg-[color:var(--restaurant-panel)]" variant="dark">
+              <RestaurantReservationForm
+                businessName={demo.pageMeta.businessName}
+                copy={demo.reservationForm}
+              />
+            </Card>
           </div>
         </div>
       </section>
 
-      <footer className="relative border-t border-[color:var(--restaurant-line)] py-10 sm:py-12">
-        <div className={containerClass}>
-          <div className="grid gap-8 lg:grid-cols-[1fr_auto] lg:items-end">
-            <div>
-              <p className={cn(displayFontClass, "text-[2rem] leading-[0.95] tracking-[-0.05em] text-[color:var(--restaurant-ink)]")}>{demo.pageMeta.businessName}</p>
-              <p className="mt-4 max-w-3xl text-sm leading-7 text-[color:var(--restaurant-muted)]">{demo.footer.tagline}</p>
-            </div>
-
-            <div className="flex flex-wrap gap-x-6 gap-y-3">
-              {demo.footer.links.map((item) => (
-                shouldUseDocumentNavigationHref(item.href) ? (
-                  <a className="text-sm text-[color:var(--restaurant-muted)] transition duration-300 hover:text-[color:var(--restaurant-ink)]" href={item.href} key={item.href}>
-                    {item.label}
-                  </a>
-                ) : (
-                  <Link className="text-sm text-[color:var(--restaurant-muted)] transition duration-300 hover:text-[color:var(--restaurant-ink)]" href={item.href} key={item.href}>
-                    {item.label}
-                  </Link>
-                )
-              ))}
-            </div>
+      <footer className="border-t border-[color:var(--restaurant-line)] py-10 sm:py-12">
+        <div className={cn(containerClass, "flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between")}>
+          <div>
+            <p className="font-display text-[2rem] leading-[0.95] tracking-[-0.05em] text-[color:var(--restaurant-ink)]">
+              {demo.pageMeta.businessName}
+            </p>
+            <p className="mt-4 max-w-3xl text-sm leading-7 text-[color:var(--restaurant-muted)]">
+              {demo.footer.tagline}
+            </p>
+          </div>
+          <div className="flex flex-wrap gap-5">
+            {demo.footer.links.map((item) => (
+              <FooterAnchor href={item.href} key={item.href} label={item.label} />
+            ))}
           </div>
         </div>
       </footer>
 
-      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[color:var(--restaurant-line)] bg-[rgba(22,13,11,0.9)] px-4 py-3 backdrop-blur-2xl sm:hidden">
-        <div className="mx-auto flex max-w-[36rem] items-center justify-between gap-3">
+      <CatalogDemoBridge
+        backHref={demo.backHref}
+        businessName={demo.pageMeta.businessName}
+        quoteHref={demo.quoteHref}
+        sector={demo.pageMeta.sector}
+      />
+
+      <div className="fixed inset-x-0 bottom-0 z-50 border-t border-[color:var(--restaurant-line)] bg-[rgba(17,11,9,0.94)] px-4 py-3 backdrop-blur-2xl sm:hidden">
+        <div className="flex items-center justify-between gap-3">
           <div className="min-w-0">
-            <p className="truncate text-[10px] uppercase tracking-[0.24em] text-[color:var(--restaurant-muted)]">Reserva recomendada</p>
-            <p className="truncate text-sm font-medium text-[color:var(--restaurant-ink)]">{demo.pageMeta.primaryCta}</p>
+            <p className="truncate text-[10px] uppercase tracking-[0.24em] text-[color:var(--restaurant-muted)]">
+              {demo.pageMeta.businessName}
+            </p>
+            <p className="truncate text-sm font-medium text-[color:var(--restaurant-ink)]">
+              {demo.pageMeta.primaryCta}
+            </p>
           </div>
-          <RestaurantButton className="min-h-11 px-5 text-sm" href="#booking">
-            Reservar
-          </RestaurantButton>
+          <Button data-cta="restaurant-mobile-booking" href="#booking">
+            <ArrowUpRight className="mr-2 h-4 w-4" />
+            {demo.pageMeta.primaryCta}
+          </Button>
         </div>
       </div>
-      <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
-    </main>
+      </main>
+    </>
   );
 }

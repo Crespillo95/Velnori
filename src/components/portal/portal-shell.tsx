@@ -1,70 +1,97 @@
 import Link from "next/link";
+import { Mail, Phone } from "lucide-react";
 
 import { LogoutForm } from "@/components/auth/logout-form";
 import { PortalNav } from "@/components/portal/portal-nav";
+import { Button } from "@/components/ui/button";
 import { logoutUserAction } from "@/lib/actions/auth";
-import type { PortalViewer } from "@/lib/portal/types";
+import type { PortalProject, PortalViewer } from "@/lib/portal/types";
 import { formatDate } from "@/lib/utils";
 
 export function PortalShell({
   viewer,
+  activeProject,
   children
 }: {
   viewer: PortalViewer | null;
+  activeProject: PortalProject | null;
   children: React.ReactNode;
 }) {
   return (
-    <main className="min-h-screen bg-[radial-gradient(circle_at_top,rgba(22,163,191,0.16),transparent_28%),linear-gradient(180deg,#f6fbfd_0%,#edf3f7_100%)] px-4 py-6 sm:px-6 sm:py-8">
-      <div className="mx-auto flex w-full max-w-7xl flex-col gap-6">
-        <section className="glass-panel rounded-[34px] p-6 sm:p-8">
-          <div className="flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
-            <div className="space-y-4">
-              <div>
-                <p className="text-xs uppercase tracking-[0.28em] text-black/45">
-                  Portal de cliente
-                </p>
-                <h1 className="mt-3 font-display text-4xl leading-[0.92] tracking-[-0.04em] text-black sm:text-5xl">
-                  Servicio, seguimiento y entregables en un mismo espacio.
-                </h1>
-              </div>
-              <p className="max-w-3xl text-sm leading-7 text-black/62">
-                Consulta el estado de tu proyecto, revisa facturacion y manten tus datos al dia
-                sin salir del portal.
+    <main className="portal-page min-h-screen px-4 py-5 sm:px-6 sm:py-6">
+      <div className="container-shell">
+        <div className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)] xl:gap-6">
+          <aside className="app-panel h-fit rounded-[28px] p-4 lg:sticky lg:top-6">
+            <div className="border-b border-[--app-line] pb-4">
+              <p className="app-eyebrow">Portal cliente</p>
+              <h1 className="mt-2 font-display text-3xl tracking-[-0.04em] text-[--app-ink]">
+                {activeProject?.name ?? "Tu proyecto"}
+              </h1>
+              <p className="mt-3 text-sm text-[--app-copy]">
+                Estado, pagos, archivos y siguientes pasos en un solo espacio.
               </p>
             </div>
 
-            <div className="grid gap-4 rounded-[28px] border border-black/8 bg-white/70 p-5 shadow-[0_18px_44px_rgba(10,10,10,0.05)] sm:min-w-[300px]">
-              <div>
-                <p className="text-xs uppercase tracking-[0.24em] text-black/42">Cuenta</p>
-                <p className="mt-2 text-xl font-semibold text-black">
+            <div className="mt-4">
+              <PortalNav canAccessTrackingView={activeProject?.canAccessTrackingView ?? false} />
+            </div>
+
+            <div className="mt-4 space-y-3 border-t border-[--app-line] pt-4">
+              <div className="app-subtle-panel rounded-[22px] p-4">
+                <p className="app-eyebrow">Cuenta</p>
+                <p className="mt-2 text-sm font-semibold text-[--app-ink]">
                   {viewer?.name ?? "Cliente"}
                 </p>
-                <p className="mt-1 text-sm text-black/58">{viewer?.email ?? "Sin email"}</p>
+                <p className="mt-1 text-sm text-[--app-copy]">{viewer?.email ?? "Sin email"}</p>
                 {viewer?.companyName ? (
-                  <p className="mt-2 text-sm text-black/58">{viewer.companyName}</p>
+                  <p className="mt-1 text-sm text-[--app-copy]">{viewer.companyName}</p>
                 ) : null}
+                <p className="mt-3 text-xs text-[--app-muted]">
+                  Cliente desde {viewer ? formatDate(viewer.createdAt) : "ahora"}
+                </p>
               </div>
-              <p className="text-xs uppercase tracking-[0.22em] text-black/38">
-                Cliente desde {viewer ? formatDate(viewer.createdAt) : "ahora"}
-              </p>
-            </div>
-          </div>
 
-          <div className="mt-6 flex flex-col gap-4 border-t border-black/8 pt-6 lg:flex-row lg:items-center lg:justify-between">
-            <PortalNav />
-            <div className="flex flex-wrap items-center gap-3">
-              <Link
-                className="inline-flex min-h-12 items-center justify-center rounded-full border border-black/10 px-5 text-sm font-medium text-black/70 transition hover:border-black/18 hover:bg-white/70 hover:text-black"
-                href="/"
-              >
-                Ver web publica
-              </Link>
+              {viewer?.phone ? (
+                <a className="app-nav-link app-focus-ring" href={`tel:${viewer.phone}`}>
+                  <Phone className="h-4 w-4 shrink-0" />
+                  <span>
+                    <span className="block text-sm font-semibold text-[--app-ink]">
+                      Llamar
+                    </span>
+                    <span className="block text-xs text-[--app-muted]">{viewer.phone}</span>
+                  </span>
+                </a>
+              ) : null}
+
+              {viewer?.email ? (
+                <a className="app-nav-link app-focus-ring" href={`mailto:${viewer.email}`}>
+                  <Mail className="h-4 w-4 shrink-0" />
+                  <span>
+                    <span className="block text-sm font-semibold text-[--app-ink]">
+                      Escribir
+                    </span>
+                    <span className="block text-xs text-[--app-muted]">{viewer.email}</span>
+                  </span>
+                </a>
+              ) : null}
+
+              <div className="flex flex-wrap gap-3">
+                {activeProject?.webPreviewUrl ? (
+                  <Button href={activeProject.webPreviewUrl} variant="light">
+                    Abrir web
+                  </Button>
+                ) : null}
+                <Button href="/" variant="light">
+                  Web pública
+                </Button>
+              </div>
+
               <LogoutForm action={logoutUserAction} />
             </div>
-          </div>
-        </section>
+          </aside>
 
-        {children}
+          <div className="min-w-0 space-y-4">{children}</div>
+        </div>
       </div>
     </main>
   );

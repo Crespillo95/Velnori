@@ -126,7 +126,7 @@ export const industrialManufacturingDemo: IndustrialManufacturingDemoDefinition 
     intro:
       "Asteron Manufacturing Group is presented as a serious production partner for OEMs, equipment makers and infrastructure suppliers that need repeatable quality, operational control and a credible plant-led commercial front.",
     heroImage: "/demos/industrial-manufacturing-plant-cover.svg",
-    primaryCta: "Request a Quote",
+    primaryCta: "Pedir propuesta",
     secondaryCta: "Explore the Plant"
   },
   navigation: [
@@ -135,7 +135,7 @@ export const industrialManufacturingDemo: IndustrialManufacturingDemoDefinition 
     { label: "Plant", href: "#plant" },
     { label: "Quality", href: "#quality" },
     { label: "Process", href: "#process" },
-    { label: "Contact", href: "#contact" }
+    { label: "Contacto", href: "#contact" }
   ],
   hero: {
     eyebrow: "Production partner for OEM and industrial programs",
@@ -350,7 +350,7 @@ export const industrialManufacturingDemo: IndustrialManufacturingDemoDefinition 
       { label: "Plant", href: "#plant" },
       { label: "Quality", href: "#quality" },
       { label: "Process", href: "#process" },
-      { label: "Contact", href: "#contact" }
+      { label: "Contacto", href: "#contact" }
     ]
   }
 };

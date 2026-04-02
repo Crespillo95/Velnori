@@ -14,13 +14,14 @@ import { Settings2, ShieldCheck, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import {
-  cookieCategoryCopy,
   cookieConsentStorage,
   defaultCookiePreferences,
+  getCookieCategoryCopy,
   legalRoutes,
   type CookieConsentCategory,
   type CookiePreferences
 } from "@/lib/legal/config";
+import { useLocale } from "@/components/i18n/locale-provider";
 import { cn } from "@/lib/utils";
 
 type StoredCookieConsent = {
@@ -124,9 +125,11 @@ function CookiePreferencesPanel({
   onSave: (preferences: CookiePreferences) => void;
   preferences: CookiePreferences;
 }) {
+  const { locale } = useLocale();
   const [draft, setDraft] = useState<CookiePreferences>(preferences);
   const closeButtonRef = useRef<HTMLButtonElement | null>(null);
   const lastActiveElementRef = useRef<HTMLElement | null>(null);
+  const cookieCategoryCopy = getCookieCategoryCopy(locale);
 
   useEffect(() => {
     setDraft(preferences);
@@ -176,25 +179,25 @@ function CookiePreferencesPanel({
         <div className="flex items-start justify-between gap-4">
           <div>
             <p className="text-[11px] uppercase tracking-[0.28em] text-white/42">
-              Preferencias de cookies
+              {locale === "en" ? "Cookie preferences" : "Preferencias de cookies"}
             </p>
             <h2
               className="mt-3 font-display text-[clamp(2rem,3vw,2.8rem)] leading-[0.96] tracking-[-0.04em]"
               id="cookie-panel-title"
             >
-              Decide por categorías, sin trampas.
+              {locale === "en" ? "Choose by category, without tricks." : "Decide por categorías, sin trampas."}
             </h2>
             <p
               className="mt-4 max-w-2xl text-sm leading-7 text-white/68"
               id="cookie-panel-description"
             >
-              Las cookies técnicas permanecen activas porque son necesarias para seguridad,
-              navegación y conservación de tu preferencia. El resto está desactivado hasta que
-              lo aceptes expresamente.
+              {locale === "en"
+                ? "Technical cookies stay active because they are necessary for security, navigation, and storing your preference. Everything else remains disabled until you explicitly accept it."
+                : "Las cookies técnicas permanecen activas porque son necesarias para seguridad, navegación y conservación de tu preferencia. El resto está desactivado hasta que lo aceptes expresamente."}
             </p>
           </div>
           <button
-            aria-label="Cerrar preferencias de cookies"
+            aria-label={locale === "en" ? "Close cookie preferences" : "Cerrar preferencias de cookies"}
             className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-white/12 bg-white/6 text-white/70 transition hover:border-white/24 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a3bf]/36"
             onClick={onClose}
             ref={closeButtonRef}
@@ -239,7 +242,19 @@ function CookiePreferencesPanel({
                       }}
                       type="checkbox"
                     />
-                    <span>{isRequired ? "Siempre activa" : draft[category] ? "Activa" : "Desactivada"}</span>
+                    <span>
+                      {isRequired
+                        ? locale === "en"
+                          ? "Always active"
+                          : "Siempre activa"
+                        : draft[category]
+                          ? locale === "en"
+                            ? "Active"
+                            : "Activa"
+                          : locale === "en"
+                            ? "Inactive"
+                            : "Desactivada"}
+                    </span>
                   </label>
                 </div>
               </div>
@@ -249,30 +264,36 @@ function CookiePreferencesPanel({
 
         <div className="mt-6 flex flex-col gap-3 border-t border-white/10 pt-5 sm:flex-row sm:flex-wrap">
           <Button onClick={() => onSave(draft)} type="button">
-            Guardar preferencias
+            {locale === "en" ? "Save preferences" : "Guardar preferencias"}
           </Button>
           <Button onClick={onAcceptAll} type="button" variant="secondary">
-            Aceptar todas
+            {locale === "en" ? "Accept all" : "Aceptar todas"}
           </Button>
           <Button onClick={onRejectAll} type="button" variant="ghost">
-            Rechazar no necesarias
+            {locale === "en" ? "Reject non-essential" : "Rechazar no necesarias"}
           </Button>
           <button
             className="text-left text-sm text-white/62 underline underline-offset-4 transition hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#16a3bf]/36 sm:ml-auto sm:text-right"
             onClick={onClose}
             type="button"
           >
-            {hasMadeChoice ? "Cerrar panel" : "Volver al banner"}
+            {hasMadeChoice
+              ? locale === "en"
+                ? "Close panel"
+                : "Cerrar panel"
+              : locale === "en"
+                ? "Back to banner"
+                : "Volver al banner"}
           </button>
         </div>
 
         <p className="mt-4 text-xs leading-6 text-white/48">
-          Puedes revisar esta decisión después desde el footer o en la{" "}
+          {locale === "en" ? "You can review this decision later from the footer or in the " : "Puedes revisar esta decisión después desde el footer o en la "}
           <Link
             className="text-[#9fe4ee] underline underline-offset-4"
             href={legalRoutes.cookies}
           >
-            Política de Cookies
+            {locale === "en" ? "Cookie Policy" : "Política de Cookies"}
           </Link>
           .
         </p>
@@ -290,36 +311,37 @@ function CookieConsentBanner({
   onConfigure: () => void;
   onRejectAll: () => void;
 }) {
+  const { locale } = useLocale();
   return (
     <div className="fixed inset-x-0 bottom-0 z-[80] px-4 pb-4 sm:px-6 sm:pb-6">
       <div className="mx-auto max-w-5xl rounded-[28px] border border-white/12 bg-[linear-gradient(180deg,rgba(7,18,31,0.98),rgba(8,18,30,0.94))] p-5 text-white shadow-[0_24px_90px_rgba(2,8,17,0.5)] backdrop-blur-2xl sm:p-6">
         <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
           <div className="max-w-3xl">
             <p className="text-[11px] uppercase tracking-[0.28em] text-white/42">
-              Cookies y privacidad
+              {locale === "en" ? "Cookies and privacy" : "Cookies y privacidad"}
             </p>
             <h2 className="mt-3 font-display text-[clamp(1.8rem,2.5vw,2.6rem)] leading-[0.98] tracking-[-0.04em] text-white">
-              Solo activamos lo no necesario si lo decides.
+              {locale === "en" ? "We only activate non-essential cookies if you choose to." : "Solo activamos lo no necesario si lo decides."}
             </h2>
             <p className="mt-4 text-sm leading-7 text-white/68">
-              Este sitio utiliza cookies técnicas necesarias para funcionamiento, seguridad y
-              conservación de tu elección. Las categorías de preferencias, analítica o marketing
-              permanecen desactivadas hasta consentimiento expreso.
+              {locale === "en"
+                ? "This site uses necessary technical cookies for operation, security, and storage of your choice. Preference, analytics, and marketing categories stay disabled until explicit consent is given."
+                : "Este sitio utiliza cookies técnicas necesarias para funcionamiento, seguridad y conservación de tu elección. Las categorías de preferencias, analítica o marketing permanecen desactivadas hasta consentimiento expreso."}
             </p>
             <p className="mt-3 text-sm leading-7 text-white/54">
-              Consulta la{" "}
+              {locale === "en" ? "Read the " : "Consulta la "}
               <Link
                 className="text-[#9fe4ee] underline underline-offset-4"
                 href={legalRoutes.cookies}
               >
-                Política de Cookies
+                {locale === "en" ? "Cookie Policy" : "Política de Cookies"}
               </Link>{" "}
-              y la{" "}
+              {locale === "en" ? "and the " : "y la "}
               <Link
                 className="text-[#9fe4ee] underline underline-offset-4"
                 href={legalRoutes.privacy}
               >
-                Política de Privacidad
+                {locale === "en" ? "Privacy Policy" : "Política de Privacidad"}
               </Link>
               .
             </p>
@@ -327,13 +349,13 @@ function CookieConsentBanner({
 
           <div className="flex flex-col gap-3 sm:flex-row sm:flex-wrap lg:max-w-[24rem] lg:justify-end">
             <Button onClick={onAcceptAll} type="button">
-              Aceptar
+              {locale === "en" ? "Accept" : "Aceptar"}
             </Button>
             <Button onClick={onRejectAll} type="button" variant="secondary">
-              Rechazar
+              {locale === "en" ? "Reject" : "Rechazar"}
             </Button>
             <Button onClick={onConfigure} type="button" variant="ghost">
-              Configurar
+              {locale === "en" ? "Configure" : "Configurar"}
             </Button>
           </div>
         </div>
@@ -490,12 +512,19 @@ export function CookieConsentStatusBadge({
 }: {
   className?: string;
 }) {
+  const { locale } = useLocale();
   const { hasMadeChoice, preferences } = useCookieConsent();
   const label = !hasMadeChoice
-    ? "Consentimiento pendiente"
+    ? locale === "en"
+      ? "Consent pending"
+      : "Consentimiento pendiente"
     : preferences.analytics || preferences.marketing || preferences.preferences
-      ? "Consentimiento personalizado"
-      : "Solo necesarias";
+      ? locale === "en"
+        ? "Custom consent"
+        : "Consentimiento personalizado"
+      : locale === "en"
+        ? "Necessary only"
+        : "Solo necesarias";
 
   return (
     <span

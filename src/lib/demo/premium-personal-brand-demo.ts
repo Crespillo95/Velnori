@@ -85,7 +85,7 @@ export const premiumPersonalBrandDemo: PremiumPersonalBrandDemoDefinition = {
     { label: "Expertise", href: "#expertise" },
     { label: "Proof", href: "#proof" },
     { label: "Insights", href: "#insights" },
-    { label: "Contact", href: "#contact" }
+    { label: "Contacto", href: "#contact" }
   ],
   hero: {
     eyebrow: "Independent strategic advisor",

@@ -24,6 +24,8 @@ import { Button } from "@/components/ui/button";
 import type { IndustrialManufacturingDemoDefinition } from "@/lib/demo/industrial-manufacturing-demo";
 import { industrialManufacturingDemo } from "@/lib/demo/industrial-manufacturing-demo";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type IndustrialManufacturingDemoPageProps = {
   demo?: IndustrialManufacturingDemoDefinition;
@@ -264,7 +266,8 @@ function PlantBlueprint() {
 export function IndustrialManufacturingDemoPage({
   demo = industrialManufacturingDemo
 }: IndustrialManufacturingDemoPageProps) {
-  return (
+    const { locale: demoLocale } = useLocale();
+return localizeDemoNode( (
     <main
       className={cn(bodyFontClass, "min-h-screen bg-[color:var(--plant-bg-soft)] text-[color:var(--plant-ink)]")}
       style={getThemeStyle()}
@@ -298,7 +301,7 @@ export function IndustrialManufacturingDemoPage({
             href={demo.quoteHref}
             variant="ghost"
           >
-            Get Quote
+            Pedir propuesta
           </Button>
         </div>
       </header>
@@ -736,5 +739,5 @@ export function IndustrialManufacturingDemoPage({
         </div>
       </footer>
     </main>
-  );
+  ), { locale: demoLocale });
 }

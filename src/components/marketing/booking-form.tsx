@@ -1,13 +1,18 @@
 "use client";
 
 import type { FormActionLink } from "@/components/marketing/public-form-feedback";
-import { useActionState } from "react";
+import { useActionState, useMemo } from "react";
 import { useFormStatus } from "react-dom";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { usePublicForm } from "@/hooks/use-public-form";
 import { bookMeetingAction } from "@/lib/actions/forms";
 import { idleActionState } from "@/lib/actions/shared";
-import { bookingSchema } from "@/lib/validation/forms";
+import { siteConfig } from "@/lib/constants/site";
+import { getPublicFormUiCopy } from "@/lib/i18n/public-forms";
+import { getPublicReplyWindowWithTimezone } from "@/lib/marketing/response-sla";
+import { getWhatsAppCta } from "@/lib/marketing/whatsapp";
+import { getBookingSchema } from "@/lib/validation/forms";
 
 import { FormRuntimeMetadataFields } from "@/components/marketing/form-runtime-metadata-fields";
 import { Button } from "@/components/ui/button";
@@ -23,20 +28,24 @@ import {
 } from "@/components/marketing/public-form-feedback";
 
 function SubmitBookingButton({
+  busyLabel,
   label,
   isBusy,
-  isLocked
+  isLocked,
+  lockedLabel
 }: {
+  busyLabel: string;
   label: string;
   isBusy: boolean;
   isLocked: boolean;
+  lockedLabel: string;
 }) {
   const { pending } = useFormStatus();
   const disabled = pending || isBusy || isLocked;
 
   return (
     <Button aria-disabled={disabled} disabled={disabled} type="submit">
-      {pending || isBusy ? "Enviando..." : isLocked ? "Solicitud registrada" : label}
+      {pending || isBusy ? busyLabel : isLocked ? lockedLabel : label}
     </Button>
   );
 }
@@ -52,17 +61,14 @@ type BookingFieldName =
 
 export function BookingForm({
   slots,
-  introEyebrow = "Agenda del estudio",
-  introText = "Selecciona un slot real y añade contexto para preparar mejor la llamada desde el principio.",
-  expectationText = "Confirmación manual por email en el siguiente tramo laborable. Si hay que ajustar la franja, te propondremos la alternativa en la misma conversación.",
+  introEyebrow,
+  introText,
+  expectationText,
   source = "booking-form",
-  submitLabel = "Solicitar llamada",
+  submitLabel,
   availabilityNote,
-  successTitle = "Solicitud registrada",
-  successActions = [
-    { href: "/process", label: "Ver proceso", variant: "secondary" },
-    { href: "/contact", label: "Enviar más contexto", variant: "ghost" }
-  ]
+  successTitle,
+  successActions
 }: {
   slots: Array<{ startsAt: Date; endsAt: Date; label: string }>;
   introEyebrow?: string;
@@ -74,6 +80,119 @@ export function BookingForm({
   successTitle?: string;
   successActions?: FormActionLink[];
 }) {
+  const { locale } = useLocale();
+  const formCopy = getPublicFormUiCopy(locale);
+  const whatsappCta = getWhatsAppCta(locale);
+  const schema = useMemo(() => getBookingSchema(locale), [locale]);
+  const replyWindow = getPublicReplyWindowWithTimezone(locale);
+  const requiredText = locale === "en" ? " required" : " obligatorio";
+  const copy =
+    locale === "en"
+      ? {
+          busyLabel: formCopy.sending,
+          companyHint:
+            "Optional. Useful if the call depends on a team, brand, or several stakeholders.",
+          companyLabel: "Company / studio",
+          companyPlaceholder: "Company / studio",
+          emailHint:
+            "Required. We will send the confirmation, schedule adjustments, or meeting access here.",
+          emailLabel: "Email",
+          emailPlaceholder: "Email",
+          errorActions: [
+            { href: whatsappCta.href, label: formCopy.openWhatsApp, variant: "secondary" },
+            { href: `mailto:${siteConfig.email}`, label: formCopy.writeByEmail, variant: "ghost" }
+          ] satisfies FormActionLink[],
+          expectationText: `Manual confirmation by email ${replyWindow}. If the slot needs adjusting, we will suggest the closest alternative in the same conversation.`,
+          introEyebrow: "Studio calendar",
+          introText:
+            "Choose a real slot and add enough context so the call is useful from the start.",
+          invalidFormMessage: "Review the marked fields before sending again.",
+          lockedLabel: "Request recorded",
+          nameHint:
+            "Required. Use the name of the person who will join the call or coordinate availability.",
+          nameLabel: "Name",
+          namePlaceholder: "Name",
+          nextStep: formCopy.nextStep,
+          notesHint:
+            "Optional. Add context, urgency, or open decisions so we can prepare the conversation better.",
+          notesLabel: "Project context",
+          notesPlaceholder: "Tell us the context so we can prepare the call.",
+          noSlots:
+            "There are no public time slots open right now. If you want to move forward, write to us and we will suggest the next step.",
+          selectPlaceholder: "Choose a real time slot",
+          submitLabel: "Request call",
+          successActions: [
+            { href: "/process", label: "View process", variant: "secondary" },
+            { href: "/contact", label: "Send more context", variant: "ghost" }
+          ] satisfies FormActionLink[],
+          successTitle: "Request recorded",
+          timezoneHint:
+            "Required. We will use it to confirm the right slot without scheduling mistakes.",
+          timezoneLabel: "Time zone",
+          unavailableSlots: "No public slots available right now",
+          availabilityHint:
+            "Required. We only show real slots; if one is no longer free we will ask you to choose another or suggest an alternative.",
+          availabilityLabel: "Available slot",
+          inlineActionLabel: formCopy.requestAnotherCall,
+          privacyText:
+            "We will use this data to book or coordinate the call and reply with the right confirmation. We do not open a fake calendar or send campaigns unrelated to your request."
+        }
+      : {
+          busyLabel: formCopy.sending,
+          companyHint:
+            "Opcional. Útil si la llamada depende de equipo, marca o varios interlocutores.",
+          companyLabel: "Empresa / estudio",
+          companyPlaceholder: "Empresa / estudio",
+          emailHint:
+            "Obligatorio. Enviaremos aquí la confirmación, los ajustes de horario o el acceso a la reunión.",
+          emailLabel: "Email",
+          emailPlaceholder: "Email",
+          errorActions: [
+            { href: whatsappCta.href, label: formCopy.openWhatsApp, variant: "secondary" },
+            { href: `mailto:${siteConfig.email}`, label: formCopy.writeByEmail, variant: "ghost" }
+          ] satisfies FormActionLink[],
+          expectationText: `Confirmación manual por email ${replyWindow}. Si hay que ajustar la franja, te propondremos la alternativa en la misma conversación.`,
+          introEyebrow: "Agenda del estudio",
+          introText:
+            "Selecciona un slot real y añade contexto para preparar mejor la llamada desde el principio.",
+          invalidFormMessage: "Revisa los campos marcados antes de volver a enviar.",
+          lockedLabel: "Solicitud registrada",
+          nameHint:
+            "Obligatorio. Usa el nombre de quien asistirá a la llamada o coordinará la disponibilidad.",
+          nameLabel: "Nombre",
+          namePlaceholder: "Nombre",
+          nextStep: formCopy.nextStep,
+          notesHint:
+            "Opcional. Añade contexto, urgencia o decisiones abiertas para preparar mejor la conversación.",
+          notesLabel: "Contexto del proyecto",
+          notesPlaceholder: "Cuéntame el contexto para preparar la llamada.",
+          noSlots:
+            "La agenda pública no está abierta ahora mismo. Si quieres avanzar, escríbenos y te propondremos el siguiente paso.",
+          selectPlaceholder: "Selecciona una franja real",
+          submitLabel: "Solicitar llamada",
+          successActions: [
+            { href: "/process", label: "Ver proceso", variant: "secondary" },
+            { href: "/contact", label: "Enviar más contexto", variant: "ghost" }
+          ] satisfies FormActionLink[],
+          successTitle: "Solicitud registrada",
+          timezoneHint:
+            "Obligatorio. La usaremos para confirmar la franja correcta sin errores de horario.",
+          timezoneLabel: "Zona horaria",
+          unavailableSlots: "Sin horarios públicos disponibles ahora mismo",
+          availabilityHint:
+            "Obligatorio. Solo mostramos franjas reales; si una deja de estar libre te pediremos otra o te propondremos alternativa.",
+          availabilityLabel: "Franja disponible",
+          inlineActionLabel: formCopy.requestAnotherCall,
+          privacyText:
+            "Usaremos estos datos para reservar o coordinar la llamada y responderte con la confirmación correcta. No abrimos una agenda falsa ni enviamos campañas ajenas a tu solicitud."
+        };
+  const resolvedIntroEyebrow = introEyebrow ?? copy.introEyebrow;
+  const resolvedIntroText = introText ?? copy.introText;
+  const resolvedExpectationText = expectationText ?? copy.expectationText;
+  const resolvedSubmitLabel = submitLabel ?? copy.submitLabel;
+  const resolvedSuccessTitle = successTitle ?? copy.successTitle;
+  const resolvedSuccessActions = successActions ?? copy.successActions;
+
   const [state, formAction] = useActionState(bookMeetingAction, idleActionState);
   const hasSlots = slots.length > 0;
   const {
@@ -89,12 +208,13 @@ export function BookingForm({
     statusRef
   } = usePublicForm<BookingFieldName>({
     state,
-    schema: bookingSchema,
+    schema,
     fieldOrder: ["name", "email", "company", "timezone", "startsAt", "notes", "privacyConsent"],
-    successPersistenceKey: "velnori:book-submitted"
+    successPersistenceKey: "velnori:book-submitted",
+    invalidFormMessage: copy.invalidFormMessage
   });
   const statusMessage = displayMessage;
-  const isFormDisabled = isSubmitting || isSubmissionLocked;
+  const isFormDisabled = isSubmitting;
 
   return (
     <form
@@ -106,9 +226,9 @@ export function BookingForm({
       ref={formRef}
     >
       <div className="border-b border-white/10 pb-5">
-        <p className="subtle-kicker">{introEyebrow}</p>
+        <p className="subtle-kicker">{resolvedIntroEyebrow}</p>
         <p className="mt-3 max-w-[34rem] text-sm leading-7 text-white/72">
-          {introText}
+          {resolvedIntroText}
         </p>
         {availabilityNote ? <p className="mt-3 text-sm leading-7 text-[#9fe4ee]">{availabilityNote}</p> : null}
       </div>
@@ -116,8 +236,8 @@ export function BookingForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className="field-label" htmlFor="booking-name">
-            Nombre <span aria-hidden="true">*</span>
-            <span className="sr-only"> obligatorio</span>
+            {copy.nameLabel} <span aria-hidden="true">*</span>
+            <span className="sr-only">{requiredText}</span>
           </label>
           <Input
             aria-describedby={mergeDescribedBy("booking-name-help", getFieldError("name") ? "booking-name-error" : undefined)}
@@ -127,18 +247,18 @@ export function BookingForm({
             id="booking-name"
             name="name"
             onChange={() => clearFieldError("name")}
-            placeholder="Nombre"
+            placeholder={copy.namePlaceholder}
             required
           />
           <PublicFormFieldHint id="booking-name-help">
-            Obligatorio. Usa el nombre de quien asistirá a la llamada o coordinará la disponibilidad.
+            {copy.nameHint}
           </PublicFormFieldHint>
           <PublicFormFieldError id="booking-name-error" message={getFieldError("name")} />
         </div>
         <div>
           <label className="field-label" htmlFor="booking-email">
-            Email <span aria-hidden="true">*</span>
-            <span className="sr-only"> obligatorio</span>
+            {copy.emailLabel} <span aria-hidden="true">*</span>
+            <span className="sr-only">{requiredText}</span>
           </label>
           <Input
             aria-describedby={mergeDescribedBy("booking-email-help", getFieldError("email") ? "booking-email-error" : undefined)}
@@ -148,12 +268,12 @@ export function BookingForm({
             id="booking-email"
             name="email"
             onChange={() => clearFieldError("email")}
-            placeholder="Email"
+            placeholder={copy.emailPlaceholder}
             required
             type="email"
           />
           <PublicFormFieldHint id="booking-email-help">
-            Obligatorio. Enviaremos aquí la confirmación, los ajustes de horario o el acceso a la reunión.
+            {copy.emailHint}
           </PublicFormFieldHint>
           <PublicFormFieldError id="booking-email-error" message={getFieldError("email")} />
         </div>
@@ -161,7 +281,7 @@ export function BookingForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className="field-label" htmlFor="booking-company">
-            Empresa / estudio
+            {copy.companyLabel}
           </label>
           <Input
             aria-describedby={mergeDescribedBy("booking-company-help", getFieldError("company") ? "booking-company-error" : undefined)}
@@ -171,10 +291,10 @@ export function BookingForm({
             id="booking-company"
             name="company"
             onChange={() => clearFieldError("company")}
-            placeholder="Empresa / estudio"
+            placeholder={copy.companyPlaceholder}
           />
           <PublicFormFieldHint id="booking-company-help">
-            Opcional. Útil si la llamada depende de equipo, marca o varios interlocutores.
+            {copy.companyHint}
           </PublicFormFieldHint>
           <PublicFormFieldError
             id="booking-company-error"
@@ -183,8 +303,8 @@ export function BookingForm({
         </div>
         <div>
           <label className="field-label" htmlFor="booking-timezone">
-            Zona horaria <span aria-hidden="true">*</span>
-            <span className="sr-only"> obligatorio</span>
+            {copy.timezoneLabel} <span aria-hidden="true">*</span>
+            <span className="sr-only">{requiredText}</span>
           </label>
           <Input
             aria-describedby={mergeDescribedBy("booking-timezone-help", getFieldError("timezone") ? "booking-timezone-error" : undefined)}
@@ -198,7 +318,7 @@ export function BookingForm({
             required
           />
           <PublicFormFieldHint id="booking-timezone-help">
-            Obligatorio. La usaremos para confirmar la franja correcta sin errores de horario.
+            {copy.timezoneHint}
           </PublicFormFieldHint>
           <PublicFormFieldError
             id="booking-timezone-error"
@@ -208,8 +328,8 @@ export function BookingForm({
       </div>
       <div>
         <label className="field-label" htmlFor="startsAt">
-          Franja disponible <span aria-hidden="true">*</span>
-          <span className="sr-only"> obligatorio</span>
+          {copy.availabilityLabel} <span aria-hidden="true">*</span>
+          <span className="sr-only">{requiredText}</span>
         </label>
         <select
           aria-describedby={mergeDescribedBy("booking-starts-at-help", getFieldError("startsAt") ? "booking-starts-at-error" : undefined)}
@@ -224,10 +344,10 @@ export function BookingForm({
         >
           {hasSlots ? (
             <>
-              <option value="">Selecciona una franja real</option>
+              <option value="">{copy.selectPlaceholder}</option>
               {slots.map((slot) => (
                 <option key={slot.startsAt.toISOString()} value={slot.startsAt.toISOString()}>
-                  {slot.startsAt.toLocaleString("es-ES", {
+                  {slot.startsAt.toLocaleString(locale === "en" ? "en-GB" : "es-ES", {
                     dateStyle: "medium",
                     timeStyle: "short"
                   })}{" "}
@@ -236,11 +356,11 @@ export function BookingForm({
               ))}
             </>
           ) : (
-            <option value="">Sin horarios públicos disponibles ahora mismo</option>
+            <option value="">{copy.unavailableSlots}</option>
           )}
         </select>
         <PublicFormFieldHint id="booking-starts-at-help">
-          Obligatorio. Solo mostramos franjas reales; si una deja de estar libre te pediremos otra o te propondremos alternativa.
+          {copy.availabilityHint}
         </PublicFormFieldHint>
         <PublicFormFieldError
           id="booking-starts-at-error"
@@ -249,7 +369,7 @@ export function BookingForm({
       </div>
       <div>
         <label className="field-label" htmlFor="booking-notes">
-          Contexto del proyecto
+          {copy.notesLabel}
         </label>
         <Textarea
           aria-describedby={mergeDescribedBy("booking-notes-help", getFieldError("notes") ? "booking-notes-error" : undefined)}
@@ -258,24 +378,24 @@ export function BookingForm({
           id="booking-notes"
           name="notes"
           onChange={() => clearFieldError("notes")}
-          placeholder="Cuéntame el contexto para preparar la llamada."
+          placeholder={copy.notesPlaceholder}
         />
         <PublicFormFieldHint id="booking-notes-help">
-          Opcional. Añade contexto, urgencia o decisiones abiertas para preparar mejor la conversación.
+          {copy.notesHint}
         </PublicFormFieldHint>
         <PublicFormFieldError id="booking-notes-error" message={getFieldError("notes")} />
       </div>
       <input autoComplete="off" className="hidden" name="website" tabIndex={-1} type="text" />
       {!hasSlots ? (
         <p className="text-sm text-white/52">
-          La agenda pública no está abierta ahora mismo. Si quieres avanzar, escríbenos y te propondremos el siguiente paso.
+          {copy.noSlots}
         </p>
       ) : null}
       <div className="grid gap-3 rounded-[20px] border border-white/10 bg-white/6 px-4 py-4">
         <p className="text-[11px] uppercase tracking-[0.24em] text-white/40">
-          Qué pasa después
+          {copy.nextStep}
         </p>
-        <p className="text-sm leading-7 text-white/72">{expectationText}</p>
+        <p className="text-sm leading-7 text-white/72">{resolvedExpectationText}</p>
       </div>
       <PublicFormConsentField
         checkboxId="booking-privacy-consent"
@@ -285,14 +405,15 @@ export function BookingForm({
         helpId="booking-privacy-consent-help"
         onChange={() => clearFieldError("privacyConsent")}
       />
-      <PublicFormPrivacyNotice dataUseText="Usaremos estos datos para reservar o coordinar la llamada y responderte con la confirmación correcta. No abrimos una agenda falsa ni enviamos campañas ajenas a tu solicitud." />
+      <PublicFormPrivacyNotice dataUseText={copy.privacyText} />
       <PublicFormStatusPanel
-        actions={successActions}
+        actions={resolvedSuccessActions}
+        errorActions={copy.errorActions}
         message={statusMessage}
         inlineAction={
           isSubmissionLocked
             ? {
-                label: "Solicitar otra llamada",
+                label: copy.inlineActionLabel,
                 onClick: () => {
                   releaseSubmissionLock();
                   requestAnimationFrame(() => {
@@ -304,13 +425,15 @@ export function BookingForm({
         }
         state={displayState}
         statusRef={statusRef}
-        successTitle={successTitle}
+        successTitle={resolvedSuccessTitle}
       />
       {hasSlots ? (
         <SubmitBookingButton
+          busyLabel={copy.busyLabel}
           isBusy={isSubmitting}
           isLocked={isSubmissionLocked}
-          label={submitLabel}
+          label={resolvedSubmitLabel}
+          lockedLabel={copy.lockedLabel}
         />
       ) : null}
     </form>

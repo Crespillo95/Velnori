@@ -7,6 +7,7 @@ import { ArrowLeft, ArrowRight, Check, ChevronDown, MessageCircle, Phone } from 
 import { motion } from "framer-motion";
 
 import { CatalogDemoBridge } from "@/components/demo/catalog-demo-bridge";
+import { useLocale } from "@/components/i18n/locale-provider";
 import { Reveal, RevealCta, RevealText, premiumEase } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -16,11 +17,14 @@ import type {
   ReformShowcaseSectionId,
   ReformShowcaseThemeKey
 } from "@/lib/demo/reform-showcase-demos";
+import { localizeDemoNode, localizeDemoString } from "@/lib/i18n/demo-translations";
 import { cn } from "@/lib/utils";
 
 type ReformShowcaseDemoPageProps = {
   demo: ReformShowcaseDemoDefinition;
 };
+
+type TranslateFn = (value: string) => string;
 
 function getThemeStyle(themeKey: ReformShowcaseThemeKey): CSSProperties {
   const themeMap: Record<ReformShowcaseThemeKey, CSSProperties> = {
@@ -309,7 +313,13 @@ function SectionFrame({
   );
 }
 
-function HeroFrames({ demo }: { demo: ReformShowcaseDemoDefinition }) {
+function HeroFrames({
+  demo,
+  t
+}: {
+  demo: ReformShowcaseDemoDefinition;
+  t: TranslateFn;
+}) {
   if (demo.family === "architectural-editorial" || demo.family === "interior-premium") {
     return (
       <div className="grid gap-4">
@@ -372,7 +382,7 @@ function HeroFrames({ demo }: { demo: ReformShowcaseDemoDefinition }) {
         <DemoPanel className="p-6 sm:p-7">
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
-              <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">Contacto inmediato</p>
+              <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">{t("Contacto inmediato")}</p>
               <p className="mt-4 font-display text-[2rem] leading-[0.95] tracking-[-0.04em]">{demo.brand.phoneDisplay}</p>
               <p className="mt-3 text-sm leading-7 text-[color:var(--demo-muted)]">{demo.brand.responseTime}</p>
             </div>
@@ -418,7 +428,11 @@ function HeroFrames({ demo }: { demo: ReformShowcaseDemoDefinition }) {
   );
 }
 
-function renderHeroSection(demo: ReformShowcaseDemoDefinition, chrome: ReturnType<typeof surfaceClasses>) {
+function renderHeroSection(
+  demo: ReformShowcaseDemoDefinition,
+  chrome: ReturnType<typeof surfaceClasses>,
+  t: TranslateFn
+) {
   const sharedHeader = (
     <>
       <Reveal className="text-[11px] uppercase tracking-[0.34em] text-[color:var(--demo-accent)]" preset="metric">
@@ -449,7 +463,7 @@ function renderHeroSection(demo: ReformShowcaseDemoDefinition, chrome: ReturnTyp
           rel="noreferrer"
           target="_blank"
         >
-          WhatsApp
+          {t("WhatsApp")}
         </a>
       </RevealCta>
     </>
@@ -629,13 +643,15 @@ function renderHeroSection(demo: ReformShowcaseDemoDefinition, chrome: ReturnTyp
                   <Image alt={demo.pageMeta.businessName} className="object-cover" fill priority sizes="(min-width: 1280px) 28vw, 100vw" src={demo.pageMeta.heroImage} />
                   <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(18,12,9,0.08),rgba(18,12,9,0.54))]" />
                   <div className="absolute left-5 top-5 rounded-full border border-white/20 bg-black/25 px-4 py-2 text-[10px] uppercase tracking-[0.24em] text-white/84">
-                    Después
+                    {t("Después")}
                   </div>
                 </div>
                 <div className="grid gap-3">
                   {demo.hero.frames.map((frame, index) => (
                     <div className="rounded-[24px] border border-[color:var(--demo-line)] px-5 py-5" key={frame.title}>
-                      <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">{index === 0 ? "Antes" : "Resultado"}</p>
+                      <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">
+                        {index === 0 ? t("Antes") : t("Resultado")}
+                      </p>
                       <h3 className="mt-3 font-display text-[1.9rem] leading-[0.95] tracking-[-0.04em]">{frame.title}</h3>
                       <p className="mt-3 text-sm leading-7 text-[color:var(--demo-muted)]">{frame.subtitle}</p>
                     </div>
@@ -731,7 +747,7 @@ function renderHeroSection(demo: ReformShowcaseDemoDefinition, chrome: ReturnTyp
           </Reveal>
         </div>
         <Reveal preset="card" delay={0.08}>
-          <HeroFrames demo={demo} />
+          <HeroFrames demo={demo} t={t} />
         </Reveal>
       </div>
     </section>
@@ -946,7 +962,11 @@ function renderProjectsSection(demo: ReformShowcaseDemoDefinition, chrome: Retur
   );
 }
 
-function renderBeforeAfterSection(demo: ReformShowcaseDemoDefinition, chrome: ReturnType<typeof surfaceClasses>) {
+function renderBeforeAfterSection(
+  demo: ReformShowcaseDemoDefinition,
+  chrome: ReturnType<typeof surfaceClasses>,
+  t: TranslateFn
+) {
   if (!demo.beforeAfter) {
     return null;
   }
@@ -961,17 +981,17 @@ function renderBeforeAfterSection(demo: ReformShowcaseDemoDefinition, chrome: Re
                 <Image alt={item.title} className="object-cover" fill sizes="(min-width: 1280px) 28vw, 100vw" src={item.image} />
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,10,10,0.02),rgba(10,10,10,0.62)_100%)]" />
                 <div className="absolute inset-x-0 bottom-0 p-5">
-                  <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">Before / After</p>
+                  <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">{t("Before / After")}</p>
                   <h3 className="mt-3 font-display text-[2rem] leading-[0.95] tracking-[-0.045em] text-white">{item.title}</h3>
                 </div>
               </div>
               <div className="grid gap-3 px-2 pb-2 pt-5">
                 <div className="rounded-[18px] border border-[color:var(--demo-line)] px-4 py-4">
-                  <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--demo-accent)]">Antes</p>
+                  <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--demo-accent)]">{t("Antes")}</p>
                   <p className="mt-2 text-sm leading-7 text-[color:var(--demo-muted)]">{item.before}</p>
                 </div>
                 <div className="rounded-[18px] border border-[color:var(--demo-line)] bg-[color:var(--demo-surface-soft)] px-4 py-4">
-                  <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--demo-accent)]">Después</p>
+                  <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--demo-accent)]">{t("Después")}</p>
                   <p className="mt-2 text-sm leading-7 text-[color:var(--demo-muted)]">{item.after}</p>
                 </div>
                 <p className="text-sm leading-7">{item.impact}</p>
@@ -1178,7 +1198,11 @@ function renderProcessSection(demo: ReformShowcaseDemoDefinition, chrome: Return
   );
 }
 
-function renderTestimonialsSection(demo: ReformShowcaseDemoDefinition, chrome: ReturnType<typeof surfaceClasses>) {
+function renderTestimonialsSection(
+  demo: ReformShowcaseDemoDefinition,
+  chrome: ReturnType<typeof surfaceClasses>,
+  t: TranslateFn
+) {
   const layout =
     demo.family === "family-trust" || demo.family === "kitchen-lifestyle" || demo.family === "interior-premium" ? "centered" : "split";
 
@@ -1201,15 +1225,15 @@ function renderTestimonialsSection(demo: ReformShowcaseDemoDefinition, chrome: R
         </div>
         <Reveal delay={0.08} preset="card">
           <DemoPanel className={cn("h-full p-6 sm:p-7", chrome.surface)}>
-            <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">Datos visibles</p>
+            <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">{t("Datos visibles")}</p>
             <h3 className="mt-5 max-w-[12ch] font-display text-[2.4rem] leading-[0.94] tracking-[-0.05em]">
               {demo.brand.shortName} · {demo.brand.location}
             </h3>
             <div className="mt-5 grid gap-3">
               {[
-                { label: "Cobertura", value: demo.brand.coverage },
-                { label: "Horario", value: demo.brand.schedule },
-                { label: "Respuesta", value: demo.brand.responseTime }
+                { label: t("Cobertura"), value: demo.brand.coverage },
+                { label: t("Horario"), value: demo.brand.schedule },
+                { label: t("Respuesta"), value: demo.brand.responseTime }
               ].map((detail) => (
                 <div className="rounded-[20px] border border-[color:var(--demo-line)] px-4 py-4" key={detail.label}>
                   <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--demo-accent)]">{detail.label}</p>
@@ -1222,7 +1246,7 @@ function renderTestimonialsSection(demo: ReformShowcaseDemoDefinition, chrome: R
                 className={cn("inline-flex min-h-12 items-center justify-center rounded-full px-6 text-sm font-medium transition", chrome.accentButton)}
                 href={demo.brand.phone}
               >
-                Llamar {demo.brand.phoneDisplay}
+                {`${t("Llamar")} ${demo.brand.phoneDisplay}`}
               </a>
               <a
                 className="inline-flex min-h-12 items-center justify-center rounded-full border border-[color:var(--demo-line)] bg-[color:var(--demo-surface-soft)] px-6 text-sm font-medium text-[color:var(--demo-ink)] transition hover:border-[color:var(--demo-line-strong)]"
@@ -1230,7 +1254,7 @@ function renderTestimonialsSection(demo: ReformShowcaseDemoDefinition, chrome: R
                 rel="noreferrer"
                 target="_blank"
               >
-                WhatsApp
+                {t("WhatsApp")}
               </a>
             </div>
           </DemoPanel>
@@ -1244,12 +1268,14 @@ function renderContactSection({
   demo,
   chrome,
   submittedName,
-  onSubmit
+  onSubmit,
+  t
 }: {
   demo: ReformShowcaseDemoDefinition;
   chrome: ReturnType<typeof surfaceClasses>;
   submittedName: string | null;
   onSubmit: (event: FormEvent<HTMLFormElement>) => void;
+  t: TranslateFn;
 }) {
   const formFirst = demo.family === "rapid-capture";
   const compactBand = demo.family === "rapid-capture" || demo.family === "bath-functional";
@@ -1290,7 +1316,7 @@ function renderContactSection({
             target="_blank"
           >
             <MessageCircle className="mr-2 h-4 w-4" />
-            WhatsApp
+            {t("WhatsApp")}
           </a>
         </div>
       </DemoPanel>
@@ -1305,45 +1331,48 @@ function renderContactSection({
             <Input
               className="border-[color:var(--demo-line)] bg-[color:var(--demo-surface-soft)] text-[color:var(--demo-ink)] placeholder:text-[color:var(--demo-muted)]"
               name="name"
-              placeholder="Nombre"
+              placeholder={t("Nombre")}
               required
             />
             <Input
               className="border-[color:var(--demo-line)] bg-[color:var(--demo-surface-soft)] text-[color:var(--demo-ink)] placeholder:text-[color:var(--demo-muted)]"
               name="phone"
-              placeholder="Teléfono"
+              placeholder={t("Teléfono")}
               required
             />
           </div>
           <Input
             className="border-[color:var(--demo-line)] bg-[color:var(--demo-surface-soft)] text-[color:var(--demo-ink)] placeholder:text-[color:var(--demo-muted)]"
             name="email"
-            placeholder="Email"
+            placeholder={t("Email")}
             type="email"
           />
           <Input
             className="border-[color:var(--demo-line)] bg-[color:var(--demo-surface-soft)] text-[color:var(--demo-ink)] placeholder:text-[color:var(--demo-muted)]"
             name="zone"
-            placeholder="Zona / ciudad / municipio"
+            placeholder={t("Zona / ciudad / municipio")}
           />
           <Textarea
             className="min-h-[144px] border-[color:var(--demo-line)] bg-[color:var(--demo-surface-soft)] text-[color:var(--demo-ink)] placeholder:text-[color:var(--demo-muted)]"
             name="message"
-            placeholder="Describe tu reforma, el tipo de espacio y cualquier dato útil para orientarte mejor."
+            placeholder={t("Describe tu reforma, el tipo de espacio y cualquier dato útil para orientarte mejor.")}
           />
           <div className="flex flex-wrap gap-3">
             <button className={cn("inline-flex min-h-12 items-center justify-center rounded-full px-6 text-sm font-medium transition", chrome.accentButton)} type="submit">
-              Enviar solicitud
+              {t("Enviar solicitud")}
             </button>
             <Button className={cn("px-6", chrome.secondaryButton)} href={demo.quoteHref} variant="ghost">
-              Ir al briefing completo
+              {t("Ir al briefing completo")}
             </Button>
           </div>
         </form>
         {submittedName ? (
           <div className="mt-5 rounded-[22px] border border-[color:var(--demo-line)] bg-[color:var(--demo-accent-soft)] px-5 py-4">
             <p className="text-sm leading-7">
-              Gracias, {submittedName}. La demo ya muestra el siguiente paso correcto: llamada, WhatsApp o propuesta adaptada.
+              {t("Gracias, {submittedName}. La demo ya muestra el siguiente paso correcto: llamada, WhatsApp o propuesta adaptada.").replace(
+                "{submittedName}",
+                submittedName
+              )}
             </p>
           </div>
         ) : null}
@@ -1381,10 +1410,10 @@ function renderContactSection({
   );
 }
 
-function renderFaqSection(demo: ReformShowcaseDemoDefinition) {
+function renderFaqSection(demo: ReformShowcaseDemoDefinition, t: TranslateFn) {
   return (
     <SectionFrame
-      body="Las FAQs se usan para resolver objeciones reales del sector y facilitar la decisión de contacto."
+      body={t("Las FAQs se usan para resolver objeciones reales del sector y facilitar la decisión de contacto.")}
       eyebrow={demo.faq.eyebrow}
       id="faq"
       title={demo.faq.heading}
@@ -1412,7 +1441,8 @@ function renderSection(
   demo: ReformShowcaseDemoDefinition,
   chrome: ReturnType<typeof surfaceClasses>,
   submittedName: string | null,
-  onSubmit: (event: FormEvent<HTMLFormElement>) => void
+  onSubmit: (event: FormEvent<HTMLFormElement>) => void,
+  t: TranslateFn
 ) {
   switch (section) {
     case "strategy":
@@ -1426,7 +1456,7 @@ function renderSection(
     case "projects":
       return renderProjectsSection(demo, chrome);
     case "beforeAfter":
-      return renderBeforeAfterSection(demo, chrome);
+      return renderBeforeAfterSection(demo, chrome, t);
     case "materials":
       return renderMaterialsSection(demo, chrome);
     case "segments":
@@ -1442,31 +1472,34 @@ function renderSection(
     case "process":
       return renderProcessSection(demo, chrome);
     case "testimonials":
-      return renderTestimonialsSection(demo, chrome);
+      return renderTestimonialsSection(demo, chrome, t);
     case "contact":
-      return renderContactSection({ demo, chrome, submittedName, onSubmit });
+      return renderContactSection({ demo, chrome, submittedName, onSubmit, t });
     case "faq":
-      return renderFaqSection(demo);
+      return renderFaqSection(demo, t);
     default:
       return null;
   }
 }
 
 export function ReformShowcaseDemoPage({ demo }: ReformShowcaseDemoPageProps) {
+    const { locale: demoLocale } = useLocale();
+const { locale, localizeHref } = useLocale();
   const [submittedName, setSubmittedName] = useState<string | null>(null);
   const isLightTheme = !["obsidian-stone", "midnight-blueprint", "graphite-grid", "copper-system"].includes(demo.themeKey);
   const themeStyles = useMemo(() => getThemeStyle(demo.themeKey), [demo.themeKey]);
   const chrome = useMemo(() => surfaceClasses(isLightTheme), [isLightTheme]);
+  const t: TranslateFn = (value) => localizeDemoString(value, locale);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const name = String(formData.get("name") || "").trim();
-    setSubmittedName(name || "Tu solicitud");
+    setSubmittedName(name || t("Tu solicitud"));
     event.currentTarget.reset();
   }
 
-  return (
+  return localizeDemoNode( (
     <main
       className={cn(
         "min-h-screen overflow-x-hidden [background-image:radial-gradient(circle_at_top_left,var(--demo-spot-1),transparent_24%),radial-gradient(circle_at_84%_10%,var(--demo-spot-2),transparent_18%),linear-gradient(180deg,var(--demo-bg),var(--demo-bg-soft)_42%,var(--demo-bg))]",
@@ -1484,10 +1517,10 @@ export function ReformShowcaseDemoPage({ demo }: ReformShowcaseDemoPageProps) {
           <div className="flex items-start justify-between gap-4">
             <Link
               className="inline-flex items-center gap-2 rounded-full border border-[color:var(--demo-line)] bg-[color:var(--demo-surface-soft)] px-4 py-2.5 text-[11px] uppercase tracking-[0.26em] text-[color:var(--demo-ink)]/86 backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-[color:var(--demo-line-strong)]"
-              href={demo.backHref}
+              href={localizeHref(demo.backHref)}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Volver al catálogo
+              {t("Volver al catálogo")}
             </Link>
 
             <div className="hidden items-center gap-3 md:flex">
@@ -1509,12 +1542,12 @@ export function ReformShowcaseDemoPage({ demo }: ReformShowcaseDemoPageProps) {
           </div>
         </div>
 
-        {renderHeroSection(demo, chrome)}
+        {renderHeroSection(demo, chrome, t)}
       </div>
 
       <div className="space-y-16 pb-24 lg:space-y-24 lg:pb-28">
         {demo.sectionOrder.map((section) => (
-          <div key={section}>{renderSection(section, demo, chrome, submittedName, handleSubmit)}</div>
+          <div key={section}>{renderSection(section, demo, chrome, submittedName, handleSubmit, t)}</div>
         ))}
       </div>
 
@@ -1539,7 +1572,7 @@ export function ReformShowcaseDemoPage({ demo }: ReformShowcaseDemoPageProps) {
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--demo-accent)]">Contacto</p>
+                <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--demo-accent)]">{t("Contacto")}</p>
                 <div className="mt-3 space-y-2 text-sm leading-7 text-[color:var(--demo-muted)]">
                   <p>{demo.brand.phoneDisplay}</p>
                   <p>{demo.brand.email}</p>
@@ -1547,7 +1580,7 @@ export function ReformShowcaseDemoPage({ demo }: ReformShowcaseDemoPageProps) {
                 </div>
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--demo-accent)]">Zona de servicio</p>
+                <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--demo-accent)]">{t("Zona de servicio")}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {demo.footer.areas.map((area) => (
                     <span
@@ -1569,7 +1602,7 @@ export function ReformShowcaseDemoPage({ demo }: ReformShowcaseDemoPageProps) {
                 className="inline-flex min-h-12 items-center justify-center rounded-full border border-[color:var(--demo-line)] bg-[color:var(--demo-surface-soft)] px-6 text-sm font-medium text-[color:var(--demo-ink)] transition hover:border-[color:var(--demo-line-strong)]"
                 href={demo.brand.phone}
               >
-                Llamar
+                {t("Llamar")}
               </a>
             </div>
           </div>
@@ -1583,7 +1616,7 @@ export function ReformShowcaseDemoPage({ demo }: ReformShowcaseDemoPageProps) {
             href={demo.brand.phone}
           >
             <Phone className="mr-2 h-4 w-4" />
-            Llamar
+            {t("Llamar")}
           </a>
           <a
             className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full border border-[color:var(--demo-line)] bg-white/8 px-4 text-sm font-medium text-white"
@@ -1592,10 +1625,10 @@ export function ReformShowcaseDemoPage({ demo }: ReformShowcaseDemoPageProps) {
             target="_blank"
           >
             <MessageCircle className="mr-2 h-4 w-4" />
-            WhatsApp
+            {t("WhatsApp")}
           </a>
         </div>
       </div>
     </main>
-  );
+  ), { locale: demoLocale });
 }

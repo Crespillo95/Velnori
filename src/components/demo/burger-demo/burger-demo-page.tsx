@@ -26,6 +26,8 @@ import {
   shouldUseDocumentNavigationHref
 } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type BurgerDemoPageProps = {
   demo?: BurgerDemoDefinition;
@@ -202,10 +204,11 @@ function OrbitProductCard({
 }
 
 export function BurgerDemoPage({ demo = burgerRestaurantDemo }: BurgerDemoPageProps) {
-  const reduceMotion = useReducedMotion();
+    const { locale: demoLocale } = useLocale();
+const reduceMotion = useReducedMotion();
   const themeStyle = getThemeStyle(demo);
 
-  return (
+  return localizeDemoNode( (
     <main
       className="relative min-h-screen overflow-x-clip bg-[var(--burger-bg)] text-[var(--burger-ink)] [background-image:radial-gradient(circle_at_top,rgba(244,165,28,0.16),transparent_22%),radial-gradient(circle_at_80%_14%,rgba(255,95,46,0.12),transparent_22%),radial-gradient(circle_at_50%_100%,rgba(194,54,22,0.2),transparent_32%),linear-gradient(180deg,#09070a,#050507)]"
       style={themeStyle}
@@ -244,7 +247,7 @@ export function BurgerDemoPage({ demo = burgerRestaurantDemo }: BurgerDemoPagePr
               href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}
               variant="secondary"
             >
-              Pedir algo similar
+              Contacto
             </DemoLinkButton>
             <DemoLinkButton href="#order">Pedir ahora</DemoLinkButton>
           </div>
@@ -861,7 +864,7 @@ export function BurgerDemoPage({ demo = burgerRestaurantDemo }: BurgerDemoPagePr
             </div>
             <div className="flex flex-wrap gap-3">
               <DemoLinkButton href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)} variant="secondary">
-                Pedir algo similar
+                Contacto
               </DemoLinkButton>
               <DemoLinkButton href={demo.backHref} variant="ghost">
                 Volver al catálogo
@@ -872,5 +875,5 @@ export function BurgerDemoPage({ demo = burgerRestaurantDemo }: BurgerDemoPagePr
       </footer>
       <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

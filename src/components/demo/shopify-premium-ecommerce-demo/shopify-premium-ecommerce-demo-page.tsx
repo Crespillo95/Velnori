@@ -30,6 +30,8 @@ import {
   shouldUseDocumentNavigationHref
 } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type ShopifyPremiumEcommerceDemoPageProps = {
   demo?: ShopifyPremiumEcommerceDemoDefinition;
@@ -509,7 +511,7 @@ function GlobalHeader({
 
           <div className="flex items-center gap-2">
             <StoreButton className="min-h-10 px-4 text-xs sm:px-5 sm:text-sm" href={similarHref} variant="secondary">
-              Pedir algo similar
+              Contacto
             </StoreButton>
             <button
               className="inline-flex min-h-10 items-center justify-center rounded-full bg-[color:var(--liora-ink)] px-4 text-xs font-medium uppercase tracking-[0.16em] text-white"
@@ -566,7 +568,7 @@ function FooterCta({ demo, basePath }: { demo: ShopifyPremiumEcommerceDemoDefini
                 need to sell.
               </p>
               <div className="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
-                <StoreButton href={similarHref}>Pedir algo similar</StoreButton>
+                <StoreButton href={similarHref}>Contacto</StoreButton>
                 <StoreButton href={basePath} variant="secondary">
                   Revisar home
                 </StoreButton>
@@ -1135,7 +1137,8 @@ export function ShopifyPremiumEcommerceDemoPage({
   view = "home",
   basePath = "/demos/tiendas-online/tienda-online-muebles-premium"
 }: ShopifyPremiumEcommerceDemoPageProps) {
-  return (
+    const { locale: demoLocale } = useLocale();
+return localizeDemoNode( (
     <main
       className={cn(
         bodyFontClass,
@@ -1150,5 +1153,5 @@ export function ShopifyPremiumEcommerceDemoPage({
       {view === "about" ? <AboutView demo={demo} /> : null}
       <FooterCta basePath={basePath} demo={demo} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

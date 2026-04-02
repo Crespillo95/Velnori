@@ -24,6 +24,7 @@ import {
 import { motion } from "framer-motion";
 
 import { CatalogDemoBridge } from "@/components/demo/catalog-demo-bridge";
+import { useLocale } from "@/components/i18n/locale-provider";
 import { Reveal, RevealCta, RevealText, premiumEase } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -33,11 +34,14 @@ import type {
   LocalServicesPremiumDemoDefinition,
   LocalServicesThemeKey
 } from "@/lib/demo/local-services-premium-demos";
+import { localizeDemoNode, localizeDemoString } from "@/lib/i18n/demo-translations";
 import { cn } from "@/lib/utils";
 
 type LocalServicesPremiumDemoPageProps = {
   demo: LocalServicesPremiumDemoDefinition;
 };
+
+type TranslateFn = (value: string) => string;
 
 const iconMap: Record<LocalServiceIconKey, typeof Bolt> = {
   bolt: Bolt,
@@ -241,7 +245,13 @@ function SectionShell({
   );
 }
 
-function HeroAside({ demo }: { demo: LocalServicesPremiumDemoDefinition }) {
+function HeroAside({
+  demo,
+  t
+}: {
+  demo: LocalServicesPremiumDemoDefinition;
+  t: TranslateFn;
+}) {
   const { brand, hero, pageMeta, projects } = demo;
 
   if (demo.heroLayout === "urgent") {
@@ -258,7 +268,7 @@ function HeroAside({ demo }: { demo: LocalServicesPremiumDemoDefinition }) {
               className="inline-flex min-h-12 items-center justify-center rounded-full bg-[color:var(--demo-accent)] px-5 text-sm font-medium text-[#08101b] transition hover:brightness-105"
               href={brand.phone}
             >
-              Llamar ahora
+              {t("Llamar ahora")}
             </a>
           </div>
           <div className="mt-6 grid gap-3">
@@ -301,7 +311,7 @@ function HeroAside({ demo }: { demo: LocalServicesPremiumDemoDefinition }) {
         </DemoPanel>
         <div className="grid gap-4 sm:grid-cols-2">
           <DemoPanel className="p-5">
-            <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">Capacidad</p>
+            <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">{t("Capacidad")}</p>
             <div className="mt-4 space-y-3">
               {hero.metrics.map((metric) => (
                 <div className="rounded-[20px] border border-[color:var(--demo-line)] px-4 py-3" key={metric.label}>
@@ -312,10 +322,10 @@ function HeroAside({ demo }: { demo: LocalServicesPremiumDemoDefinition }) {
             </div>
           </DemoPanel>
           <DemoPanel className="p-5">
-            <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">Cobertura</p>
+            <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">{t("Cobertura")}</p>
             <h3 className="mt-4 font-display text-[1.9rem] leading-[0.95] tracking-[-0.04em]">{brand.coverage}</h3>
             <p className="mt-4 text-sm leading-7 text-[color:var(--demo-muted)]">
-              Preparado para captar proyectos residenciales, negocio y mantenimiento con lectura de empresa consolidada.
+              {t("Preparado para captar proyectos residenciales, negocio y mantenimiento con lectura de empresa consolidada.")}
             </p>
           </DemoPanel>
         </div>
@@ -337,9 +347,9 @@ function HeroAside({ demo }: { demo: LocalServicesPremiumDemoDefinition }) {
               ))}
             </div>
             <div className="mt-4 rounded-[22px] border border-[color:var(--demo-line)] p-4">
-              <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">Panel de sistema</p>
+              <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">{t("Panel de sistema")}</p>
               <div className="mt-4 grid gap-3 sm:grid-cols-3">
-                {["Iluminación", "Clima", "Seguridad"].map((item, index) => (
+                {[t("Iluminación"), t("Clima"), t("Seguridad")].map((item, index) => (
                   <div className="rounded-[18px] border border-[color:var(--demo-line)] px-3 py-4" key={item}>
                     <p className="text-sm">{item}</p>
                     <div className="mt-3 h-1.5 rounded-full bg-white/6">
@@ -375,10 +385,10 @@ function HeroAside({ demo }: { demo: LocalServicesPremiumDemoDefinition }) {
             </div>
             <div className="grid gap-3">
               {[
-                { label: "Reforma", body: "Obra interior, redistribución y acabados." },
-                { label: "Electricidad", body: "Instalación, cuadros, iluminación y tomas." },
-                { label: "Fontanería", body: "Baños, cocinas y redes de agua." },
-                { label: "Climatización", body: "Confort y eficiencia dentro del proyecto." }
+                { label: t("Reforma"), body: t("Obra interior, redistribución y acabados.") },
+                { label: t("Electricidad"), body: t("Instalación, cuadros, iluminación y tomas.") },
+                { label: t("Fontanería"), body: t("Baños, cocinas y redes de agua.") },
+                { label: t("Climatización"), body: t("Confort y eficiencia dentro del proyecto.") }
               ].map((item) => (
                 <div className="rounded-[22px] border border-[color:var(--demo-line)] px-4 py-4" key={item.label}>
                   <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--demo-accent)]">{item.label}</p>
@@ -434,20 +444,23 @@ function HeroAside({ demo }: { demo: LocalServicesPremiumDemoDefinition }) {
 }
 
 export function LocalServicesPremiumDemoPage({ demo }: LocalServicesPremiumDemoPageProps) {
+    const { locale: demoLocale } = useLocale();
+const { locale, localizeHref } = useLocale();
   const [submittedName, setSubmittedName] = useState<string | null>(null);
   const isLightTheme = demo.themeKey === "kitchen-light" || demo.themeKey === "bath-spa";
   const themeStyles = useMemo(() => getThemeStyle(demo.themeKey), [demo.themeKey]);
   const chrome = useMemo(() => surfaceClasses(isLightTheme), [isLightTheme]);
+  const t: TranslateFn = (value) => localizeDemoString(value, locale);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const formData = new FormData(event.currentTarget);
     const name = String(formData.get("name") || "").trim();
-    setSubmittedName(name || "Tu solicitud");
+    setSubmittedName(name || t("Tu solicitud"));
     event.currentTarget.reset();
   }
 
-  return (
+  return localizeDemoNode( (
     <main
       className={cn(
         "min-h-screen overflow-x-hidden [background-image:radial-gradient(circle_at_top_left,var(--demo-spot-1),transparent_24%),radial-gradient(circle_at_84%_10%,var(--demo-spot-2),transparent_18%),linear-gradient(180deg,var(--demo-bg),var(--demo-bg-soft)_42%,var(--demo-bg))]",
@@ -465,10 +478,10 @@ export function LocalServicesPremiumDemoPage({ demo }: LocalServicesPremiumDemoP
           <div className="flex items-start justify-between gap-4">
             <Link
               className="inline-flex items-center gap-2 rounded-full border border-[color:var(--demo-line)] bg-[color:var(--demo-surface-soft)] px-4 py-2.5 text-[11px] uppercase tracking-[0.26em] text-[color:var(--demo-ink)]/86 backdrop-blur-xl transition hover:-translate-y-0.5 hover:border-[color:var(--demo-line-strong)]"
-              href={demo.backHref}
+              href={localizeHref(demo.backHref)}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
-              Volver al catálogo
+              {t("Volver al catálogo")}
             </Link>
 
             <div className="hidden items-center gap-3 md:flex">
@@ -525,7 +538,7 @@ export function LocalServicesPremiumDemoPage({ demo }: LocalServicesPremiumDemoP
                   rel="noreferrer"
                   target="_blank"
                 >
-                  WhatsApp
+                  {t("WhatsApp")}
                 </a>
               </Reveal>
 
@@ -551,7 +564,7 @@ export function LocalServicesPremiumDemoPage({ demo }: LocalServicesPremiumDemoP
             </div>
 
             <Reveal preset="card" delay={0.08}>
-              <HeroAside demo={demo} />
+              <HeroAside demo={demo} t={t} />
             </Reveal>
           </div>
         </section>
@@ -559,27 +572,27 @@ export function LocalServicesPremiumDemoPage({ demo }: LocalServicesPremiumDemoP
 
       <div className="space-y-16 pb-24 lg:space-y-24 lg:pb-28">
         <SectionShell
-          body="Cada demo define concepto visual, paleta, tono de marca y estructura comercial. Esta sección hace visible esa capa estratégica para vender mejor la referencia."
-          eyebrow="Dirección visual"
+          body={t("Cada demo define concepto visual, paleta, tono de marca y estructura comercial. Esta sección hace visible esa capa estratégica para vender mejor la referencia.")}
+          eyebrow={t("Dirección visual")}
           id="direccion"
-          title="Una pieza vendible necesita sistema, no solo una home bonita."
+          title={t("Una pieza vendible necesita sistema, no solo una home bonita.")}
         >
           <div className="grid gap-4 lg:grid-cols-2">
             <Reveal preset="card">
               <DemoPanel className={cn("p-6", chrome.surface)}>
-                <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">Concepto</p>
+                <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">{t("Concepto")}</p>
                 <h3 className="mt-4 font-display text-[2rem] leading-[0.95] tracking-[-0.04em]">{demo.concept.visualConcept}</h3>
               </DemoPanel>
             </Reveal>
             <Reveal preset="card" delay={0.04}>
               <DemoPanel className={cn("p-6", chrome.surface)}>
-                <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">Tono</p>
+                <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">{t("Tono")}</p>
                 <h3 className="mt-4 font-display text-[2rem] leading-[0.95] tracking-[-0.04em]">{demo.concept.tone}</h3>
               </DemoPanel>
             </Reveal>
             <Reveal preset="card" delay={0.08}>
               <DemoPanel className={cn("p-6", chrome.surface)}>
-                <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">Paleta</p>
+                <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">{t("Paleta")}</p>
                 <div className="mt-5 flex flex-wrap gap-2.5">
                   {demo.concept.palette.map((color) => (
                     <span
@@ -594,7 +607,7 @@ export function LocalServicesPremiumDemoPage({ demo }: LocalServicesPremiumDemoP
             </Reveal>
             <Reveal preset="card" delay={0.12}>
               <DemoPanel className={cn("p-6", chrome.surface)}>
-                <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">Estructura comercial</p>
+                <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">{t("Estructura comercial")}</p>
                 <div className="mt-4 grid gap-3">
                   {demo.concept.structure.map((item) => (
                     <div className="flex items-center gap-3 rounded-[18px] border border-[color:var(--demo-line)] px-4 py-3" key={item}>
@@ -733,13 +746,13 @@ export function LocalServicesPremiumDemoPage({ demo }: LocalServicesPremiumDemoP
             </div>
             <Reveal delay={0.08} preset="card">
               <DemoPanel className={cn("h-full p-6 sm:p-7", chrome.surface)}>
-                <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">Datos de contacto visibles</p>
+                <p className="text-[10px] uppercase tracking-[0.28em] text-[color:var(--demo-accent)]">{t("Datos de contacto visibles")}</p>
                 <h3 className="mt-5 max-w-[12ch] font-display text-[2.4rem] leading-[0.94] tracking-[-0.05em]">{demo.brand.shortName} · {demo.brand.location}</h3>
                 <div className="mt-5 grid gap-3">
                   {[
-                    { label: "Cobertura", value: demo.brand.coverage },
-                    { label: "Horario", value: demo.brand.schedule },
-                    { label: "Respuesta", value: demo.brand.responseTime }
+                    { label: t("Cobertura"), value: demo.brand.coverage },
+                    { label: t("Horario"), value: demo.brand.schedule },
+                    { label: t("Respuesta"), value: demo.brand.responseTime }
                   ].map((detail) => (
                     <div className="rounded-[20px] border border-[color:var(--demo-line)] px-4 py-4" key={detail.label}>
                       <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--demo-accent)]">{detail.label}</p>
@@ -755,7 +768,7 @@ export function LocalServicesPremiumDemoPage({ demo }: LocalServicesPremiumDemoP
                     )}
                     href={demo.brand.phone}
                   >
-                    Llamar {demo.brand.phoneDisplay}
+                    {`${t("Llamar")} ${demo.brand.phoneDisplay}`}
                   </a>
                   <a
                     className="inline-flex min-h-12 items-center justify-center rounded-full border border-[color:var(--demo-line)] bg-[color:var(--demo-surface-soft)] px-6 text-sm font-medium text-[color:var(--demo-ink)] transition hover:border-[color:var(--demo-line-strong)]"
@@ -763,7 +776,7 @@ export function LocalServicesPremiumDemoPage({ demo }: LocalServicesPremiumDemoP
                     rel="noreferrer"
                     target="_blank"
                   >
-                    Escribir por WhatsApp
+                    {t("Escribir por WhatsApp")}
                   </a>
                 </div>
               </DemoPanel>
@@ -807,7 +820,7 @@ export function LocalServicesPremiumDemoPage({ demo }: LocalServicesPremiumDemoP
                     target="_blank"
                   >
                     <MessageCircle className="mr-2 h-4 w-4" />
-                    WhatsApp
+                    {t("WhatsApp")}
                   </a>
                 </div>
               </DemoPanel>
@@ -820,45 +833,48 @@ export function LocalServicesPremiumDemoPage({ demo }: LocalServicesPremiumDemoP
                     <Input
                       className="border-[color:var(--demo-line)] bg-[color:var(--demo-surface-soft)] text-[color:var(--demo-ink)] placeholder:text-[color:var(--demo-muted)]"
                       name="name"
-                      placeholder="Nombre"
+                      placeholder={t("Nombre")}
                       required
                     />
                     <Input
                       className="border-[color:var(--demo-line)] bg-[color:var(--demo-surface-soft)] text-[color:var(--demo-ink)] placeholder:text-[color:var(--demo-muted)]"
                       name="phone"
-                      placeholder="Teléfono"
+                      placeholder={t("Teléfono")}
                       required
                     />
                   </div>
                   <Input
                     className="border-[color:var(--demo-line)] bg-[color:var(--demo-surface-soft)] text-[color:var(--demo-ink)] placeholder:text-[color:var(--demo-muted)]"
                     name="email"
-                    placeholder="Email"
+                    placeholder={t("Email")}
                     type="email"
                   />
                   <Input
                     className="border-[color:var(--demo-line)] bg-[color:var(--demo-surface-soft)] text-[color:var(--demo-ink)] placeholder:text-[color:var(--demo-muted)]"
                     name="zone"
-                    placeholder="Zona / barrio / municipio"
+                    placeholder={t("Zona / barrio / municipio")}
                   />
                   <Textarea
                     className="min-h-[144px] border-[color:var(--demo-line)] bg-[color:var(--demo-surface-soft)] text-[color:var(--demo-ink)] placeholder:text-[color:var(--demo-muted)]"
                     name="message"
-                    placeholder="Describe brevemente el trabajo, la avería o la reforma que necesitas."
+                    placeholder={t("Describe brevemente el trabajo, la avería o la reforma que necesitas.")}
                   />
                   <div className="flex flex-wrap gap-3">
                     <button className={cn("inline-flex min-h-12 items-center justify-center rounded-full px-6 text-sm font-medium transition", chrome.accentButton)} type="submit">
-                      Enviar solicitud
+                      {t("Enviar solicitud")}
                     </button>
                     <Button className={cn("px-6", chrome.secondaryButton)} href={demo.quoteHref} variant="ghost">
-                      Ir al formulario completo
+                      {t("Ir al formulario completo")}
                     </Button>
                   </div>
                 </form>
                 {submittedName ? (
                   <div className="mt-5 rounded-[22px] border border-[color:var(--demo-line)] bg-[color:var(--demo-accent-soft)] px-5 py-4">
                     <p className="text-sm leading-7">
-                      Gracias, {submittedName}. La demo ya muestra el siguiente paso correcto: llamada, WhatsApp o propuesta adaptada.
+                      {t("Gracias, {submittedName}. La demo ya muestra el siguiente paso correcto: llamada, WhatsApp o propuesta adaptada.").replace(
+                        "{submittedName}",
+                        submittedName
+                      )}
                     </p>
                   </div>
                 ) : null}
@@ -868,7 +884,7 @@ export function LocalServicesPremiumDemoPage({ demo }: LocalServicesPremiumDemoP
         </SectionShell>
 
         <SectionShell
-          body="Las FAQs están seleccionadas para atacar objeciones reales del sector y ayudar a cerrar visitas o presupuestos."
+          body={t("Las FAQs están seleccionadas para atacar objeciones reales del sector y ayudar a cerrar visitas o presupuestos.")}
           eyebrow={demo.faq.eyebrow}
           id="faq"
           title={demo.faq.heading}
@@ -910,7 +926,7 @@ export function LocalServicesPremiumDemoPage({ demo }: LocalServicesPremiumDemoP
 
             <div className="grid gap-5 sm:grid-cols-2">
               <div>
-                <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--demo-accent)]">Contacto</p>
+                <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--demo-accent)]">{t("Contacto")}</p>
                 <div className="mt-3 space-y-2 text-sm leading-7 text-[color:var(--demo-muted)]">
                   <p>{demo.brand.phoneDisplay}</p>
                   <p>{demo.brand.email}</p>
@@ -918,7 +934,7 @@ export function LocalServicesPremiumDemoPage({ demo }: LocalServicesPremiumDemoP
                 </div>
               </div>
               <div>
-                <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--demo-accent)]">Zona de servicio</p>
+                <p className="text-[10px] uppercase tracking-[0.26em] text-[color:var(--demo-accent)]">{t("Zona de servicio")}</p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   {demo.footer.areas.map((area) => (
                     <span
@@ -940,7 +956,7 @@ export function LocalServicesPremiumDemoPage({ demo }: LocalServicesPremiumDemoP
                 className="inline-flex min-h-12 items-center justify-center rounded-full border border-[color:var(--demo-line)] bg-[color:var(--demo-surface-soft)] px-6 text-sm font-medium text-[color:var(--demo-ink)] transition hover:border-[color:var(--demo-line-strong)]"
                 href={demo.brand.phone}
               >
-                Llamar
+                {t("Llamar")}
               </a>
             </div>
           </div>
@@ -954,7 +970,7 @@ export function LocalServicesPremiumDemoPage({ demo }: LocalServicesPremiumDemoP
             href={demo.brand.phone}
           >
             <Phone className="mr-2 h-4 w-4" />
-            Llamar
+            {t("Llamar")}
           </a>
           <a
             className="inline-flex min-h-12 flex-1 items-center justify-center rounded-full border border-[color:var(--demo-line)] bg-white/8 px-4 text-sm font-medium text-white"
@@ -963,10 +979,10 @@ export function LocalServicesPremiumDemoPage({ demo }: LocalServicesPremiumDemoP
             target="_blank"
           >
             <MessageCircle className="mr-2 h-4 w-4" />
-            WhatsApp
+            {t("WhatsApp")}
           </a>
         </div>
       </div>
     </main>
-  );
+  ), { locale: demoLocale });
 }

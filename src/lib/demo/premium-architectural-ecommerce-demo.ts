@@ -183,7 +183,7 @@ export const premiumArchitecturalEcommerceDemo: PremiumArchitecturalEcommerceDem
     intro:
       "A premium ecommerce demo for brands selling outdoor systems, modular living objects, and architectural product collections with more atmosphere and more control than a generic store.",
     heroImage: sceneImage,
-    primaryCta: "Request this direction",
+    primaryCta: "Pedir propuesta",
     secondaryCta: "View collection"
   },
   navigation: [
@@ -191,7 +191,7 @@ export const premiumArchitecturalEcommerceDemo: PremiumArchitecturalEcommerceDem
     { label: "Collection", href: "#collection" },
     { label: "Product", href: "#product" },
     { label: "Philosophy", href: "#philosophy" },
-    { label: "Contact", href: "#cta" }
+    { label: "Contacto", href: "#cta" }
   ],
   palette: {
     bg: "#f5f1eb",
@@ -363,10 +363,10 @@ export const premiumArchitecturalEcommerceDemo: PremiumArchitecturalEcommerceDem
     tagline:
       "A premium ecommerce demo for contemporary living brands that need monumental composition, modular merchandising, and a storefront serious enough to sell high-value product.",
     links: [
-      { label: "Back to catalog", href: "/catalogo" },
-      { label: "Request something similar", href: buildSimilarRequestHref({ demoSlug: "kova-habitat-demo" }) },
-      { label: "Book a call", href: "/book" },
-      { label: "Contact", href: "/contact" }
+      { label: "Volver al catalogo", href: "/catalogo" },
+      { label: "Contacto", href: buildSimilarRequestHref({ demoSlug: "kova-habitat-demo" }) },
+      { label: "Solicitar llamada", href: "/book" },
+      { label: "Contacto", href: "/contact" }
     ]
   }
 };

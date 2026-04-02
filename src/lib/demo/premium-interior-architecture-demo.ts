@@ -136,7 +136,7 @@ export const premiumInteriorArchitectureDemo: PremiumInteriorArchitectureDemoDef
     { label: "Studio", href: "#studio" },
     { label: "Services", href: "#services" },
     { label: "Approach", href: "#approach" },
-    { label: "Contact", href: "#contact" }
+    { label: "Contacto", href: "#contact" }
   ],
   hero: {
     eyebrow: "Interiorism and architecture",

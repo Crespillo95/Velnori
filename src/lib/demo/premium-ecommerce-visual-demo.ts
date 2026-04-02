@@ -224,7 +224,7 @@ export const premiumEcommerceVisualDemo: MinimalShopDemoDefinition = {
       "A premium ecommerce demo for product brands that need stronger merchandising, sharper brand storytelling, and a storefront that feels finished enough to sell.",
     links: [
       { label: "Volver al catalogo", href: "/catalogo" },
-      { label: "Pedir algo similar", href: buildSimilarRequestHref({ demoSlug: "ecommerce-visual" }) },
+      { label: "Contacto", href: buildSimilarRequestHref({ demoSlug: "ecommerce-visual" }) },
       { label: "Solicitar llamada", href: "/book" },
       { label: "Catalog", href: "/catalogo" }
     ]

@@ -2,6 +2,8 @@ import { cache } from "react";
 import { UserRole } from "@prisma/client";
 
 import { isDatabaseReady, withDatabaseFallback } from "@/lib/database";
+import type { Locale } from "@/lib/i18n/config";
+import { localizeDemoContent } from "@/lib/i18n/demo-translations";
 import {
   demoCatalogCategories,
   demoCatalogModels,
@@ -28,8 +30,14 @@ import {
   buildDemoShowcaseDescription,
   type DemoShowcaseItem
 } from "@/lib/marketing/demo-showcase";
+import {
+  getCatalogDbFallbackDemoByModelSlug,
+  getCatalogDbFallbackDemoBySlug,
+  getCatalogDbFallbackDemoEntries
+} from "@/lib/demo/catalog-db-fallback-demos";
 import { prisma } from "@/lib/prisma";
 import {
+  applyCatalogSectorTaxonomy,
   getCatalogSectorAliases,
   mergeCatalogSectorRecords,
   resolveCatalogSectorSlug
@@ -41,8 +49,125 @@ import {
   slugifyRouteSegment
 } from "@/lib/seo/demo-routes";
 
+const localizedHomePageData = {
+  es: demoPages.home,
+  en: {
+    title:
+      "Premium websites, landing pages, and automation systems for businesses that need to sell with more clarity.",
+    subtitle:
+      "VELNORI-WEB designs premium business websites, custom landing pages, ecommerce experiences, AI-assisted flows, and automations connected to how each company actually attracts, sells, and operates.",
+    stats: [
+      { label: "Sectors with demos", value: "8" },
+      { label: "System layers", value: "4" },
+      { label: "Connectable blocks", value: "6" }
+    ]
+  }
+} satisfies Record<Locale, typeof demoPages.home>;
+
+const faqTranslationMap = new Map<
+  string,
+  {
+    question: string;
+    answer: string;
+    topic: string;
+  }
+>([
+  [
+    "¿Qué tipo de páginas web hacéis?",
+    {
+      question: "What type of websites do you build?",
+      answer:
+        "We design and build corporate websites, lead-generation landing pages, visual portfolios, sector-specific websites, redesigns, and tailored solutions depending on the business.",
+      topic: "Services"
+    }
+  ],
+  [
+    "¿Para qué negocios trabajáis?",
+    {
+      question: "What kind of businesses do you work with?",
+      answer:
+        "We work with restaurants, dentists, electricians, law firms, clinics, interior design studios, local businesses, personal brands, and other professional services that need a serious, well-presented website.",
+      topic: "Sectors"
+    }
+  ],
+  [
+    "¿Cuánto tarda el proceso?",
+    {
+      question: "How long does the process take?",
+      answer:
+        "It depends on the scope. A landing page or compact website can be delivered in a few weeks. A broader website with more structure or modules needs more time. We always confirm the timeline before we start.",
+      topic: "Timelines"
+    }
+  ],
+  [
+    "¿Se puede adaptar una demo del catálogo a mi negocio?",
+    {
+      question: "Can a catalog demo be adapted to my business?",
+      answer:
+        "Yes. The catalog helps you choose a visual direction and a starting structure. After that, we adapt the design, content, sections, and functionality to the real business.",
+      topic: "Catalog"
+    }
+  ],
+  [
+    "¿Se puede pedir una web completamente a medida?",
+    {
+      question: "Can I request a fully custom website?",
+      answer:
+        "Yes. If no demo fits completely, we define a tailored website around your goal, the type of service you offer, and the level of presence you need.",
+      topic: "Custom"
+    }
+  ],
+  [
+    "¿La web puede incluir formulario, contacto o calendario de reserva?",
+    {
+      question: "Can the website include forms, contact, or a booking calendar?",
+      answer:
+        "Yes. We can integrate contact forms, quote requests, meeting booking, catalogs, FAQs, and other useful pieces to capture and manage opportunities.",
+      topic: "Features"
+    }
+  ],
+  [
+    "¿Cómo se solicita presupuesto?",
+    {
+      question: "How do I request a proposal?",
+      answer:
+        "You can use the proposal form or book a call. We review the sector, type of website, scope, and goals to recommend the most suitable solution.",
+      topic: "Proposal"
+    }
+  ]
+]);
+
+function localizeFaqRecords<T extends { question: string; answer: string; topic: string }>(
+  faqs: T[],
+  locale: Locale
+) {
+  if (locale === "es") {
+    return faqs;
+  }
+
+  return faqs.map((faq) => {
+    const translation = faqTranslationMap.get(faq.question);
+    return translation ? { ...faq, ...translation } : faq;
+  });
+}
+
 const integratedLocalServiceCatalogModels = [...electricLocalServicesPremiumCatalogModels, ...reformShowcaseCatalogModels];
 const integratedLocalServiceDemos = [...electricLocalServicesPremiumDemos, ...reformShowcaseDemos];
+
+function normalizeEmail(value: string | null | undefined) {
+  return value?.trim().toLowerCase() ?? "";
+}
+
+function filterConvertedLeads<T extends { email: string }>(
+  leads: T[],
+  convertedEmails: Iterable<string>
+) {
+  const normalizedConvertedEmails = new Set(
+    [...convertedEmails].map((email) => normalizeEmail(email)).filter(Boolean)
+  );
+
+  return leads.filter((lead) => !normalizedConvertedEmails.has(normalizeEmail(lead.email)));
+}
 
 export const getServices = cache(async () =>
   withDatabaseFallback(
@@ -67,23 +192,26 @@ export const getServiceBySlug = cache(async (slug: string) =>
   )
 );
 
-export const getFaqs = cache(async () =>
-  withDatabaseFallback(async () => {
-    const faqs = await prisma.fAQ.findMany({
-      where: { status: "PUBLISHED" },
-      orderBy: [{ isFeatured: "desc" }, { sortOrder: "asc" }]
-    });
+export const getFaqs = cache(async (locale: Locale = "es") =>
+  localizeFaqRecords(
+    await withDatabaseFallback(async () => {
+      const faqs = await prisma.fAQ.findMany({
+        where: { status: "PUBLISHED" },
+        orderBy: [{ isFeatured: "desc" }, { sortOrder: "asc" }]
+      });
 
-    return faqs.length > 0 ? faqs : (demoFaqs as never);
-  }, demoFaqs as never)
+      return faqs.length > 0 ? faqs : (demoFaqs as never);
+    }, demoFaqs as never),
+    locale
+  )
 );
 
-export const getFeaturedFaqs = cache(async () => {
-  const faqs = await getFaqs();
+export const getFeaturedFaqs = cache(async (locale: Locale = "es") => {
+  const faqs = await getFaqs(locale);
   return faqs.slice(0, 4);
 });
 
-export const getHomePageData = cache(async () => demoPages.home);
+export const getHomePageData = cache(async (locale: Locale = "es") => localizedHomePageData[locale]);
 
 function toHomeDemoShowcaseItem(
   page: {
@@ -103,12 +231,13 @@ function toHomeDemoShowcaseItem(
         slug: string;
       } | null;
     } | null;
-  }
+  },
+  locale: Locale = "es"
 ): DemoShowcaseItem {
   const sectorLabel = getCanonicalDemoSectorLabel(page.slug, {
     categorySlug: page.model?.category?.slug,
     sector: page.model?.category?.name ?? page.sector
-  });
+  }, locale);
   const sectorSlug =
     getDemoSeoRouteByLegacySlug(page.slug)?.sectorSlug ??
     resolveCatalogSectorSlug(page.model?.category?.slug ?? page.sector) ??
@@ -120,18 +249,21 @@ function toHomeDemoShowcaseItem(
     title: page.businessName,
     sector: sectorLabel,
     sectorSlug,
-    description: buildDemoShowcaseDescription(page.tagline, page.intro),
+    description:
+      locale === "en"
+        ? "Interactive demo ready to explore."
+        : buildDemoShowcaseDescription(page.tagline, page.intro),
     image: page.heroImage || page.model?.thumbnailImage || "/logo.png",
     href: buildCanonicalDemoPath(page.slug, {
       categorySlug: page.model?.category?.slug,
       sector: page.sector
     }),
     badge: buildDemoShowcaseBadge(page.model?.visualStyle),
-    ctaLabel: page.primaryCta?.trim() ? page.primaryCta : "Abrir demo"
+    ctaLabel: locale === "en" ? "Open demo" : "Abrir demo"
   };
 }
 
-export const getHomeDemoShowcaseItems = cache(async (limit = 10) => {
+export const getHomeDemoShowcaseItems = cache(async (locale: Locale = "es", limit = 10) => {
   const databaseItems = await withDatabaseFallback(
     () =>
       prisma.demoPage.findMany({
@@ -148,9 +280,9 @@ export const getHomeDemoShowcaseItems = cache(async (limit = 10) => {
     [] as never
   );
 
-  const mergedItems = [...databaseItems.map(toHomeDemoShowcaseItem)];
+  const mergedItems = [...databaseItems.map((item) => toHomeDemoShowcaseItem(item, locale))];
 
-  for (const demo of integratedLocalServiceDemos) {
+  for (const demo of localizeDemoContent(integratedLocalServiceDemos, locale)) {
     if (mergedItems.some((item) => item.slug === demo.slug)) {
       continue;
     }
@@ -173,11 +305,11 @@ export const getHomeDemoShowcaseItems = cache(async (limit = 10) => {
             slug: demo.categorySlug
           }
         }
-      })
+      }, locale)
     );
   }
 
-  for (const demo of getAllCatalogSpecialDemos()) {
+  for (const demo of localizeDemoContent(getAllCatalogSpecialDemos(), locale)) {
     if ("showInHomeShowcase" in demo && demo.showInHomeShowcase === false) {
       continue;
     }
@@ -208,14 +340,15 @@ export const getHomeDemoShowcaseItems = cache(async (limit = 10) => {
               }
             : null
         }
-      })
+      }, locale)
     );
   }
 
   return mergedItems.slice(0, Math.max(1, limit));
 });
 
-function buildLocalServiceCategorySummaryRecords() {
+function buildLocalServiceCategorySummaryRecords(locale: Locale = "es") {
+  const localizedCatalogModels = localizeDemoContent(integratedLocalServiceCatalogModels, locale);
   const grouped = new Map<
     string,
     {
@@ -230,7 +363,7 @@ function buildLocalServiceCategorySummaryRecords() {
     }
   >();
 
-  for (const model of integratedLocalServiceCatalogModels) {
+  for (const model of localizedCatalogModels) {
     const categorySlug = resolveCatalogSectorSlug(model.category.slug) ?? model.category.slug;
     const existing = grouped.get(categorySlug);
     const fallbackMeta =
@@ -262,7 +395,8 @@ function buildLocalServiceCategorySummaryRecords() {
   return [...grouped.values()];
 }
 
-function buildLocalServiceDetailedCategoryRecords(aliases: string[]) {
+function buildLocalServiceDetailedCategoryRecords(aliases: string[], locale: Locale = "es") {
+  const localizedCatalogModels = localizeDemoContent(integratedLocalServiceCatalogModels, locale);
   const grouped = new Map<
     string,
     {
@@ -276,7 +410,7 @@ function buildLocalServiceDetailedCategoryRecords(aliases: string[]) {
     }
   >();
 
-  for (const model of integratedLocalServiceCatalogModels) {
+  for (const model of localizedCatalogModels) {
     const categorySlug = resolveCatalogSectorSlug(model.category.slug) ?? model.category.slug;
 
     if (!aliases.includes(categorySlug) && !aliases.includes(model.category.slug)) {
@@ -317,7 +451,38 @@ function buildLocalServiceDetailedCategoryRecords(aliases: string[]) {
   }));
 }
 
-export const getCatalogCategories = cache(async () =>
+function attachCatalogFallbackDemoPages<
+  T extends {
+    models: Array<{
+      slug: string;
+      demoPage?: { slug: string } | null;
+    }>;
+  }
+>(category: T): T {
+  return {
+    ...category,
+    models: category.models.map((model) => {
+      if (model.demoPage?.slug) {
+        return model;
+      }
+
+      const fallbackDemo = getCatalogDbFallbackDemoByModelSlug(model.slug);
+
+      if (!fallbackDemo) {
+        return model;
+      }
+
+      return {
+        ...model,
+        demoPage: {
+          slug: fallbackDemo.page.slug
+        }
+      };
+    })
+  };
+}
+
+export const getCatalogCategories = cache(async (locale: Locale = "es") =>
   mergeSpecialCatalogCategoryCounts(
     mergeCatalogSectorRecords(
       [
@@ -349,13 +514,14 @@ export const getCatalogCategories = cache(async () =>
               .map((model) => ({ slug: model.slug }))
           })) as never
         )),
-        ...buildLocalServiceCategorySummaryRecords()
-      ] as never
+        ...buildLocalServiceCategorySummaryRecords(locale)
+      ] as never,
+      locale
     )
   )
 );
 
-export const getCatalogCategoryBySlug = cache(async (slug: string) => {
+export const getCatalogCategoryBySlug = cache(async (slug: string, locale: Locale = "es") => {
   const aliases = getCatalogSectorAliases(slug);
   const category = await withDatabaseFallback(
     () =>
@@ -392,8 +558,11 @@ export const getCatalogCategoryBySlug = cache(async (slug: string) => {
             return model.category.slug === fallbackCategory.slug || normalizedModelCategorySlug === fallbackCategory.slug;
           })
           .map((model) => ({
-            ...model,
-            demoPage: demoDemoPages.find((page) => page.modelId === model.id) ?? null
+            ...localizeDemoContent(model, locale),
+            demoPage: localizeDemoContent(
+              demoDemoPages.find((page) => page.modelId === model.id) ?? null,
+              locale
+            )
           }))
       })) as never;
     })()
@@ -402,8 +571,8 @@ export const getCatalogCategoryBySlug = cache(async (slug: string) => {
   const mergedCategory = Array.isArray(category)
     ? mergeCatalogSectorRecords([
         ...(category as never),
-        ...buildLocalServiceDetailedCategoryRecords(aliases)
-      ] as never)[0]
+        ...buildLocalServiceDetailedCategoryRecords(aliases, locale)
+      ] as never, locale)[0]
     : category;
 
   if (!mergedCategory) {
@@ -413,17 +582,23 @@ export const getCatalogCategoryBySlug = cache(async (slug: string) => {
       return null;
     }
 
-    return {
-      ...specialCategory,
-      models: getSpecialCatalogModelsForCategory(slug)
-    };
+    return localizeDemoContent(
+      applyCatalogSectorTaxonomy({
+        ...specialCategory,
+        models: getSpecialCatalogModelsForCategory(slug)
+      }, locale),
+      locale
+    );
   }
 
-  return mergeSpecialCatalogModels(mergedCategory as never);
+  return localizeDemoContent(
+    attachCatalogFallbackDemoPages(mergeSpecialCatalogModels(mergedCategory as never)),
+    locale
+  );
 });
 
-export const getDemoPageBySlug = cache(async (slug: string) =>
-  withDatabaseFallback(
+export const getDemoPageBySlug = cache(async (slug: string) => {
+  const demo = await withDatabaseFallback(
     () =>
       prisma.demoPage.findUnique({
         where: { slug },
@@ -452,8 +627,14 @@ export const getDemoPageBySlug = cache(async (slug: string) =>
           : null
       } as never;
     })()
-  )
-);
+  );
+
+  if (demo) {
+    return demo;
+  }
+
+  return (getCatalogDbFallbackDemoBySlug(slug)?.page ?? null) as never;
+});
 
 export const getDemoPageEntries = cache(async () => {
   const entries = await withDatabaseFallback(
@@ -505,6 +686,12 @@ export const getDemoPageEntries = cache(async () => {
     }
   }
 
+  for (const demo of getCatalogDbFallbackDemoEntries()) {
+    if (!mergedEntries.some((entry) => entry.slug === demo.slug)) {
+      mergedEntries.unshift(demo as never);
+    }
+  }
+
   return mergedEntries;
 });
 
@@ -527,10 +714,20 @@ export const getAdminDashboardData = cache(async () => {
   }
 
   try {
-    const [services, catalogModels, leads, meetings, quotes, messages, recentLogs] = await Promise.all([
+    const [services, catalogModels, leads, clientUsers, contracts, meetings, quotes, messages, recentLogs] = await Promise.all([
       prisma.service.count({ where: { deletedAt: null } }),
       prisma.catalogModel.count({ where: { deletedAt: null } }),
-      prisma.lead.count({ where: { deletedAt: null } }),
+      prisma.lead.findMany({
+        where: { deletedAt: null },
+        select: { email: true }
+      }),
+      prisma.user.findMany({
+        where: { role: UserRole.CLIENT },
+        select: { email: true }
+      }),
+      prisma.contractRequest.findMany({
+        select: { email: true }
+      }),
       prisma.meetingBooking.count(),
       prisma.quoteRequest.count(),
       prisma.contactMessage.count(),
@@ -541,11 +738,16 @@ export const getAdminDashboardData = cache(async () => {
       })
     ]);
 
+    const visibleLeads = filterConvertedLeads(
+      leads,
+      [...clientUsers.map((user) => user.email), ...contracts.map((contract) => contract.email)]
+    );
+
     return {
       metrics: [
         { label: "Servicios activos", value: services.toString() },
         { label: "Modelos catalogo", value: catalogModels.toString() },
-        { label: "Leads registrados", value: leads.toString() },
+        { label: "Leads registrados", value: visibleLeads.length.toString() },
         { label: "Reuniones", value: meetings.toString() },
         { label: "Presupuestos", value: quotes.toString() },
         { label: "Mensajes", value: messages.toString() }
@@ -590,6 +792,8 @@ export const getAdminCollections = cache(async () => {
       services,
       faqs,
       leads,
+      clientUsers,
+      contracts,
       messages,
       quotes,
       meetings,
@@ -608,6 +812,13 @@ export const getAdminCollections = cache(async () => {
       prisma.service.findMany({ include: { category: true }, orderBy: { sortOrder: "asc" } }),
       prisma.fAQ.findMany({ orderBy: { sortOrder: "asc" } }),
       prisma.lead.findMany({ orderBy: { createdAt: "desc" } }),
+      prisma.user.findMany({
+        where: { role: UserRole.CLIENT },
+        select: { email: true }
+      }),
+      prisma.contractRequest.findMany({
+        select: { email: true }
+      }),
       prisma.contactMessage.findMany({ orderBy: { createdAt: "desc" } }),
       prisma.quoteRequest.findMany({ include: { service: true }, orderBy: { createdAt: "desc" } }),
       prisma.meetingBooking.findMany({ orderBy: { startsAt: "asc" } }),
@@ -646,11 +857,16 @@ export const getAdminCollections = cache(async () => {
       prisma.publicPage.findMany({ orderBy: { sortOrder: "asc" } })
     ]);
 
+    const visibleLeads = filterConvertedLeads(
+      leads,
+      [...clientUsers.map((user) => user.email), ...contracts.map((contract) => contract.email)]
+    );
+
     return mergeSpecialAdminCatalogData({
       categories,
       services,
       faqs,
-      leads,
+      leads: visibleLeads,
       messages,
       quotes,
       meetings,
@@ -684,7 +900,8 @@ function buildAdminUserSearchWhere(query?: string) {
       { name: { contains: search, mode: "insensitive" as const } },
       { email: { contains: search, mode: "insensitive" as const } },
       { username: { contains: search, mode: "insensitive" as const } },
-      { companyName: { contains: search, mode: "insensitive" as const } }
+      { companyName: { contains: search, mode: "insensitive" as const } },
+      { phone: { contains: search, mode: "insensitive" as const } }
     ]
   };
 }
@@ -707,8 +924,23 @@ export const getAdminUsers = cache(async (query?: string) => {
             companyName: true,
             phone: true,
             createdAt: true,
+            updatedAt: true,
             emailVerified: true,
             passwordHash: true,
+            accessInvites: {
+              select: {
+                id: true,
+                email: true,
+                createdAt: true,
+                expiresAt: true,
+                sentAt: true,
+                acceptedAt: true
+              },
+              orderBy: {
+                createdAt: "desc"
+              },
+              take: 1
+            },
             _count: {
               select: {
                 projects: true,
@@ -737,8 +969,10 @@ export const getAdminUsers = cache(async (query?: string) => {
           companyName: user.companyName,
           phone: user.phone,
           createdAt: user.createdAt,
+          updatedAt: user.updatedAt,
           emailVerified: user.emailVerified,
           hasPassword: Boolean(user.passwordHash),
+          latestAccessInvite: user.accessInvites[0] ?? null,
           counts: user._count
         })),
         adminCount,
@@ -792,8 +1026,23 @@ export const getAdminUserById = cache(async (userId: string) =>
           phone: true,
           taxId: true,
           createdAt: true,
+          updatedAt: true,
           emailVerified: true,
           passwordHash: true,
+          accessInvites: {
+            select: {
+              id: true,
+              email: true,
+              createdAt: true,
+              expiresAt: true,
+              sentAt: true,
+              acceptedAt: true
+            },
+            orderBy: {
+              createdAt: "desc"
+            },
+            take: 1
+          },
           clientProfile: {
             select: {
               billingAddress: true,
@@ -827,8 +1076,10 @@ export const getAdminUserById = cache(async (userId: string) =>
         phone: user.phone,
         taxId: user.taxId,
         createdAt: user.createdAt,
+        updatedAt: user.updatedAt,
         emailVerified: user.emailVerified,
         hasPassword: Boolean(user.passwordHash),
+        latestAccessInvite: user.accessInvites[0] ?? null,
         clientProfile: user.clientProfile,
         counts: user._count
       };

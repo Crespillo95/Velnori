@@ -1,4 +1,6 @@
 import { getDemoPageBySlug } from "@/lib/data/queries";
+import type { Locale } from "@/lib/i18n/config";
+import { localizeDemoContent } from "@/lib/i18n/demo-translations";
 import { barberShopDemo } from "@/lib/demo/barber-demo";
 import { getCatalogSpecialDemoBySlug } from "@/lib/demo/catalog-special-demos";
 import { localServicesPremiumDemos } from "@/lib/demo/local-services-premium-demos";
@@ -10,7 +12,7 @@ import { premiumEventLandingDemo } from "@/lib/demo/premium-event-landing-demo";
 import { premiumInteriorArchitectureDemo } from "@/lib/demo/premium-interior-architecture-demo";
 import { premiumPersonalBrandDemo } from "@/lib/demo/premium-personal-brand-demo";
 import { premiumPortfolioDemo } from "@/lib/demo/premium-portfolio-demo";
-import { premiumRestaurantDemo } from "@/lib/demo/premium-restaurant-demo";
+import { getPremiumRestaurantDemo, premiumRestaurantDemo } from "@/lib/demo/premium-restaurant-demo";
 import { premiumWebEvolutionDemo } from "@/lib/demo/premium-web-evolution-demo";
 import { productSalesDemo } from "@/lib/demo/product-sales-demo";
 import { getServiceTypeDemoBySlug } from "@/lib/demo/service-type-demos";
@@ -113,16 +115,18 @@ function truncateText(text: string, maxLength: number) {
   return `${(safeEnd > 80 ? shortened.slice(0, safeEnd) : shortened).trimEnd()}...`;
 }
 
-function joinNaturalLanguage(items: string[]) {
+function joinNaturalLanguage(items: string[], locale: Locale = "es") {
   if (items.length <= 1) {
     return items[0] ?? "";
   }
 
   if (items.length === 2) {
-    return `${items[0]} y ${items[1]}`;
+    return locale === "en" ? `${items[0]} and ${items[1]}` : `${items[0]} y ${items[1]}`;
   }
 
-  return `${items.slice(0, -1).join(", ")} y ${items.at(-1)}`;
+  return locale === "en"
+    ? `${items.slice(0, -1).join(", ")} and ${items.at(-1)}`
+    : `${items.slice(0, -1).join(", ")} y ${items.at(-1)}`;
 }
 
 function toQuoteReferenceContext(demo: DemoLike): QuoteReferenceContext {
@@ -162,7 +166,10 @@ function toQuoteReferenceContext(demo: DemoLike): QuoteReferenceContext {
   };
 }
 
-export async function resolveQuoteReferenceContextBySlug(slug?: string | null) {
+export async function resolveQuoteReferenceContextBySlug(
+  slug?: string | null,
+  locale: Locale = "es"
+) {
   const normalizedSlug = normalizeText(slug);
 
   if (!normalizedSlug) {
@@ -171,17 +178,22 @@ export async function resolveQuoteReferenceContextBySlug(slug?: string | null) {
 
   const standaloneDemo = standaloneDemoRegistry.find((item) => item.slug === normalizedSlug);
   if (standaloneDemo) {
-    return toQuoteReferenceContext(standaloneDemo);
+    const localizedStandaloneDemo =
+      standaloneDemo.slug === premiumRestaurantDemo.slug
+        ? getPremiumRestaurantDemo(locale)
+        : localizeDemoContent(standaloneDemo, locale);
+
+    return toQuoteReferenceContext(localizedStandaloneDemo);
   }
 
   const serviceDemo = getServiceTypeDemoBySlug(normalizedSlug);
   if (serviceDemo) {
-    return toQuoteReferenceContext(serviceDemo);
+    return toQuoteReferenceContext(localizeDemoContent(serviceDemo, locale));
   }
 
   const specialDemo = getCatalogSpecialDemoBySlug(normalizedSlug);
   if (specialDemo) {
-    return toQuoteReferenceContext(specialDemo);
+    return toQuoteReferenceContext(localizeDemoContent(specialDemo, locale));
   }
 
   const dynamicDemo = await getDemoPageBySlug(normalizedSlug);
@@ -189,10 +201,13 @@ export async function resolveQuoteReferenceContextBySlug(slug?: string | null) {
     return null;
   }
 
-  return toQuoteReferenceContext(dynamicDemo);
+  return toQuoteReferenceContext(localizeDemoContent(dynamicDemo, locale));
 }
 
-export function buildQuoteReferencePrefill(context?: QuoteReferenceContext | null) {
+export function buildQuoteReferencePrefill(
+  context?: QuoteReferenceContext | null,
+  locale: Locale = "es"
+) {
   if (!context) {
     return undefined;
   }
@@ -202,27 +217,51 @@ export function buildQuoteReferencePrefill(context?: QuoteReferenceContext | nul
     return undefined;
   }
 
-  const sectorLabel = context.sector ?? context.category ?? "tu sector";
-  const opening = referenceName
-    ? `Hola, me interesa una web similar a esta referencia del catálogo: ${referenceName}. El sector sería ${sectorLabel}. Me gusta especialmente su estilo, estructura y enfoque visual. Quiero partir de esta base y adaptarla a mi negocio con cambios personalizados.`
-    : `Hola, me interesa una web similar a una referencia del catálogo. El sector sería ${sectorLabel}. Quiero partir de esta base y adaptarla a mi negocio con cambios personalizados.`;
+  const fallbackSectorLabel = locale === "en" ? "my sector" : "tu sector";
+  const resolvedSectorLabel = context.sector ?? context.category ?? fallbackSectorLabel;
+  const opening =
+    locale === "en"
+      ? referenceName
+        ? `Hello, I am interested in a website similar to this catalog reference: ${referenceName}. The sector would be ${resolvedSectorLabel}. I especially like its style, structure, and visual direction. I want to use this as the starting point and adapt it to my business with custom changes.`
+        : `Hello, I am interested in a website similar to a catalog reference. The sector would be ${resolvedSectorLabel}. I want to use this as the starting point and adapt it to my business with custom changes.`
+      : referenceName
+        ? `Hola, me interesa una web similar a esta referencia del catálogo: ${referenceName}. El sector sería ${resolvedSectorLabel}. Me gusta especialmente su estilo, estructura y enfoque visual. Quiero partir de esta base y adaptarla a mi negocio con cambios personalizados.`
+        : `Hola, me interesa una web similar a una referencia del catálogo. El sector sería ${resolvedSectorLabel}. Quiero partir de esta base y adaptarla a mi negocio con cambios personalizados.`;
   const highlightParts = normalizeList([
-    context.visualStyle ? `el estilo ${context.visualStyle}` : "",
+    context.visualStyle
+      ? locale === "en"
+        ? `the ${context.visualStyle} visual style`
+        : `el estilo ${context.visualStyle}`
+      : "",
     context.structureHighlights?.length
-      ? `una estructura con ${joinNaturalLanguage(context.structureHighlights.slice(0, 3))}`
+      ? locale === "en"
+        ? `a structure built around ${joinNaturalLanguage(context.structureHighlights.slice(0, 3), locale)}`
+        : `una estructura con ${joinNaturalLanguage(context.structureHighlights.slice(0, 3), locale)}`
       : "",
     context.keyFeatures?.length
-      ? `bloques o funcionalidades como ${joinNaturalLanguage(context.keyFeatures.slice(0, 3))}`
+      ? locale === "en"
+        ? `blocks or features such as ${joinNaturalLanguage(context.keyFeatures.slice(0, 3), locale)}`
+        : `bloques o funcionalidades como ${joinNaturalLanguage(context.keyFeatures.slice(0, 3), locale)}`
       : "",
-    context.ctaLabel ? `un CTA principal claro hacia ${context.ctaLabel}` : ""
+    context.ctaLabel
+      ? locale === "en"
+        ? `a clear primary CTA towards ${context.ctaLabel}`
+        : `un CTA principal claro hacia ${context.ctaLabel}`
+      : ""
   ]);
   const highlightSentence = highlightParts.length
-    ? `Me interesa especialmente ${joinNaturalLanguage(highlightParts)}.`
+    ? locale === "en"
+      ? `What I am most interested in is ${joinNaturalLanguage(highlightParts, locale)}.`
+      : `Me interesa especialmente ${joinNaturalLanguage(highlightParts, locale)}.`
     : undefined;
   const descriptionSentence = context.description
-    ? `Tomo como referencia esta dirección: ${ensureSentence(
-        truncateText(context.description, 220)
-      )}`
+    ? locale === "en"
+      ? `I am using this direction as a reference: ${ensureSentence(
+          truncateText(context.description, 220)
+        )}`
+      : `Tomo como referencia esta dirección: ${ensureSentence(
+          truncateText(context.description, 220)
+        )}`
     : undefined;
 
   return [opening, highlightSentence, descriptionSentence].filter(Boolean).join("\n\n");

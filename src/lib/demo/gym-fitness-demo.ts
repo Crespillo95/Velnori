@@ -647,7 +647,7 @@ export const forgeFitnessClubDemo: GymFitnessDemoDefinition = {
       { label: "Programs", href: "#programs" },
       { label: "Membership", href: "#membership" },
       { label: "Results", href: "#results" },
-      { label: "Pedir algo similar", href: buildSimilarRequestHref({ demoSlug: "forge-fitness-club-demo" }) }
+      { label: "Contacto", href: buildSimilarRequestHref({ demoSlug: "forge-fitness-club-demo" }) }
     ]
   }
 };

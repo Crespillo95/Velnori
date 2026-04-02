@@ -61,6 +61,8 @@ enum UserRole {
 }
 
 enum ProjectStatus {
+  PENDING_APPROVAL
+  APPROVED
   PENDING_BRIEFING
   BRIEFING_RECEIVED
   IN_DESIGN
@@ -71,6 +73,63 @@ enum ProjectStatus {
   READY_TO_PUBLISH
   PUBLISHED
   MAINTENANCE_ACTIVE
+}
+
+enum ProjectWorkflowPhase {
+  INTAKE
+  PREPARATION
+  BUILD_IN_PROGRESS
+  FIRST_DEMO_READY
+  CLIENT_FEEDBACK
+  APPLYING_CHANGES
+  FINAL_DELIVERY
+  LIVE_MAINTENANCE
+}
+
+enum ProjectPhaseStatus {
+  DRAFT
+  PENDING_CLIENT_REVIEW
+  ACCEPTED_BY_CLIENT
+  AWAITING_PAYMENT
+  PAID
+  IN_PROGRESS
+  DELIVERED
+  APPROVED
+  CLOSED
+}
+
+enum PaymentStatus {
+  PENDING
+  PAID
+  FAILED
+  EXPIRED
+  CANCELED
+  REFUNDED
+}
+
+enum PaymentProvider {
+  STRIPE
+  SYSTEM_MOCK
+}
+
+enum PaymentPhaseKey {
+  PHASE_1_INITIAL
+  PHASE_2_ADVANCED
+  PHASE_3_FINAL
+  CUSTOM
+}
+
+enum StripeEventProcessingStatus {
+  RECEIVED
+  PROCESSED
+  IGNORED
+  FAILED
+}
+
+enum ProjectActivityActorType {
+  ADMIN
+  CLIENT
+  SYSTEM
 }
 
 enum SubscriptionStatus {
@@ -96,6 +155,15 @@ enum ProjectFileType {
   ASSET
   CONTRACT
   OTHER
+}
+
+enum ProjectUpdateType {
+  SYSTEM_EVENT
+  MANUAL_NOTE
+  PHASE_TRANSITION
+  WORKSPACE_CREATED
+  DEMO_ASSIGNED
+  DEVELOPMENT_STARTED
 }
 
 model Role {
@@ -370,8 +438,13 @@ model QuoteRequest {
   id                String         @id @default(cuid())
   leadId            String?
   lead              Lead?          @relation(fields: [leadId], references: [id])
+  userId            String?
+  user              User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  projectId         String?
+  project           Project?       @relation(fields: [projectId], references: [id], onDelete: SetNull)
   serviceId         String?
   service           Service?       @relation(fields: [serviceId], references: [id])
+  serviceSelection  String?
   name              String
   email             String
   phone             String?
@@ -381,6 +454,10 @@ model QuoteRequest {
   projectType       String
   objectives        String
   references        String?
+  source            String?
+  originPath        String?
+  originQuery       String?
+  originUrl         String?
   privacyConsentAccepted   Boolean  @default(false)
   privacyConsentAcceptedAt DateTime?
   status            QuoteStatus    @default(NEW)
@@ -388,6 +465,38 @@ model QuoteRequest {
   uploads           UploadedFile[]
   createdAt         DateTime       @default(now())
   updatedAt         DateTime       @updatedAt
+
+  @@index([email, createdAt])
+  @@index([userId, createdAt])
+  @@index([projectId, createdAt])
+}
+
+model ContractRequest {
+  id                       String   @id @default(cuid())
+  userId                   String?
+  user                     User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  projectId                String?
+  project                  Project? @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  name                     String
+  email                    String
+  phone                    String?
+  companyName              String
+  companyLegalName         String?
+  vatNumber                String?
+  billingAddress           String
+  projectName              String
+  serviceType              String
+  recurringPlan            String?
+  projectBrief             String
+  privacyConsentAccepted   Boolean  @default(false)
+  privacyConsentAcceptedAt DateTime?
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  @@index([email, createdAt])
+  @@index([userId, createdAt])
+  @@index([projectId, createdAt])
+  @@map("contract_requests")
 }
 
 model MeetingBooking {
@@ -504,11 +613,15 @@ model User {
   taxId         String?
   clientProfile ClientProfile?
   projects      Project[]
+  quoteRequests QuoteRequest[]
   subscriptions ClientSubscription[]
   invoices      ClientInvoice[]
+  projectPayments ProjectPayment[]   @relation("ProjectPaymentClient")
   accessInvites ClientAccessInvite[]
+  contractRequests ContractRequest[]
   accounts      Account[]
   sessions      Session[]
+  projectActivities ProjectActivity[] @relation("ProjectActivityActor")
   createdAt     DateTime             @default(now())
   updatedAt     DateTime             @updatedAt
 }
@@ -520,6 +633,7 @@ model ClientAccessInvite {
   email      String
   tokenHash  String   @unique
   expiresAt  DateTime
+  sentAt     DateTime?
   acceptedAt DateTime?
   createdAt  DateTime @default(now())
   updatedAt  DateTime @updatedAt
@@ -551,14 +665,34 @@ model Project {
   demoPage     DemoPage?       @relation("ProjectAssignedDemo", fields: [demoPageId], references: [id], onDelete: SetNull)
   slug         String          @unique
   name         String
+  description  String?
   serviceType  String
+  totalPriceCents Int          @default(0)
+  currency     String          @default("EUR")
+  requireSequentialPhasePayments Boolean @default(true)
   status       ProjectStatus   @default(PENDING_BRIEFING)
+  workflowPhase ProjectWorkflowPhase @default(INTAKE)
   progress     Int             @default(0)
   currentPhase String?
   nextStep     String?
+  clientStatusTitle String?
+  clientStatusDescription String?
+  workspaceFolderName String?
+  workspacePath String?
+  webCreatedAt  DateTime?
+  webEntryPath  String?
+  webAccessPath String?
   lastUpdateAt DateTime?
+  startedAt    DateTime?
+  launchedAt   DateTime?
   launchUrl    String?
   stagingUrl   String?
+  phases       ProjectPhase[]
+  payments     ProjectPayment[]
+  stripeEvents StripeEvent[]
+  activityLogs ProjectActivity[]
+  contractRequests ContractRequest[]
+  quoteRequests QuoteRequest[]
   updates      ProjectUpdate[]
   files        ProjectFile[]
   createdAt    DateTime        @default(now())
@@ -566,6 +700,7 @@ model Project {
 
   @@index([userId])
   @@index([demoPageId])
+  @@index([userId, workflowPhase])
   @@map("projects")
 }
 
@@ -573,13 +708,21 @@ model ProjectUpdate {
   id              String   @id @default(cuid())
   projectId       String
   project         Project  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  phaseId         String?
+  phase           ProjectPhase? @relation(fields: [phaseId], references: [id], onDelete: SetNull)
   title           String
   message         String
+  updateType      ProjectUpdateType @default(SYSTEM_EVENT)
+  workflowPhaseSnapshot ProjectWorkflowPhase?
+  progressSnapshot Int?
   visibleToClient Boolean  @default(true)
+  metadata        Json?
   createdAt       DateTime @default(now())
   updatedAt       DateTime @updatedAt
 
   @@index([projectId, createdAt])
+  @@index([projectId, updateType, createdAt])
+  @@index([phaseId, createdAt])
   @@map("project_updates")
 }
 
@@ -587,6 +730,8 @@ model ProjectFile {
   id              String          @id @default(cuid())
   projectId       String
   project         Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  phaseId         String?
+  phase           ProjectPhase?   @relation(fields: [phaseId], references: [id], onDelete: SetNull)
   name            String
   url             String
   type            ProjectFileType @default(OTHER)
@@ -595,7 +740,122 @@ model ProjectFile {
   updatedAt       DateTime        @updatedAt
 
   @@index([projectId, createdAt])
+  @@index([phaseId, createdAt])
   @@map("files")
+}
+
+model ProjectPhase {
+  id               String             @id @default(cuid())
+  projectId        String
+  project          Project            @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  paymentPhaseKey  PaymentPhaseKey    @default(CUSTOM)
+  title            String
+  description      String
+  proposalDefinition Json?
+  deliverables     String[]
+  percentage       Int
+  amountCents      Int
+  orderIndex       Int
+  status           ProjectPhaseStatus @default(DRAFT)
+  isPublished      Boolean            @default(false)
+  clientAcceptedAt DateTime?
+  paymentStatus    PaymentStatus      @default(PENDING)
+  paidAt           DateTime?
+  deliveredAt      DateTime?
+  approvedAt       DateTime?
+  payments         ProjectPayment[]
+  updates          ProjectUpdate[]
+  files            ProjectFile[]
+  activityLogs     ProjectActivity[]
+  createdAt        DateTime           @default(now())
+  updatedAt        DateTime           @updatedAt
+
+  @@index([projectId, orderIndex])
+  @@map("project_phases")
+}
+
+model ProjectPayment {
+  id                 String          @id @default(cuid())
+  clientId           String
+  client             User            @relation("ProjectPaymentClient", fields: [clientId], references: [id], onDelete: Cascade)
+  projectId          String
+  project            Project         @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  phaseId            String
+  phase              ProjectPhase    @relation(fields: [phaseId], references: [id], onDelete: Cascade)
+  concept            String
+  paymentPhaseKey    PaymentPhaseKey @default(CUSTOM)
+  provider           PaymentProvider @default(SYSTEM_MOCK)
+  stripeCustomerId   String?
+  stripeSessionId    String?         @unique
+  stripePaymentIntentId String?      @unique
+  providerPaymentId  String?
+  providerCheckoutId String?
+  checkoutUrl        String?
+  checkoutExpiresAt  DateTime?
+  amountCents        Int
+  currency           String          @default("EUR")
+  status             PaymentStatus   @default(PENDING)
+  dueAt              DateTime?
+  paidAt             DateTime?
+  canceledAt         DateTime?
+  lastSentAt         DateTime?
+  failureCode        String?
+  failureMessage     String?
+  metadata           Json?
+  stripeEvents       StripeEvent[]
+  createdAt          DateTime        @default(now())
+  updatedAt          DateTime        @updatedAt
+
+  @@index([clientId, createdAt])
+  @@index([clientId, status, createdAt])
+  @@index([projectId, createdAt])
+  @@index([projectId, status, createdAt])
+  @@index([phaseId, createdAt])
+  @@index([stripePaymentIntentId])
+  @@index([stripeSessionId])
+  @@map("project_payments")
+}
+
+model StripeEvent {
+  id          String                       @id @default(cuid())
+  stripeEventId String                     @unique
+  type        String
+  apiVersion  String?
+  livemode    Boolean                      @default(false)
+  status      StripeEventProcessingStatus  @default(RECEIVED)
+  projectId   String?
+  project     Project?                     @relation(fields: [projectId], references: [id], onDelete: SetNull)
+  paymentId   String?
+  payment     ProjectPayment?              @relation(fields: [paymentId], references: [id], onDelete: SetNull)
+  payload     Json
+  errorMessage String?
+  processedAt DateTime?
+  createdAt   DateTime                     @default(now())
+  updatedAt   DateTime                     @updatedAt
+
+  @@index([paymentId, createdAt])
+  @@index([projectId, createdAt])
+  @@index([type, createdAt])
+  @@map("stripe_events")
+}
+
+model ProjectActivity {
+  id          String                   @id @default(cuid())
+  projectId   String
+  project     Project                  @relation(fields: [projectId], references: [id], onDelete: Cascade)
+  phaseId     String?
+  phase       ProjectPhase?            @relation(fields: [phaseId], references: [id], onDelete: SetNull)
+  actorType   ProjectActivityActorType
+  actorUserId String?
+  actorUser   User?                    @relation("ProjectActivityActor", fields: [actorUserId], references: [id], onDelete: SetNull)
+  action      String
+  description String
+  metadata    Json?
+  createdAt   DateTime                 @default(now())
+
+  @@index([projectId, createdAt])
+  @@index([phaseId, createdAt])
+  @@map("project_activity_logs")
 }
 
 model ClientSubscription {

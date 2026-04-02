@@ -1,5 +1,8 @@
+"use client";
+
 import { Button } from "@/components/ui/button";
-import { ctaLabels } from "@/lib/marketing/cta";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { getCtaLabels } from "@/lib/marketing/cta";
 import { cn } from "@/lib/utils";
 
 import { WhatsAppButton } from "./whatsapp-button";
@@ -18,17 +21,20 @@ type ProposalCtaGroupProps = {
 export function ProposalCtaGroup({
   className,
   quoteHref = "/quote",
-  quoteLabel = ctaLabels.quote,
+  quoteLabel,
   quoteVariant = "primary",
   showWhatsApp = true,
   whatsAppLabel,
   quoteClassName,
   whatsAppClassName
 }: ProposalCtaGroupProps) {
+  const { locale } = useLocale();
+  const ctaLabels = getCtaLabels(locale);
+
   return (
     <div className={cn("flex flex-col gap-3 sm:flex-row sm:flex-wrap", className)}>
       <Button className={quoteClassName} data-cta="primary-next-step" href={quoteHref} variant={quoteVariant}>
-        {quoteLabel}
+        {quoteLabel ?? ctaLabels.quote}
       </Button>
       {showWhatsApp ? <WhatsAppButton className={whatsAppClassName} label={whatsAppLabel} /> : null}
     </div>

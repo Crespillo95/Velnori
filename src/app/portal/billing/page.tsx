@@ -1,10 +1,12 @@
 import Link from "next/link";
 
 import { PortalEmptyState } from "@/components/portal/portal-empty-state";
-import { getInvoiceStatusMeta, getSubscriptionStatusMeta } from "@/lib/portal/constants";
+import { AppPageHeader, AppSection, AppStat } from "@/components/ui/workspace";
+import { Button } from "@/components/ui/button";
 import { buildBillingSnapshot } from "@/lib/portal/billing";
 import { getPortalBilling } from "@/lib/portal/queries";
-import { isSafeHttpUrl } from "@/lib/security/url";
+import { getPaymentPhaseKeyMeta } from "@/lib/projects/constants";
+import { getPaymentUiState } from "@/lib/payments/state";
 import { formatDate } from "@/lib/utils";
 
 function formatMoney(amountCents: number, currency: string) {
@@ -14,153 +16,151 @@ function formatMoney(amountCents: number, currency: string) {
   }).format(amountCents / 100);
 }
 
+function getToneClasses(tone: "pending" | "success" | "danger" | "neutral" | "warning") {
+  if (tone === "success") return "border-emerald-200 bg-emerald-100 text-emerald-700";
+  if (tone === "danger") return "border-rose-200 bg-rose-100 text-rose-700";
+  if (tone === "warning") return "border-orange-200 bg-orange-100 text-orange-700";
+  if (tone === "neutral") return "border-zinc-200 bg-zinc-100 text-zinc-700";
+  return "border-amber-200 bg-amber-100 text-amber-700";
+}
+
 export const dynamic = "force-dynamic";
 
 export default async function PortalBillingPage() {
   const billing = await getPortalBilling();
   const snapshot = buildBillingSnapshot(billing.subscription, billing.invoices);
+  const paymentTimeline = billing.project?.paymentTimeline ?? [];
+  const actionablePayments = paymentTimeline.filter((payment) =>
+    getPaymentUiState({
+      status: payment.status,
+      dueAt: payment.dueAt,
+      checkoutExpiresAt: payment.checkoutExpiresAt,
+      paidAt: payment.paidAt
+    }).isActionable
+  );
 
   return (
-    <div className="grid gap-6">
-      <section className="glass-panel rounded-[34px] p-6 sm:p-8">
-        <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:justify-between">
-          <div>
-            <p className="text-xs uppercase tracking-[0.28em] text-black/42">Facturacion</p>
-            <h2 className="mt-3 font-display text-4xl leading-[0.94] tracking-[-0.04em] text-black">
-              Suscripcion e historial de facturas
-            </h2>
-            <p className="mt-4 max-w-3xl text-sm leading-7 text-black/62">
-              La estructura ya queda preparada para Stripe. Mientras no haya integracion activa,
-              el portal usa los datos guardados en base de datos y un acceso de gestion manual.
-            </p>
-          </div>
+    <div className="grid gap-4">
+      <AppPageHeader
+        aside={
+          snapshot.manageUrl ? (
+            <Button href={snapshot.manageUrl} variant="light">
+              Gestionar facturación
+            </Button>
+          ) : null
+        }
+        eyebrow="Facturación"
+        description="Esta pantalla muestra qué pagos existen, cuáles requieren acción y el estado real conciliado con Stripe."
+        title="Pagos y facturas"
+      />
 
-          <Link
-            className="inline-flex min-h-12 items-center justify-center rounded-full bg-[linear-gradient(135deg,#0f5f8e,#16a3bf)] px-5 text-sm font-medium text-white shadow-[0_20px_40px_rgba(2,8,17,0.18)] transition hover:-translate-y-0.5"
-            href={snapshot.manageUrl ?? "/contact?intent=portal-billing"}
-          >
-            Gestionar facturacion
-          </Link>
-        </div>
+      <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-4">
+        <AppStat label="Pagos registrados" value={paymentTimeline.length} />
+        <AppStat label="Pendientes de acción" value={actionablePayments.length} />
+        <AppStat label="Facturas" value={billing.invoices.length} />
+        <AppStat label="Plan" value={snapshot.subscription?.planName ?? "Sin plan activo"} />
+      </div>
 
-        {snapshot.subscription ? (
-          <div className="mt-8 grid gap-4 md:grid-cols-3">
-            <div className="rounded-[24px] border border-black/8 bg-white/72 p-5">
-              <p className="text-xs uppercase tracking-[0.22em] text-black/42">Plan</p>
-              <p className="mt-3 text-xl font-semibold text-black">
-                {snapshot.subscription.planName}
-              </p>
-              <p className="mt-2 text-sm text-black/58">
-                {snapshot.subscription.billingInterval ?? "Intervalo no definido"}
-              </p>
-            </div>
-            <div className="rounded-[24px] border border-black/8 bg-white/72 p-5">
-              <p className="text-xs uppercase tracking-[0.22em] text-black/42">Estado</p>
-              <span
-                className={`mt-3 inline-flex rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] ${getSubscriptionStatusMeta(snapshot.subscription.status).className}`}
-              >
-                {getSubscriptionStatusMeta(snapshot.subscription.status).label}
-              </span>
-              <p className="mt-3 text-sm text-black/58">
-                Fuente: {snapshot.source === "stored" ? "datos guardados" : "mock tipado"}
-              </p>
-            </div>
-            <div className="rounded-[24px] border border-black/8 bg-white/72 p-5">
-              <p className="text-xs uppercase tracking-[0.22em] text-black/42">Proximo cobro</p>
-              <p className="mt-3 text-xl font-semibold text-black">
-                {snapshot.subscription.nextBillingDate
-                  ? formatDate(snapshot.subscription.nextBillingDate)
-                  : "No disponible"}
-              </p>
-              <p className="mt-2 text-sm text-black/58">
-                {snapshot.subscription.stripeCustomerId
-                  ? "Cliente Stripe enlazado."
-                  : "Sin customer Stripe enlazado todavia."}
-              </p>
-            </div>
-          </div>
-        ) : (
-          <div className="mt-8">
-            <PortalEmptyState
-              description="Todavia no hay una suscripcion registrada para esta cuenta. La pagina ya soporta mostrarla en cuanto exista."
-              title="Sin suscripcion activa"
-            />
-          </div>
-        )}
-      </section>
+      {billing.project ? (
+        <AppSection
+          description="Cada fase muestra el importe, el estado y la acción disponible sin obligarte a interpretar términos técnicos."
+          eyebrow="Proyecto"
+          title={`Pagos de ${billing.project.name}`}
+        >
+          <div className="grid gap-3">
+            {billing.project.phases.map((phase) => {
+              const latestPayment = phase.latestPayment;
+              const uiState = getPaymentUiState({
+                status: latestPayment?.status ?? phase.paymentStatus,
+                dueAt: latestPayment?.dueAt ?? null,
+                checkoutExpiresAt: latestPayment?.checkoutExpiresAt ?? null,
+                paidAt: latestPayment?.paidAt ?? null
+              });
 
-      <section className="glass-panel rounded-[34px] p-6 sm:p-8">
-        <div className="flex items-center justify-between gap-4">
-          <div>
-            <p className="text-xs uppercase tracking-[0.28em] text-black/42">Facturas</p>
-            <h3 className="mt-3 font-display text-3xl text-black">Historial</h3>
-          </div>
-          <p className="text-sm text-black/54">{snapshot.invoices.length} registradas</p>
-        </div>
-
-        {snapshot.invoices.length === 0 ? (
-          <div className="mt-6">
-            <PortalEmptyState
-              description="Cuando emitamos facturas para esta cuenta apareceran aqui con su estado y enlaces de descarga."
-              title="Sin facturas disponibles"
-            />
-          </div>
-        ) : (
-          <div className="mt-6 overflow-hidden rounded-[26px] border border-black/8 bg-white/72">
-            <div className="hidden grid-cols-[1.1fr_0.8fr_0.7fr_0.9fr_0.9fr] gap-4 border-b border-black/8 px-5 py-4 text-xs uppercase tracking-[0.22em] text-black/42 md:grid">
-              <span>Factura</span>
-              <span>Fecha</span>
-              <span>Importe</span>
-              <span>Estado</span>
-              <span>Acciones</span>
-            </div>
-
-            <div className="divide-y divide-black/8">
-              {snapshot.invoices.map((invoice) => {
-                const statusMeta = getInvoiceStatusMeta(invoice.status);
-
-                return (
-                  <div
-                    className="grid gap-4 px-5 py-4 md:grid-cols-[1.1fr_0.8fr_0.7fr_0.9fr_0.9fr] md:items-center"
-                    key={invoice.id}
-                  >
-                    <div>
-                      <p className="text-sm font-semibold text-black">{invoice.invoiceNumber}</p>
-                      <p className="mt-1 text-sm text-black/55">
-                        {invoice.dueAt ? `Vence ${formatDate(invoice.dueAt)}` : "Sin vencimiento"}
+              return (
+                <article className="app-subtle-panel rounded-[24px] p-5" key={phase.id}>
+                  <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                    <div className="max-w-2xl">
+                      <p className="app-eyebrow">Fase {phase.orderIndex}</p>
+                      <h3 className="mt-2 text-lg font-semibold text-[--app-ink]">{phase.title}</h3>
+                      <p className="mt-2 text-sm text-[--app-copy]">{phase.description}</p>
+                      <p className="mt-3 text-sm text-[--app-copy]">
+                        {getPaymentPhaseKeyMeta(phase.paymentPhaseKey).label}
                       </p>
                     </div>
-                    <p className="text-sm text-black/62">{formatDate(invoice.issuedAt)}</p>
-                    <p className="text-sm font-medium text-black">
-                      {formatMoney(invoice.amountCents, invoice.currency)}
-                    </p>
-                    <span
-                      className={`inline-flex w-fit rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.22em] ${statusMeta.className}`}
-                    >
-                      {statusMeta.label}
-                    </span>
-                    <div className="flex flex-wrap gap-3">
-                      {invoice.invoicePdfUrl && isSafeHttpUrl(invoice.invoicePdfUrl) ? (
-                        <Link className="text-sm font-medium text-[#0f5f8e]" href={invoice.invoicePdfUrl}>
-                          PDF
-                        </Link>
-                      ) : null}
-                      {invoice.hostedInvoiceUrl && isSafeHttpUrl(invoice.hostedInvoiceUrl) ? (
-                        <Link
-                          className="text-sm font-medium text-[#0f5f8e]"
-                          href={invoice.hostedInvoiceUrl}
-                        >
-                          Ver online
-                        </Link>
+
+                    <div className="grid gap-3 sm:min-w-[260px]">
+                      <p className="text-xl font-semibold text-[--app-ink]">
+                        {formatMoney(phase.amountCents, billing.project?.currency ?? "EUR")}
+                      </p>
+                      <span className={`inline-flex w-fit rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] ${getToneClasses(uiState.tone)}`}>
+                        {uiState.label}
+                      </span>
+                      <p className="text-sm text-[--app-copy]">{uiState.detail}</p>
+                      {latestPayment?.checkoutUrl && uiState.isActionable ? (
+                        <Button href={latestPayment.checkoutUrl}>Pagar ahora</Button>
                       ) : null}
                     </div>
                   </div>
-                );
-              })}
-            </div>
+                </article>
+              );
+            })}
+          </div>
+        </AppSection>
+      ) : null}
+
+      <AppSection
+        description="Historial completo de cobros para revisar qué se ha pagado, qué está pendiente y qué enlaces siguen activos."
+        eyebrow="Historial"
+        title="Cronología de pagos"
+      >
+        {paymentTimeline.length === 0 ? (
+          <PortalEmptyState
+            description="Cuando administración genere un cobro para tu proyecto aparecerá aquí con su estado y su enlace de pago."
+            title="Todavía no hay pagos registrados"
+          />
+        ) : (
+          <div className="grid gap-3">
+            {paymentTimeline.map((payment) => {
+              const uiState = getPaymentUiState({
+                status: payment.status,
+                dueAt: payment.dueAt,
+                checkoutExpiresAt: payment.checkoutExpiresAt,
+                paidAt: payment.paidAt
+              });
+
+              return (
+                <article className="app-subtle-panel rounded-[22px] p-4" key={payment.id}>
+                  <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
+                    <div>
+                      <p className="text-sm font-semibold text-[--app-ink]">{payment.concept}</p>
+                      <p className="mt-1 text-sm text-[--app-copy]">
+                        {getPaymentPhaseKeyMeta(payment.paymentPhaseKey).label}
+                      </p>
+                    </div>
+                    <div className="grid gap-2 text-sm text-[--app-copy] lg:text-right">
+                      <p className="font-semibold text-[--app-ink]">
+                        {formatMoney(payment.amountCents, payment.currency)}
+                      </p>
+                      <p>{payment.paidAt ? `Pagado el ${formatDate(payment.paidAt)}` : `Creado el ${formatDate(payment.createdAt)}`}</p>
+                      <span className={`inline-flex w-fit rounded-full border px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] ${getToneClasses(uiState.tone)} lg:ml-auto`}>
+                        {uiState.label}
+                      </span>
+                    </div>
+                  </div>
+                  {payment.checkoutUrl ? (
+                    <div className="mt-4">
+                      <Link className="app-link text-sm font-medium" href={payment.checkoutUrl}>
+                        {uiState.isActionable ? "Abrir pago" : "Abrir detalle"}
+                      </Link>
+                    </div>
+                  ) : null}
+                </article>
+              );
+            })}
           </div>
         )}
-      </section>
+      </AppSection>
     </div>
   );
 }

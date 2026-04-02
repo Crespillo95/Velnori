@@ -90,7 +90,7 @@ export const premiumCorporateDemo: PremiumCorporateDemoDefinition = {
     { label: "Services", href: "#services" },
     { label: "Proof", href: "#proof" },
     { label: "Method", href: "#method" },
-    { label: "Contact", href: "#contact" }
+    { label: "Contacto", href: "#contact" }
   ],
   hero: {
     eyebrow: "Independent strategic counsel",

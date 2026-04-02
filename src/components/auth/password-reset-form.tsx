@@ -4,17 +4,19 @@ import { useActionState, useState } from "react";
 import { useFormStatus } from "react-dom";
 
 import { FormMessage } from "@/components/auth/form-message";
+import { useLocale } from "@/components/i18n/locale-provider";
 import { PasswordField } from "@/components/auth/password-field";
 import { Button } from "@/components/ui/button";
 import { type AuthActionState, idleAuthActionState } from "@/lib/auth/auth-errors";
-import { passwordResetConfirmSchema } from "@/lib/auth/schemas";
+import { getPasswordResetConfirmSchema } from "@/lib/auth/schemas";
+import { getAuthUiCopy } from "@/lib/auth/ui-copy";
 
-function SubmitButton() {
+function SubmitButton({ idleLabel, pendingLabel }: { idleLabel: string; pendingLabel: string }) {
   const { pending } = useFormStatus();
 
   return (
     <Button className="w-full" type="submit">
-      {pending ? "Actualizando..." : "Restablecer contrasena"}
+      {pending ? pendingLabel : idleLabel}
     </Button>
   );
 }
@@ -36,6 +38,8 @@ export function PasswordResetForm({
 }) {
   const [state, formAction] = useActionState(action, idleAuthActionState);
   const [clientErrors, setClientErrors] = useState<Record<string, string[]>>({});
+  const { locale } = useLocale();
+  const copy = getAuthUiCopy(locale);
 
   return (
     <form
@@ -44,7 +48,7 @@ export function PasswordResetForm({
       noValidate
       onSubmit={(event) => {
         const formData = new FormData(event.currentTarget);
-        const parsed = passwordResetConfirmSchema.safeParse({
+        const parsed = getPasswordResetConfirmSchema(locale).safeParse({
           token: formData.get("token"),
           password: formData.get("password"),
           confirmPassword: formData.get("confirmPassword")
@@ -60,23 +64,27 @@ export function PasswordResetForm({
       }}
     >
       <input name="token" type="hidden" value={token} />
+      <input name="locale" type="hidden" value={locale} />
 
       <PasswordField
         autoComplete="new-password"
         error={getFirstError(clientErrors, state.fieldErrors, "password")}
-        label="Nueva contrasena"
+        label={copy.resetPassword.passwordLabel}
         name="password"
       />
 
       <PasswordField
         autoComplete="new-password"
         error={getFirstError(clientErrors, state.fieldErrors, "confirmPassword")}
-        label="Confirmar contrasena"
+        label={copy.resetPassword.passwordConfirmLabel}
         name="confirmPassword"
       />
 
       <FormMessage message={state.message} status={state.status} />
-      <SubmitButton />
+      <SubmitButton
+        idleLabel={copy.resetPassword.submitIdle}
+        pendingLabel={copy.resetPassword.submitPending}
+      />
     </form>
   );
 }

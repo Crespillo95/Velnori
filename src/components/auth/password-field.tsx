@@ -4,7 +4,9 @@ import { Eye, EyeOff } from "lucide-react";
 import { useId, useState } from "react";
 
 import { FieldError } from "@/components/auth/field-error";
+import { useLocale } from "@/components/i18n/locale-provider";
 import { Input } from "@/components/ui/input";
+import { getAuthUiCopy } from "@/lib/auth/ui-copy";
 
 type PasswordFieldProps = {
   autoComplete?: string;
@@ -23,10 +25,12 @@ export function PasswordField({
 }: PasswordFieldProps) {
   const id = useId();
   const [visible, setVisible] = useState(false);
+  const { locale } = useLocale();
+  const copy = getAuthUiCopy(locale);
 
   return (
     <label className="block">
-      <span className="mb-2 block text-sm font-medium text-black/70">{label}</span>
+      <span className="portal-copy mb-2 block text-sm font-medium">{label}</span>
       <div className="relative">
         <Input
           aria-invalid={Boolean(error)}
@@ -40,8 +44,8 @@ export function PasswordField({
         />
         <button
           aria-controls={id}
-          aria-label={visible ? "Ocultar contrasena" : "Mostrar contrasena"}
-          className="absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center text-black/45 transition hover:text-black"
+          aria-label={visible ? copy.passwordField.hide : copy.passwordField.show}
+          className="portal-muted absolute inset-y-0 right-0 inline-flex w-12 items-center justify-center transition hover:text-[#10263b]"
           onClick={() => setVisible((current) => !current)}
           type="button"
         >

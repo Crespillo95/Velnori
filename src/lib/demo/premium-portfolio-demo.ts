@@ -133,7 +133,7 @@ export const premiumPortfolioDemo: PremiumPortfolioDemoDefinition = {
     { label: "Previews", href: "#previews" },
     { label: "Studio", href: "#studio" },
     { label: "Approach", href: "#approach" },
-    { label: "Contact", href: "#contact" }
+    { label: "Contacto", href: "#contact" }
   ],
   hero: {
     eyebrow: "Image-led creative portfolio",

@@ -16,11 +16,12 @@ import {
   type PortalActionState
 } from "@/lib/portal/action-state";
 import {
-  activatePortalInviteSchema,
+  getActivatePortalInviteSchema,
   accountProfileSchema,
   adminProjectUpdateSchema,
   passwordChangeSchema
 } from "@/lib/portal/schemas";
+import { defaultLocale, normalizeLocale } from "@/lib/i18n/config";
 import { acceptInvite, getInviteStateByToken } from "@/lib/portal/invites";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientAddressFromHeaders } from "@/lib/security/rate-limit";
@@ -35,6 +36,10 @@ function buildFailure(message: string, values?: Record<string, string>): PortalA
     message,
     values
   };
+}
+
+function getActionLocale(formData: FormData) {
+  return normalizeLocale(String(formData.get("locale") ?? "")) ?? defaultLocale;
 }
 
 export async function updatePortalAccountAction(
@@ -269,12 +274,17 @@ export async function activatePortalInviteAction(
   _prevState: PortalActionState,
   formData: FormData
 ): Promise<PortalActionState> {
+  const locale = getActionLocale(formData);
   if (!(await isDatabaseReady())) {
-    return buildFailure("La base de datos no esta disponible en este momento.");
+    return buildFailure(
+      locale === "en"
+        ? "The database is not available right now."
+        : "La base de datos no esta disponible en este momento."
+    );
   }
 
   try {
-    const parsed = activatePortalInviteSchema.parse({
+    const parsed = getActivatePortalInviteSchema(locale).parse({
       token: formData.get("token"),
       password: formData.get("password"),
       confirmPassword: formData.get("confirmPassword")
@@ -291,7 +301,9 @@ export async function activatePortalInviteAction(
 
     if (!rateLimit.allowed) {
       return buildFailure(
-        `Demasiados intentos. Espera ${rateLimit.retryAfterSeconds} segundos antes de volver a intentarlo.`
+        locale === "en"
+          ? `Too many attempts. Wait ${rateLimit.retryAfterSeconds} seconds before trying again.`
+          : `Demasiados intentos. Espera ${rateLimit.retryAfterSeconds} segundos antes de volver a intentarlo.`
       );
     }
 
@@ -300,17 +312,25 @@ export async function activatePortalInviteAction(
     const result = await acceptInvite(parsed.token, parsed.password);
 
     if (result === "accepted") {
-      return buildFailure("Este acceso ya estaba activado. Puedes entrar desde /login.");
+      return buildFailure(
+        locale === "en"
+          ? "This access was already activated. You can sign in from /login."
+          : "Este acceso ya estaba activado. Puedes entrar desde /login."
+      );
     }
 
     if (result === "expired") {
       return buildFailure(
-        "El enlace ha caducado. Si lo necesitas, te enviamos uno nuevo desde administracion."
+        locale === "en"
+          ? "The link has expired. If needed, we can send you a new one from the administration side."
+          : "El enlace ha caducado. Si lo necesitas, te enviamos uno nuevo desde administracion."
       );
     }
 
     if (result === "invalid") {
-      return buildFailure("El enlace de activacion no es valido.");
+      return buildFailure(
+        locale === "en" ? "The activation link is invalid." : "El enlace de activacion no es valido."
+      );
     }
 
     await signIn("credentials", {
@@ -325,23 +345,27 @@ export async function activatePortalInviteAction(
 
     if (error instanceof AuthError) {
       return buildFailure(
-        "Tu cuenta se activo, pero no hemos podido iniciar sesion automaticamente. Entra desde /login."
+        locale === "en"
+          ? "Your account was activated, but we could not sign you in automatically. Sign in from /login."
+          : "Tu cuenta se activo, pero no hemos podido iniciar sesion automaticamente. Entra desde /login."
       );
     }
 
     if (error instanceof ZodError) {
       return {
         status: "error",
-        message: "Revisa los datos de activacion.",
+        message: locale === "en" ? "Check the activation details." : "Revisa los datos de activacion.",
         fieldErrors: buildPortalFieldErrors(error)
       };
     }
 
-    return buildFailure("No se pudo activar la cuenta.");
+    return buildFailure(
+      locale === "en" ? "The account could not be activated." : "No se pudo activar la cuenta."
+    );
   }
 
   return {
     status: "success",
-    message: "Cuenta activada."
+    message: locale === "en" ? "Account activated." : "Cuenta activada."
   };
 }

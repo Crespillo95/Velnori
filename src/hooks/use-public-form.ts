@@ -45,13 +45,15 @@ export function usePublicForm<TFieldName extends string>({
   schema,
   fieldOrder,
   resetOnSuccess = true,
-  successPersistenceKey
+  successPersistenceKey,
+  invalidFormMessage = "Revisa los campos marcados antes de volver a enviar."
 }: {
   state: ActionState;
   schema: ZodType;
   fieldOrder: TFieldName[];
   resetOnSuccess?: boolean;
   successPersistenceKey?: string;
+  invalidFormMessage?: string;
 }) {
   const formRef = useRef<HTMLFormElement | null>(null);
   const statusRef = useRef<HTMLDivElement | null>(null);
@@ -79,6 +81,11 @@ export function usePublicForm<TFieldName extends string>({
   }
 
   function clearFieldError(fieldName: TFieldName) {
+    if (persistedSuccess && successPersistenceKey) {
+      window.sessionStorage.removeItem(successPersistenceKey);
+      setPersistedSuccess(null);
+    }
+
     setClientMessage(undefined);
     setDismissedServerErrors((current) => ({ ...current, [fieldName]: true }));
     setClientErrors((current) => {
@@ -115,7 +122,7 @@ export function usePublicForm<TFieldName extends string>({
 
     const nextErrors = result.error.flatten().fieldErrors as FieldErrors<TFieldName>;
     setClientErrors(nextErrors);
-    setClientMessage("Revisa los campos marcados antes de volver a enviar.");
+    setClientMessage(invalidFormMessage);
     setDismissedServerErrors({});
     setIsSubmitting(false);
 
@@ -200,7 +207,14 @@ export function usePublicForm<TFieldName extends string>({
         });
       }
     }
-  }, [resetOnSuccess, serverErrors, state.message, state.status, successPersistenceKey]);
+  }, [
+    invalidFormMessage,
+    resetOnSuccess,
+    serverErrors,
+    state.message,
+    state.status,
+    successPersistenceKey
+  ]);
 
   const displayState: ActionState =
     state.status !== "idle"

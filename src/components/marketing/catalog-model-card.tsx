@@ -4,6 +4,8 @@ import Image from "next/image";
 import { ArrowUpRight } from "lucide-react";
 import { motion } from "framer-motion";
 
+import { useLocale } from "@/components/i18n/locale-provider";
+import { buildCatalogQuoteHref } from "@/lib/marketing/quote-entry-context";
 import { premiumEase, premiumViewport } from "@/components/motion/reveal";
 import { Button } from "@/components/ui/button";
 import { buildCanonicalDemoPath } from "@/lib/seo/demo-routes";
@@ -24,20 +26,64 @@ type CatalogModelCardProps = {
 };
 
 export function CatalogModelCard({ sectorSlug, model, className }: CatalogModelCardProps) {
+  const { locale } = useLocale();
   const hasDemo = Boolean(model.demoPage?.slug);
   const sectorLabel = sectorSlug.replace(/-/g, " ");
   const primaryHref = hasDemo
     ? buildCanonicalDemoPath(model.demoPage?.slug ?? "", {
         categorySlug: sectorSlug
       })
-    : `/quote?${new URLSearchParams({
-        modelDescription: `Referencia de catálogo: ${model.name}. ${model.subtitle}`
-      }).toString()}`;
-  const primaryLabel = hasDemo ? "Explorar demo" : "Pedir propuesta";
+    : buildCatalogQuoteHref({
+        modelDescription: `Referencia de catálogo: ${model.name}. ${model.subtitle}`,
+        modelName: model.name,
+        modelSlug: model.slug,
+        sectorSlug
+      });
+  const primaryLabel = hasDemo
+    ? locale === "en"
+      ? "Open demo"
+      : "Explorar demo"
+    : locale === "en"
+      ? "Request proposal"
+      : "Pedir propuesta";
   const primaryAriaLabel = hasDemo
-    ? `Explorar demo para ${sectorLabel}: ${model.name}`
-    : `Pedir propuesta para ${model.name}`;
-  const primaryFeatures = model.features.slice(0, 4);
+    ? locale === "en"
+      ? `Open demo for ${sectorLabel}: ${model.name}`
+      : `Explorar demo para ${sectorLabel}: ${model.name}`
+    : locale === "en"
+      ? `Request proposal for ${model.name}`
+      : `Pedir propuesta para ${model.name}`;
+  const primaryFeatures =
+    locale === "en"
+      ? [
+          hasDemo ? "Interactive demo" : "Proposal-ready",
+          "Sector direction",
+          "Commercial structure",
+          model.visualStyle
+        ].slice(0, 4)
+      : model.features.slice(0, 4);
+  const subtitle =
+    locale === "en"
+      ? hasDemo
+        ? `A polished sector direction for ${sectorLabel} with a clearer next step and a cleaner visual structure.`
+        : `A commercial reference for ${sectorLabel} that can be adapted to your real case through the proposal route.`
+      : model.subtitle;
+  const footerKicker =
+    locale === "en"
+      ? hasDemo
+        ? "Model / isolated demo"
+        : "Model / next step"
+      : hasDemo
+        ? "Modelo / demo aislada"
+        : "Modelo / siguiente paso";
+  const footerBody =
+    locale === "en"
+      ? hasDemo
+        ? "Open this sector reference and, if the direction fits, move next to a proposal or a call."
+        : "If there is no public demo, use this model as the reference point to request a proposal without hitting a dead end."
+      : hasDemo
+        ? "Abre esta referencia sectorial y, si el enfoque encaja, pasa despues a propuesta o llamada."
+        : "Si no hay demo publica, usa este modelo como referencia para pedir propuesta sin caer en un punto muerto.";
 
   return (
     <motion.article
@@ -74,7 +120,7 @@ export function CatalogModelCard({ sectorSlug, model, className }: CatalogModelC
                   {model.name}
                 </h3>
                 <p className="mt-3 max-w-xl text-sm leading-7 text-[#f7f2ea]/88 [text-shadow:0_8px_20px_rgba(0,0,0,0.18)]">
-                  {model.subtitle}
+                  {subtitle}
                 </p>
               </div>
 
@@ -94,12 +140,10 @@ export function CatalogModelCard({ sectorSlug, model, className }: CatalogModelC
             <div className="mt-5 flex flex-wrap items-center justify-between gap-4 border-t border-white/12 pt-4">
               <div className="space-y-1">
                 <div className="text-[11px] uppercase tracking-[0.24em] text-[#f3ece2]/74 [text-shadow:0_8px_18px_rgba(0,0,0,0.14)]">
-                  {hasDemo ? "Modelo / demo aislada" : "Modelo / siguiente paso"}
+                  {footerKicker}
                 </div>
                 <div className="text-xs leading-6 text-[#efe7dc]/64 [text-shadow:0_8px_18px_rgba(0,0,0,0.14)]">
-                  {hasDemo
-                    ? "Abre esta referencia sectorial y, si el enfoque encaja, pasa despues a propuesta o llamada."
-                    : "Si no hay demo publica, usa este modelo como referencia para pedir propuesta sin caer en un punto muerto."}
+                  {footerBody}
                 </div>
               </div>
               <div className="flex flex-wrap gap-2">

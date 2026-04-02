@@ -22,7 +22,7 @@ export function RevealStagger({
   return (
     <motion.div
       className={cn(className)}
-      initial={false}
+      initial={reduceMotion ? false : "hidden"}
       variants={{
         hidden: {},
         show: {

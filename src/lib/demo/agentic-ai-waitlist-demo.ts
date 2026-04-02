@@ -250,7 +250,7 @@ export const agenticAiWaitlistDemo: AgenticAiWaitlistDemoDefinition = {
       { label: "Capabilities", href: "#capabilities" },
       { label: "Workflow", href: "#workflow" },
       { label: "Waitlist", href: "#waitlist" },
-      { label: "Request proposal", href: "/quote?demo=agentic-ai-waitlist" }
+      { label: "Pedir propuesta", href: "/quote?demo=agentic-ai-waitlist" }
     ]
   }
 };

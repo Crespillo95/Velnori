@@ -12,7 +12,7 @@ export function FormCard({
   return (
     <Card>
       <h3 className="font-display text-3xl">{title}</h3>
-      <p className="mt-3 max-w-2xl text-sm leading-7 text-black/60">{description}</p>
+      <p className="mt-3 max-w-2xl text-sm leading-7 text-[#36506a]">{description}</p>
       <div className="mt-6">{children}</div>
     </Card>
   );

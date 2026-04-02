@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 
 import { PortalShell } from "@/components/portal/portal-shell";
-import { getPortalViewer } from "@/lib/portal/queries";
+import { getPortalShellData } from "@/lib/portal/queries";
 
 export const dynamic = "force-dynamic";
 
@@ -18,7 +18,11 @@ export default async function PortalLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  const viewer = await getPortalViewer();
+  const shellData = await getPortalShellData();
 
-  return <PortalShell viewer={viewer}>{children}</PortalShell>;
+  return (
+    <PortalShell activeProject={shellData.activeProject} viewer={shellData.viewer}>
+      {children}
+    </PortalShell>
+  );
 }

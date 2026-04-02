@@ -34,6 +34,8 @@ import {
   shouldUseDocumentNavigationHref
 } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type CuratedLibraryDemoPageProps = {
   demo?: CuratedLibraryDemoDefinition;
@@ -216,7 +218,7 @@ function TopBar({
             </label>
 
             <LibraryButton className="min-h-10 px-4 text-xs sm:px-5 sm:text-sm" href={requestHref} variant="secondary">
-              Pedir algo similar
+              Contacto
             </LibraryButton>
           </div>
         </div>
@@ -253,7 +255,8 @@ function SectionIntro({
 }
 
 export function CuratedLibraryDemoPage({ demo = curatedLibraryDemo }: CuratedLibraryDemoPageProps) {
-  const [query, setQuery] = useState("");
+    const { locale: demoLocale } = useLocale();
+const [query, setQuery] = useState("");
   const [selectedShelf, setSelectedShelf] = useState("All shelves");
   const [selectedTheme, setSelectedTheme] = useState("All themes");
   const [selectedAuthor, setSelectedAuthor] = useState("All authors");
@@ -323,7 +326,7 @@ export function CuratedLibraryDemoPage({ demo = curatedLibraryDemo }: CuratedLib
     });
   }
 
-  return (
+  return localizeDemoNode( (
     <main
       className="min-h-screen overflow-x-hidden bg-[color:var(--library-bg)] text-[color:var(--library-ink)] [background-image:radial-gradient(circle_at_top_left,rgba(194,135,56,0.14),transparent_24%),radial-gradient(circle_at_88%_12%,rgba(255,255,255,0.82),transparent_22%),linear-gradient(180deg,#f4eddc,#f7f1e4_36%,#efe6d3_100%)]"
       style={getThemeStyle()}
@@ -360,7 +363,7 @@ export function CuratedLibraryDemoPage({ demo = curatedLibraryDemo }: CuratedLib
               <Reveal className="mt-8 flex flex-wrap gap-3" delay={0.12} preset="card">
                 <LibraryButton href="#library">{demo.pageMeta.secondaryCta}</LibraryButton>
                 <LibraryButton href={requestHref} variant="secondary">
-                  {demo.pageMeta.primaryCta}
+                  Contacto
                 </LibraryButton>
               </Reveal>
 
@@ -771,7 +774,7 @@ export function CuratedLibraryDemoPage({ demo = curatedLibraryDemo }: CuratedLib
                 <p className={cn(bodyFontClass, "mt-5 max-w-[44rem] text-sm leading-8 text-[color:var(--library-muted)]")}>{demo.membership.body}</p>
 
                 <div className="mt-7 flex flex-wrap gap-3">
-                  <LibraryButton href={requestHref}>{demo.membership.primaryCta}</LibraryButton>
+                  <LibraryButton href={requestHref}>Contacto</LibraryButton>
                   <LibraryButton href="/contact" variant="secondary">
                     {demo.membership.secondaryCta}
                   </LibraryButton>
@@ -828,5 +831,5 @@ export function CuratedLibraryDemoPage({ demo = curatedLibraryDemo }: CuratedLib
         />
       </RevealCta>
     </main>
-  );
+  ), { locale: demoLocale });
 }

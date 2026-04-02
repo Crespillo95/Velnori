@@ -28,6 +28,8 @@ import {
   shouldUseDocumentNavigationHref
 } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type RetroBakeryDemoPageProps = {
   demo?: RetroBakeryDemoDefinition;
@@ -218,7 +220,7 @@ function TopBar({ demo }: { demo: RetroBakeryDemoDefinition }) {
             href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}
             variant="secondary"
           >
-            Pedir algo similar
+            Contacto
           </BakeryButton>
         </div>
       </div>
@@ -442,10 +444,11 @@ function ReviewCard({ review }: { review: RetroBakeryDemoDefinition["reviews"]["
 }
 
 export function RetroBakeryDemoPage({ demo = retroBakeryDemo }: RetroBakeryDemoPageProps) {
-  const reduceMotion = useReducedMotion();
+    const { locale: demoLocale } = useLocale();
+const reduceMotion = useReducedMotion();
   const themeStyle = getThemeStyle(demo);
 
-  return (
+  return localizeDemoNode( (
     <main
       className={cn(
         bodyFontClass,
@@ -701,7 +704,7 @@ export function RetroBakeryDemoPage({ demo = retroBakeryDemo }: RetroBakeryDemoP
                     <p className="mt-2 text-sm font-semibold text-[color:var(--bakery-ink)]">{demo.celebrations.cakePreview.pickup}</p>
                   </div>
                   <BakeryButton className="mt-6 w-full" href={getSimilarRequestHrefFromQuoteHref(demo.quoteHref)}>
-                    Pedir algo similar
+                    Contacto
                   </BakeryButton>
                 </Reveal>
               </div>
@@ -846,5 +849,5 @@ export function RetroBakeryDemoPage({ demo = retroBakeryDemo }: RetroBakeryDemoP
       </footer>
       <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

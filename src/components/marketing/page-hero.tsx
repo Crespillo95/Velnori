@@ -113,12 +113,12 @@ export function PageHero({
 
             <div className="xl:col-span-5">
               <Reveal
-                className="relative overflow-hidden rounded-[30px] border border-white/12 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.04))] p-5 backdrop-blur-xl sm:p-6 2xl:p-7"
+                className="relative isolate overflow-hidden rounded-[30px] border border-white/12 bg-[linear-gradient(180deg,rgba(255,255,255,0.08),rgba(255,255,255,0.04))] p-5 backdrop-blur-xl sm:p-6 2xl:p-7"
                 delay={0.08}
                 preset="card"
               >
-                <div className="absolute inset-0 bg-[radial-gradient(circle_at_top_left,rgba(140,168,197,0.18),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(97,196,187,0.16),transparent_28%)]" />
-                <div className="relative">
+                <div className="pointer-events-none absolute inset-0 z-0 bg-[radial-gradient(circle_at_top_left,rgba(140,168,197,0.18),transparent_34%),radial-gradient(circle_at_bottom_right,rgba(97,196,187,0.16),transparent_28%)]" />
+                <div className="relative z-10">
                   <div className="flex items-center justify-between gap-3">
                     <p className="text-[11px] uppercase tracking-[0.28em] text-white/44">{supportLabel}</p>
                     <Layers3 className="h-5 w-5 text-[#7bc9df]/80" />

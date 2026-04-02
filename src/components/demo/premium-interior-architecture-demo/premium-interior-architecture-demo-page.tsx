@@ -16,6 +16,8 @@ import {
   shouldUseDocumentNavigationHref
 } from "@/lib/marketing/similar-request";
 import { cn } from "@/lib/utils";
+import { useLocale } from "@/components/i18n/locale-provider";
+import { localizeDemoNode } from "@/lib/i18n/demo-translations";
 
 type PremiumInteriorArchitectureDemoPageProps = {
   demo?: PremiumInteriorArchitectureDemoDefinition;
@@ -87,10 +89,11 @@ function InteriorSectionIntro({
 export function PremiumInteriorArchitectureDemoPage({
   demo = premiumInteriorArchitectureDemo
 }: PremiumInteriorArchitectureDemoPageProps) {
-  const [activeProjectIndex, setActiveProjectIndex] = useState(0);
+    const { locale: demoLocale } = useLocale();
+const [activeProjectIndex, setActiveProjectIndex] = useState(0);
   const activeProject = demo.projects.items[activeProjectIndex] ?? demo.projects.items[0];
 
-  return (
+  return localizeDemoNode( (
     <main
       className="min-h-screen overflow-x-hidden bg-[var(--interior-bg)] text-[var(--interior-ink)] [background-image:radial-gradient(circle_at_top_left,rgba(138,114,89,0.12),transparent_24%),radial-gradient(circle_at_84%_16%,rgba(162,154,144,0.12),transparent_22%),linear-gradient(180deg,#f4efe8,#efe6dc_44%,#f6f1ea)]"
       style={getThemeStyle()}
@@ -339,7 +342,7 @@ export function PremiumInteriorArchitectureDemoPage({
                             className="inline-flex items-center gap-2 text-sm uppercase tracking-[0.24em] text-[var(--interior-ink)]/74 transition hover:text-[var(--interior-ink)]"
                             href={similarRequestHref}
                           >
-                            Pedir algo similar
+                            Contacto
                             <ArrowUpRight className="h-4 w-4" />
                           </a>
                         );
@@ -350,7 +353,7 @@ export function PremiumInteriorArchitectureDemoPage({
                           className="inline-flex items-center gap-2 text-sm uppercase tracking-[0.24em] text-[var(--interior-ink)]/74 transition hover:text-[var(--interior-ink)]"
                           href={similarRequestHref}
                         >
-                          Pedir algo similar
+                          Contacto
                           <ArrowUpRight className="h-4 w-4" />
                         </Link>
                       );
@@ -532,5 +535,5 @@ export function PremiumInteriorArchitectureDemoPage({
       </div>
       <CatalogDemoBridge backHref={demo.backHref} businessName={demo.pageMeta.businessName} quoteHref={demo.quoteHref} sector={demo.pageMeta.sector} />
     </main>
-  );
+  ), { locale: demoLocale });
 }

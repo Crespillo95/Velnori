@@ -1,14 +1,23 @@
 "use client";
 
 import type { FormActionLink } from "@/components/marketing/public-form-feedback";
-import { useActionState } from "react";
+import { useActionState, useMemo } from "react";
 import { useFormStatus } from "react-dom";
 
+import { useLocale } from "@/components/i18n/locale-provider";
 import { usePublicForm } from "@/hooks/use-public-form";
 import { sendContactAction } from "@/lib/actions/forms";
 import { idleActionState } from "@/lib/actions/shared";
+import { siteConfig } from "@/lib/constants/site";
+import { getPublicFormUiCopy } from "@/lib/i18n/public-forms";
+import type {
+  QuoteFlowSource,
+  QuoteReferenceContext
+} from "@/lib/marketing/quote-entry-context";
+import { getPublicReplyWindowWithTimezone } from "@/lib/marketing/response-sla";
+import { getWhatsAppCta } from "@/lib/marketing/whatsapp";
 import { uploadInputAccept } from "@/lib/security/upload-policy";
-import { contactSchema } from "@/lib/validation/forms";
+import { getContactSchema } from "@/lib/validation/forms";
 
 import { FormRuntimeMetadataFields } from "@/components/marketing/form-runtime-metadata-fields";
 import { Button } from "@/components/ui/button";
@@ -24,20 +33,24 @@ import {
 } from "@/components/marketing/public-form-feedback";
 
 function SubmitButton({
+  busyLabel,
   label,
   isBusy,
-  isLocked
+  isLocked,
+  lockedLabel
 }: {
+  busyLabel: string;
   label: string;
   isBusy: boolean;
   isLocked: boolean;
+  lockedLabel: string;
 }) {
   const { pending } = useFormStatus();
   const disabled = pending || isBusy || isLocked;
 
   return (
     <Button aria-disabled={disabled} disabled={disabled} type="submit">
-      {pending || isBusy ? "Enviando..." : isLocked ? "Consulta registrada" : label}
+      {pending || isBusy ? busyLabel : isLocked ? lockedLabel : label}
     </Button>
   );
 }
@@ -54,20 +67,20 @@ export function ContactForm({
   defaultSubject,
   defaultMessage,
   hideSubject = false,
-  introEyebrow = "Mensaje directo",
-  introText = "Cuéntanos qué necesitas, qué tipo de negocio tienes y qué objetivo debería resolver la web.",
-  messageLabel = "Mensaje",
-  messagePlaceholder = "Cuéntame contexto, objetivos y timing.",
-  expectationText = "Respuesta por email en el siguiente tramo laborable. Si conviene otra vía, te diremos si es mejor pasar a propuesta o a llamada.",
-  submitLabel = "Enviar mensaje",
-  successTitle = "Consulta enviada",
-  successActions = [
-    { href: "/quote", label: "Pedir propuesta", variant: "secondary" },
-    { href: "/faq", label: "Ver FAQ", variant: "ghost" }
-  ],
+  introEyebrow,
+  introText,
+  messageLabel,
+  messagePlaceholder,
+  expectationText,
+  submitLabel,
+  successTitle,
+  successActions,
   source = "contact-page",
   showAttachments = true,
-  showPrivacyNotice = true
+  showPrivacyNotice = true,
+  proposalMode = false,
+  proposalFlowSource = "main_contract",
+  quoteReference = null
 }: {
   defaultSubject?: string;
   defaultMessage?: string;
@@ -83,7 +96,115 @@ export function ContactForm({
   source?: string;
   showAttachments?: boolean;
   showPrivacyNotice?: boolean;
+  proposalMode?: boolean;
+  proposalFlowSource?: QuoteFlowSource;
+  quoteReference?: QuoteReferenceContext;
 }) {
+  const { locale } = useLocale();
+  const formCopy = getPublicFormUiCopy(locale);
+  const whatsappCta = getWhatsAppCta(locale);
+  const schema = useMemo(() => getContactSchema(locale), [locale]);
+  const replyWindow = getPublicReplyWindowWithTimezone(locale);
+  const requiredText = locale === "en" ? " required" : " obligatorio";
+  const copy =
+    locale === "en"
+      ? {
+          busyLabel: formCopy.sending,
+          defaultSubject: "Message from the website",
+          emailHint:
+            "Required. We will send the reply and the recommended next step here.",
+          emailLabel: "Email",
+          expectationText: `Reply by email ${replyWindow}. If another route fits better, we will tell you whether to move to a proposal or a call.`,
+          fieldReview: "Review the marked fields before sending again.",
+          introEyebrow: "Direct message",
+          introText:
+            "Tell us what you need, what kind of business you run, and what the website should help solve.",
+          lockedLabel: "Enquiry recorded",
+          messageHint:
+            "Required. Include the business, the need, and any deadline or reference that helps us shape the reply.",
+          messageLabel: "Message",
+          messagePlaceholder: "Tell us about the context, goals, and timing.",
+          nameHint:
+            "Required. Use the name of the person who should receive the reply.",
+          nameLabel: "Name",
+          namePlaceholder: "Your name",
+          nextStep: formCopy.nextStep,
+          phoneHint:
+            "Optional. Add it only if you want us to suggest a call.",
+          phoneLabel: "Phone",
+          subjectHint:
+            "Required. Summarise the main reason for your message in one line.",
+          subjectLabel: "Subject",
+          subjectPlaceholder: "I need a corporate website",
+          submitLabel: "Send enquiry",
+          successActions: [
+            { href: "/quote", label: "Request proposal", variant: "secondary" },
+            { href: "/faq", label: "View FAQ", variant: "ghost" }
+          ] satisfies FormActionLink[],
+          successTitle: "Enquiry sent",
+          attachmentsLabel: "Optional attachments",
+          attachmentsHint:
+            "Optional. Up to 5 MB per file. We allow PDF, Office, CSV, TXT, ZIP, and PNG/JPG/WEBP.",
+          errorActions: [
+            { href: whatsappCta.href, label: formCopy.openWhatsApp, variant: "secondary" },
+            { href: `mailto:${siteConfig.email}`, label: formCopy.writeByEmail, variant: "ghost" }
+          ] satisfies FormActionLink[],
+          inlineActionLabel: formCopy.sendAnotherContact,
+          invalidFormMessage: "Review the marked fields before sending again."
+        }
+      : {
+          busyLabel: formCopy.sending,
+          defaultSubject: "Mensaje desde la web",
+          emailHint:
+            "Obligatorio. Aquí te enviaremos la respuesta y el siguiente paso recomendado.",
+          emailLabel: "Email",
+          expectationText: `Respuesta por email ${replyWindow}. Si conviene otra vía, te diremos si es mejor pasar a propuesta o a llamada.`,
+          fieldReview: "Revisa los campos marcados antes de volver a enviar.",
+          introEyebrow: "Mensaje directo",
+          introText:
+            "Cuéntanos qué necesitas, qué tipo de negocio tienes y qué objetivo debería resolver la web.",
+          lockedLabel: "Consulta registrada",
+          messageHint:
+            "Obligatorio. Incluye negocio, necesidad y cualquier plazo o referencia que ayude a orientar la respuesta.",
+          messageLabel: "Mensaje",
+          messagePlaceholder: "Cuéntame contexto, objetivos y timing.",
+          nameHint:
+            "Obligatorio. Usa el nombre de la persona que recibirá la respuesta.",
+          nameLabel: "Nombre",
+          namePlaceholder: "Tu nombre",
+          nextStep: formCopy.nextStep,
+          phoneHint:
+            "Opcional. Añádelo solo si quieres que te propongamos una llamada.",
+          phoneLabel: "Teléfono",
+          subjectHint:
+            "Obligatorio. Resume el motivo principal del mensaje en una sola línea.",
+          subjectLabel: "Asunto",
+          subjectPlaceholder: "Necesito una web corporativa",
+          submitLabel: "Enviar mensaje",
+          successActions: [
+            { href: "/quote", label: "Pedir propuesta", variant: "secondary" },
+            { href: "/faq", label: "Ver FAQ", variant: "ghost" }
+          ] satisfies FormActionLink[],
+          successTitle: "Consulta enviada",
+          attachmentsLabel: "Adjuntos opcionales",
+          attachmentsHint:
+            "Opcional. Hasta 5 MB por archivo. Permitimos PDF, Office, CSV, TXT, ZIP y PNG/JPG/WEBP.",
+          errorActions: [
+            { href: whatsappCta.href, label: formCopy.openWhatsApp, variant: "secondary" },
+            { href: `mailto:${siteConfig.email}`, label: formCopy.writeByEmail, variant: "ghost" }
+          ] satisfies FormActionLink[],
+          inlineActionLabel: formCopy.sendAnotherContact,
+          invalidFormMessage: "Revisa los campos marcados antes de volver a enviar."
+        };
+  const resolvedIntroEyebrow = introEyebrow ?? copy.introEyebrow;
+  const resolvedIntroText = introText ?? copy.introText;
+  const resolvedMessageLabel = messageLabel ?? copy.messageLabel;
+  const resolvedMessagePlaceholder = messagePlaceholder ?? copy.messagePlaceholder;
+  const resolvedExpectationText = expectationText ?? copy.expectationText;
+  const resolvedSubmitLabel = submitLabel ?? copy.submitLabel;
+  const resolvedSuccessTitle = successTitle ?? copy.successTitle;
+  const resolvedSuccessActions = successActions ?? copy.successActions;
+
   const [state, formAction] = useActionState(sendContactAction, idleActionState);
   const {
     clearFieldError,
@@ -98,9 +219,10 @@ export function ContactForm({
     statusRef
   } = usePublicForm<ContactFieldName>({
     state,
-    schema: contactSchema,
+    schema,
     fieldOrder: ["name", "email", "phone", "subject", "message", "privacyConsent"],
-    successPersistenceKey: "velnori:contact-submitted"
+    successPersistenceKey: "velnori:contact-submitted",
+    invalidFormMessage: copy.invalidFormMessage
   });
   const statusMessage = displayMessage;
   const nameError = getFieldError("name");
@@ -109,7 +231,7 @@ export function ContactForm({
   const subjectError = getFieldError("subject");
   const messageError = getFieldError("message");
   const privacyConsentError = getFieldError("privacyConsent");
-  const isFormDisabled = isSubmitting || isSubmissionLocked;
+  const isFormDisabled = isSubmitting;
 
   return (
     <form
@@ -118,19 +240,19 @@ export function ContactForm({
       className="dark-form-panel space-y-5"
       noValidate
       onSubmit={handleSubmit}
-      ref={formRef}
+        ref={formRef}
     >
       <div className="border-b border-white/10 pb-5">
-        <p className="subtle-kicker">{introEyebrow}</p>
+        <p className="subtle-kicker">{resolvedIntroEyebrow}</p>
         <p className="mt-3 max-w-[34rem] text-sm leading-7 text-white/72">
-          {introText}
+          {resolvedIntroText}
         </p>
       </div>
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className="field-label" htmlFor="name">
-            Nombre <span aria-hidden="true">*</span>
-            <span className="sr-only"> obligatorio</span>
+            {copy.nameLabel} <span aria-hidden="true">*</span>
+            <span className="sr-only">{requiredText}</span>
           </label>
           <Input
             aria-describedby={mergeDescribedBy("contact-name-help", nameError ? "contact-name-error" : undefined)}
@@ -140,18 +262,18 @@ export function ContactForm({
             id="name"
             name="name"
             onChange={() => clearFieldError("name")}
-            placeholder="Tu nombre"
+            placeholder={copy.namePlaceholder}
             required
           />
           <PublicFormFieldHint id="contact-name-help">
-            Obligatorio. Usa el nombre de la persona que recibirá la respuesta.
+            {copy.nameHint}
           </PublicFormFieldHint>
           <PublicFormFieldError id="contact-name-error" message={nameError} />
         </div>
         <div>
           <label className="field-label" htmlFor="email">
-            Email <span aria-hidden="true">*</span>
-            <span className="sr-only"> obligatorio</span>
+            {copy.emailLabel} <span aria-hidden="true">*</span>
+            <span className="sr-only">{requiredText}</span>
           </label>
           <Input
             aria-describedby={mergeDescribedBy("contact-email-help", emailError ? "contact-email-error" : undefined)}
@@ -166,7 +288,7 @@ export function ContactForm({
             type="email"
           />
           <PublicFormFieldHint id="contact-email-help">
-            Obligatorio. Aquí te enviaremos la respuesta y el siguiente paso recomendado.
+            {copy.emailHint}
           </PublicFormFieldHint>
           <PublicFormFieldError id="contact-email-error" message={emailError} />
         </div>
@@ -174,7 +296,7 @@ export function ContactForm({
       <div className="grid gap-5 sm:grid-cols-2">
         <div>
           <label className="field-label" htmlFor="phone">
-            Teléfono
+            {copy.phoneLabel}
           </label>
           <Input
             aria-describedby={mergeDescribedBy("contact-phone-help", phoneError ? "contact-phone-error" : undefined)}
@@ -187,17 +309,17 @@ export function ContactForm({
             placeholder="+34 ..."
           />
           <PublicFormFieldHint id="contact-phone-help">
-            Opcional. Añádelo solo si quieres que te propongamos una llamada.
+            {copy.phoneHint}
           </PublicFormFieldHint>
           <PublicFormFieldError id="contact-phone-error" message={phoneError} />
         </div>
         {hideSubject ? (
-          <input name="subject" type="hidden" value={defaultSubject ?? "Mensaje desde la web"} />
+          <input name="subject" type="hidden" value={defaultSubject ?? copy.defaultSubject} />
         ) : (
           <div>
             <label className="field-label" htmlFor="subject">
-              Asunto <span aria-hidden="true">*</span>
-              <span className="sr-only"> obligatorio</span>
+              {copy.subjectLabel} <span aria-hidden="true">*</span>
+              <span className="sr-only">{requiredText}</span>
             </label>
             <Input
               aria-describedby={mergeDescribedBy("contact-subject-help", subjectError ? "contact-subject-error" : undefined)}
@@ -208,11 +330,11 @@ export function ContactForm({
               id="subject"
               name="subject"
               onChange={() => clearFieldError("subject")}
-              placeholder="Necesito una web corporativa"
+              placeholder={copy.subjectPlaceholder}
               required
             />
             <PublicFormFieldHint id="contact-subject-help">
-              Obligatorio. Resume el motivo principal del mensaje en una sola línea.
+              {copy.subjectHint}
             </PublicFormFieldHint>
             <PublicFormFieldError id="contact-subject-error" message={subjectError} />
           </div>
@@ -220,8 +342,8 @@ export function ContactForm({
       </div>
       <div>
         <label className="field-label" htmlFor="message">
-          {messageLabel} <span aria-hidden="true">*</span>
-          <span className="sr-only"> obligatorio</span>
+          {resolvedMessageLabel} <span aria-hidden="true">*</span>
+          <span className="sr-only">{requiredText}</span>
         </label>
         <Textarea
           aria-describedby={mergeDescribedBy("contact-message-help", messageError ? "contact-message-error" : undefined)}
@@ -231,18 +353,18 @@ export function ContactForm({
           id="message"
           name="message"
           onChange={() => clearFieldError("message")}
-          placeholder={messagePlaceholder}
+          placeholder={resolvedMessagePlaceholder}
           required
         />
         <PublicFormFieldHint id="contact-message-help">
-          Obligatorio. Incluye negocio, necesidad y cualquier plazo o referencia que ayude a orientar la respuesta.
+          {copy.messageHint}
         </PublicFormFieldHint>
         <PublicFormFieldError id="contact-message-error" message={messageError} />
       </div>
       {showAttachments ? (
         <div>
           <label className="field-label" htmlFor="attachments">
-            Adjuntos opcionales
+            {copy.attachmentsLabel}
           </label>
           <input
             accept={uploadInputAccept}
@@ -255,17 +377,38 @@ export function ContactForm({
             type="file"
           />
           <PublicFormFieldHint id="contact-attachments-help">
-            Opcional. Hasta 5 MB por archivo. Permitimos PDF, Office, CSV, TXT, ZIP y PNG/JPG/WEBP.
+            {copy.attachmentsHint}
           </PublicFormFieldHint>
         </div>
       ) : null}
       <FormRuntimeMetadataFields source={source} />
+      {proposalMode ? <input name="proposalMode" type="hidden" value="1" /> : null}
+      {proposalMode ? <input name="flowSource" type="hidden" value={proposalFlowSource} /> : null}
+      {proposalMode ? <input name="company" type="hidden" value="-" /> : null}
+      {proposalMode ? <input name="projectType" type="hidden" value={defaultSubject ?? ""} /> : null}
+      {proposalMode ? <input name="budgetRange" type="hidden" value="0" /> : null}
+      {proposalMode ? <input name="timeline" type="hidden" value="" /> : null}
+      {proposalMode ? <input name="objectives" type="hidden" value="" /> : null}
+      {proposalMode ? <input name="references" type="hidden" value={defaultMessage ?? ""} /> : null}
+      {proposalMode ? <input name="serviceId" type="hidden" value="" /> : null}
+      {proposalMode && quoteReference ? (
+        <input name="quoteReferenceType" type="hidden" value={quoteReference.type} />
+      ) : null}
+      {proposalMode && quoteReference ? (
+        <input name="quoteReferenceSlug" type="hidden" value={quoteReference.slug} />
+      ) : null}
+      {proposalMode && quoteReference?.label ? (
+        <input name="quoteReferenceLabel" type="hidden" value={quoteReference.label} />
+      ) : null}
+      {proposalMode && quoteReference?.sectorSlug ? (
+        <input name="quoteReferenceSector" type="hidden" value={quoteReference.sectorSlug} />
+      ) : null}
       <input autoComplete="off" className="hidden" name="website" tabIndex={-1} type="text" />
       <div className="grid gap-3 rounded-[20px] border border-white/10 bg-white/6 px-4 py-4">
         <p className="text-[11px] uppercase tracking-[0.24em] text-white/40">
-          Qué pasa después
+          {copy.nextStep}
         </p>
-        <p className="text-sm leading-7 text-white/72">{expectationText}</p>
+        <p className="text-sm leading-7 text-white/72">{resolvedExpectationText}</p>
       </div>
       <PublicFormConsentField
         checkboxId="contact-privacy-consent"
@@ -277,12 +420,13 @@ export function ContactForm({
       />
       {showPrivacyNotice ? <PublicFormPrivacyNotice /> : null}
       <PublicFormStatusPanel
-        actions={successActions}
+        actions={resolvedSuccessActions}
+        errorActions={copy.errorActions}
         message={statusMessage}
         inlineAction={
           isSubmissionLocked
             ? {
-                label: "Enviar otra consulta",
+                label: copy.inlineActionLabel,
                 onClick: () => {
                   releaseSubmissionLock();
                   requestAnimationFrame(() => {
@@ -294,9 +438,15 @@ export function ContactForm({
         }
         state={displayState}
         statusRef={statusRef}
-        successTitle={successTitle}
+        successTitle={resolvedSuccessTitle}
       />
-      <SubmitButton isBusy={isSubmitting} isLocked={isSubmissionLocked} label={submitLabel} />
+      <SubmitButton
+        busyLabel={copy.busyLabel}
+        isBusy={isSubmitting}
+        isLocked={isSubmissionLocked}
+        label={resolvedSubmitLabel}
+        lockedLabel={copy.lockedLabel}
+      />
     </form>
   );
 }

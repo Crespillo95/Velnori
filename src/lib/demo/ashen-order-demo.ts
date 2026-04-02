@@ -181,7 +181,7 @@ export const ashenOrderDemo: AshenOrderDemoDefinition = {
     intro:
       "The Ashen Order plantea una guild house ficticia para jugadores, creadores y hosts de eventos narrativos. La demo replica una composición muy controlada: navegación limpia, hero iconográfico, ritmo editorial y bloques de worldbuilding que convierten identidad en interés inmediato.",
     heroImage: coverImage,
-    primaryCta: "Enter the citadel",
+    primaryCta: "Contacto",
     secondaryCta: "Read the charter"
   },
   navigation: [
@@ -214,7 +214,7 @@ export const ashenOrderDemo: AshenOrderDemoDefinition = {
       { label: "Guild Hall", href: "#manifesto" },
       { label: "Circles", href: "#houses" },
       { label: "Services", href: "#world" },
-      { label: "Contact", href: "#join" }
+      { label: "Contacto", href: "#join" }
     ],
     utility: ["Signal", "Vault"]
   },
@@ -227,7 +227,7 @@ export const ashenOrderDemo: AshenOrderDemoDefinition = {
     description:
       "The composition mirrors the benchmark logic: icon-first hero, disciplined contrast, a dark portrait wall, precise navigation and CTAs that stay inside the atmosphere instead of breaking it.",
     badges: ["Live lore drops", "Member circles", "Seasonal summons", "Creator dispatches"],
-    primaryCta: "Enter the citadel",
+    primaryCta: "Pedir propuesta",
     secondaryCta: "View member circles",
     notice: "Entry notice",
     noticeBody:
@@ -361,7 +361,7 @@ export const ashenOrderDemo: AshenOrderDemoDefinition = {
     body:
       "This closing panel is designed to convert without leaving the universe. It keeps the heraldic tone, the golden accent and the same sense of restraint as the opening hero.",
     chips: ["Premium benchmark fidelity", "Original brand system", "Catalog-ready demo"],
-    primary: "Request a similar landing",
+    primary: "Contacto",
     secondary: "Explore more demos"
   },
   footer: {
@@ -375,7 +375,7 @@ export const ashenOrderDemo: AshenOrderDemoDefinition = {
     utility: [
       { label: "Privacy", href: "/politica-de-privacidad" },
       { label: "Cookies", href: "/politica-de-cookies" },
-      { label: "Contact", href: "/contact" }
+      { label: "Contacto", href: "/contact" }
     ]
   }
 };
